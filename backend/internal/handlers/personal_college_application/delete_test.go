@@ -7,6 +7,7 @@ import (
 
 	"inspirate-consulting/internal/auth"
 	mocks "inspirate-consulting/internal/data/repo-mocks"
+	"inspirate-consulting/internal/models"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -19,14 +20,37 @@ func TestHandler_DeletePersonalCollegeApplication(t *testing.T) {
 	studentID := uuid.New()
 	ctx := auth.WithStudentID(context.Background(), studentID)
 	applicationID := int64(42)
+	collegeID := int64(7)
 
 	t.Run("success", func(t *testing.T) {
 		t.Parallel()
 
 		mockPCARepo := mocks.NewPersonalCollegeApplicationRepository(t)
-		mockPCARepo.On("DeletePersonalCollegeApplication", mock.Anything, studentID, applicationID).Return(int64(7), nil)
+		mockPCARepo.On("DeletePersonalCollegeApplication", mock.Anything, studentID, applicationID).Return(collegeID, nil)
 
-		handler := NewHandler(mockPCARepo, nil, nil, noopActivityRepo(t))
+		mockActivityRepo := mocks.NewActivityRepository(t)
+		mockActivityRepo.On("CreateActivity", mock.Anything, studentID, models.CreateActivityBody{
+			Action:          models.ActionRemovedSchool,
+			GlobalCollegeID: &collegeID,
+		}).Return(nil)
+
+		handler := NewHandler(mockPCARepo, nil, nil, mockActivityRepo)
+		err := handler.DeletePersonalCollegeApplication(ctx, applicationID)
+
+		assert.NoError(t, err)
+	})
+
+	t.Run("activity logging error is swallowed", func(t *testing.T) {
+		t.Parallel()
+
+		mockPCARepo := mocks.NewPersonalCollegeApplicationRepository(t)
+		mockPCARepo.On("DeletePersonalCollegeApplication", mock.Anything, studentID, applicationID).Return(collegeID, nil)
+
+		mockActivityRepo := mocks.NewActivityRepository(t)
+		mockActivityRepo.On("CreateActivity", mock.Anything, studentID, mock.Anything).
+			Return(errors.New("activity write failed"))
+
+		handler := NewHandler(mockPCARepo, nil, nil, mockActivityRepo)
 		err := handler.DeletePersonalCollegeApplication(ctx, applicationID)
 
 		assert.NoError(t, err)
