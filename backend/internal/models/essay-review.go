@@ -15,6 +15,13 @@ const (
 	ReviewEntryAdjustment ReviewEntryType = "adjustment"
 )
 
+// A student's review balance is topped back up to MaxReviewBalance every
+// ReviewReplenishIntervalDays.
+const (
+	ReviewReplenishIntervalDays = 7
+	MaxReviewBalance            = 5
+)
+
 // Derived in the database from completed_at and refund.
 type ReviewStatus string
 
@@ -107,5 +114,19 @@ type SetStudentReviewBalanceInput struct {
 }
 
 type SetStudentReviewBalanceOutput struct {
+	Body Student
+}
+
+// To represent the input needed to add credits to a student's review balance.
+type GrantStudentReviewBalanceRequestBody struct {
+	Amount int `json:"amount" minimum:"1" example:"2" doc:"Number of review credits to add to the student's balance"`
+}
+
+type GrantStudentReviewBalanceInput struct {
+	ID   uuid.UUID `path:"id" doc:"ID of the student"`
+	Body GrantStudentReviewBalanceRequestBody
+}
+
+type GrantStudentReviewBalanceOutput struct {
 	Body Student
 }

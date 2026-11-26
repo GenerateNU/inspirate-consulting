@@ -5,6 +5,7 @@ import (
 	"inspirate-consulting/internal/config"
 	"inspirate-consulting/internal/routes"
 	"inspirate-consulting/internal/supabase"
+	"inspirate-consulting/jobs"
 
 	"log"
 	"log/slog"
@@ -35,6 +36,10 @@ func main() {
 			slog.Error("failed to close database", "error", err)
 		}
 	}()
+
+	scheduler := jobs.NewJobScheduler(app.Repo)
+	scheduler.Start()
+	defer scheduler.Stop()
 
 	port := cfg.Application.Port
 

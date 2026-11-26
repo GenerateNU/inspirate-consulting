@@ -1633,6 +1633,26 @@ components:
         - student_id
         - media_id
       type: object
+    GrantStudentReviewBalanceRequestBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - http://localhost:8080/schemas/GrantStudentReviewBalanceRequestBody.json
+          format: uri
+          readOnly: true
+          type: string
+        amount:
+          description: Number of review credits to add to the student's balance
+          examples:
+            - 2
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - amount
+      type: object
     GreetingMessageBody:
       additionalProperties: false
       properties:
@@ -2297,6 +2317,9 @@ components:
           type:
             - string
             - "null"
+        next_review_replenish_at:
+          format: date-time
+          type: string
         organization:
           type:
             - string
@@ -5066,6 +5089,39 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/SetStudentReviewBalanceRequestBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - Students
+  /students/{id}/review-balance/grant:
+    post:
+      description: Add credits to a student's review balance, recording the change in the review ledger.
+      operationId: grant-student-review-balance
+      parameters:
+        - description: ID of the student
+          in: path
+          name: id
+          required: true
+          schema:
+            description: ID of the student
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GrantStudentReviewBalanceRequestBody"
         required: true
       responses:
         "200":

@@ -33,6 +33,15 @@ func (j *JobScheduler) Start() {
 	if err != nil {
 		slog.Error("task notifications job failed")
 	}
+
+	_, err = j.cron.AddFunc("0 3 * * *", func() {
+		slog.Info("running review replenish job")
+		j.ReplenishReviewBalancesJob()
+	})
+
+	if err != nil {
+		slog.Error("failed to register review replenish job", "error", err)
+	}
 }
 
 func (j *JobScheduler) Stop() {
