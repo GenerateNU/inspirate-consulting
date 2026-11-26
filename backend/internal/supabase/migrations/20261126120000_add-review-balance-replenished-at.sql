@@ -1,0 +1,2 @@
+ALTER TABLE student
+ADD COLUMN IF NOT EXISTS review_balance_replenished_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
