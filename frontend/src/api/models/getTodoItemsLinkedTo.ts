@@ -13,6 +13,5 @@ export const GetTodoItemsLinkedTo = {
   college: 'college',
   essay: 'essay',
   extracurricular: 'extracurricular',
-  media: 'media',
   module: 'module',
 } as const;
