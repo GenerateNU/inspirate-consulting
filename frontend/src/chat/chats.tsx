@@ -15,8 +15,9 @@ import {
 export default function Chats() {
   const { userId } = useParams();
   const { userID: currentUserId, role } = useAuthContext();
+  const isCounselor = role === CurrentUserRole.counselor;
   // The assistant is counselor-only and behind the AGENT_ENABLED flag.
-  const showAssistant = AGENT_ENABLED && role === CurrentUserRole.counselor;
+  const showAssistant = AGENT_ENABLED && isCounselor;
   const isAssistant = userId === ASSISTANT_CHAT_ID;
 
   const chatsQuery = useListChats({
@@ -46,6 +47,7 @@ export default function Chats() {
         <ChatList
           chats={chats}
           currentUserId={currentUserId}
+          isCounselor={isCounselor}
           showAssistant={showAssistant}
           isLoading={chatsQuery.isLoading}
           error={chatsQuery.error}
