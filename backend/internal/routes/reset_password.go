@@ -6,6 +6,7 @@ import (
 	"inspirate-consulting/internal/config"
 	"inspirate-consulting/internal/data"
 	"inspirate-consulting/internal/data/aws/sqsclient"
+	"inspirate-consulting/internal/data/passwordclient"
 	resetpassword "inspirate-consulting/internal/handlers/reset_password"
 	"inspirate-consulting/internal/models"
 	"net/http"
@@ -14,7 +15,7 @@ import (
 )
 
 func SetupResetPasswordRoutes(api huma.API, repository *data.Repository, config *config.Config, verifyRole auth.RoleVerifier, accountSQSClient *sqsclient.SQSClient) {
-	resetpasswordHandler := resetpassword.NewHandler(repository.User, accountSQSClient)
+	resetpasswordHandler := resetpassword.NewHandler(repository.User, accountSQSClient, passwordclient.NewPasswordClient())
 	huma.Register(api, huma.Operation{
 		OperationID: "reset-user-password",
 		Method:      http.MethodPatch,

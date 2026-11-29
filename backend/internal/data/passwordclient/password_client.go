@@ -1,4 +1,4 @@
-package passwordpolicy
+package passwordclient
 
 import (
 	"errors"
@@ -7,17 +7,23 @@ import (
 	"unicode"
 )
 
-const MinLength = 8
+type PasswordClient struct {
+	minLength int
+}
 
-func Validate(password string) error {
+func NewPasswordClient() *PasswordClient {
+	return &PasswordClient{minLength: 8}
+}
+
+func (c *PasswordClient) Validate(password string) error {
 	var hasNumber, hasUpper, hasLower bool
-	for _, c := range password {
+	for _, r := range password {
 		switch {
-		case unicode.IsDigit(c):
+		case unicode.IsDigit(r):
 			hasNumber = true
-		case unicode.IsUpper(c):
+		case unicode.IsUpper(r):
 			hasUpper = true
-		case unicode.IsLower(c):
+		case unicode.IsLower(r):
 			hasLower = true
 		}
 	}
@@ -33,14 +39,14 @@ func Validate(password string) error {
 		missing = append(missing, "a lowercase letter")
 	}
 
-	tooShort := len([]rune(password)) < MinLength
+	tooShort := len([]rune(password)) < c.minLength
 	if !tooShort && len(missing) == 0 {
 		return nil
 	}
 
 	var problems []string
 	if tooShort {
-		problems = append(problems, fmt.Sprintf("be at least %d characters", MinLength))
+		problems = append(problems, fmt.Sprintf("be at least %d characters", c.minLength))
 	}
 	if len(missing) > 0 {
 		problems = append(problems, "contain "+joinList(missing))
@@ -49,12 +55,9 @@ func Validate(password string) error {
 }
 
 func joinList(items []string) string {
-	switch len(items) {
-	case 1:
-		return items[0]
-	case 2:
-		return items[0] + " and " + items[1]
-	default:
-		return strings.Join(items[:len(items)-1], ", ") + ", and " + items[len(items)-1]
+	result := items[0]
+	for _, item := range items[1:] {
+		result += " and " + item
 	}
+	return result
 }

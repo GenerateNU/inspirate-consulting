@@ -2,9 +2,7 @@ package resetpassword
 
 import (
 	"context"
-	"errors"
 	"log/slog"
-	"net/http"
 	"strings"
 
 	"inspirate-consulting/internal/errs"
@@ -25,10 +23,6 @@ func (h *Handler) ForgotPassword(ctx context.Context, input *models.ForgotPasswo
 
 	user, err := h.ResetPasswordRepository.FetchUserByEmail(ctx, email)
 	if err != nil {
-		var httpErr errs.HTTPError
-		if !errors.As(err, &httpErr) || httpErr.Code != http.StatusNotFound {
-			slog.Error("forgot password: failed to look up user", "err", err)
-		}
 		return output, nil
 	}
 
