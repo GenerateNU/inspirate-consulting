@@ -1,12 +1,9 @@
 package models
 
 import (
-	"net"
 	"net/http"
-	"strings"
 	"time"
 
-	"github.com/danielgtaylor/huma/v2"
 	"github.com/google/uuid"
 )
 
@@ -119,21 +116,6 @@ type ForgotPasswordInput struct {
 	Body struct {
 		Email string `json:"email" format:"email" maxLength:"254" doc:"email of the account to send a temporary password to"`
 	}
-	ClientIP string
-}
-
-func (i *ForgotPasswordInput) Resolve(ctx huma.Context) []error {
-	if forwarded := ctx.Header("X-Forwarded-For"); forwarded != "" {
-		parts := strings.Split(forwarded, ",")
-		i.ClientIP = strings.TrimSpace(parts[len(parts)-1])
-		return nil
-	}
-	host, _, err := net.SplitHostPort(ctx.RemoteAddr())
-	if err != nil {
-		host = ctx.RemoteAddr()
-	}
-	i.ClientIP = host
-	return nil
 }
 
 type ForgotPasswordBody struct {

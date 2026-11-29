@@ -1,13 +1,14 @@
 package resetpassword
 
 import (
+	"strings"
 	"sync"
 	"time"
 
 	"golang.org/x/time/rate"
 )
 
-type IPLimiter struct {
+type EmailLimiter struct {
 	mu        sync.Mutex
 	limiters  map[string]*rate.Limiter
 	limit     rate.Limit
@@ -15,8 +16,8 @@ type IPLimiter struct {
 	lastSweep time.Time
 }
 
-func NewIPLimiter(limit rate.Limit, burst int) *IPLimiter {
-	return &IPLimiter{
+func NewEmailLimiter(limit rate.Limit, burst int) *EmailLimiter {
+	return &EmailLimiter{
 		limiters:  make(map[string]*rate.Limiter),
 		limit:     limit,
 		burst:     burst,
@@ -24,27 +25,29 @@ func NewIPLimiter(limit rate.Limit, burst int) *IPLimiter {
 	}
 }
 
-func (l *IPLimiter) Allow(ip string) bool {
+func (l *EmailLimiter) Allow(email string) bool {
+	key := strings.ToLower(email)
+
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
 	l.sweep()
 
-	limiter, ok := l.limiters[ip]
+	limiter, ok := l.limiters[key]
 	if !ok {
 		limiter = rate.NewLimiter(l.limit, l.burst)
-		l.limiters[ip] = limiter
+		l.limiters[key] = limiter
 	}
 	return limiter.Allow()
 }
 
-func (l *IPLimiter) sweep() {
+func (l *EmailLimiter) sweep() {
 	if time.Since(l.lastSweep) < time.Hour {
 		return
 	}
-	for ip, limiter := range l.limiters {
+	for key, limiter := range l.limiters {
 		if limiter.Tokens() >= float64(l.burst) {
-			delete(l.limiters, ip)
+			delete(l.limiters, key)
 		}
 	}
 	l.lastSweep = time.Now()

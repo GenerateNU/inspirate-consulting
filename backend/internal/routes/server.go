@@ -15,6 +15,7 @@ import (
 	"log/slog"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humafiber"
@@ -23,6 +24,7 @@ import (
 	"github.com/gofiber/fiber/v3/middleware/compress"
 	"github.com/gofiber/fiber/v3/middleware/cors"
 	"github.com/gofiber/fiber/v3/middleware/favicon"
+	"github.com/gofiber/fiber/v3/middleware/limiter"
 	"github.com/gofiber/fiber/v3/middleware/logger"
 	"github.com/gofiber/fiber/v3/middleware/recover"
 )
@@ -92,6 +94,21 @@ func SetupApp(config config.Config, repo *data.Repository, sqsClient *sqsclient.
 		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization", "X-User-ID"},
 		AllowCredentials: true,
 		ExposeHeaders:    []string{"Content-Length", "X-Request-ID"},
+	}))
+
+	app.Use("/user/forgot-password", limiter.New(limiter.Config{
+		Max:        10,
+		Expiration: time.Hour,
+		KeyGenerator: func(c fiber.Ctx) string {
+			if forwarded := c.Get(fiber.HeaderXForwardedFor); forwarded != "" {
+				parts := strings.Split(forwarded, ",")
+				return strings.TrimSpace(parts[len(parts)-1])
+			}
+			return c.IP()
+		},
+		LimitReached: func(c fiber.Ctx) error {
+			return errs.TooManyRequests("too many password reset requests, try again later")
+		},
 	}))
 
 	humaConfig := huma.DefaultConfig("Inspirate Consulting API", "1.0.0")

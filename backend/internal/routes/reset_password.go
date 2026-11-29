@@ -56,7 +56,7 @@ func SetupResetPasswordRoutes(api huma.API, repository *data.Repository, config 
 		OperationID: "forgot-password",
 		Method:      http.MethodPost,
 		Path:        "/user/forgot-password",
-		Description: "Email a temporary password to the account with this email. Always returns 200 so it doesn't reveal which emails have accounts; rate limited to 10 requests per hour per IP.",
+		Description: "Email a temporary password to the account with this email. Always returns 200 so it doesn't reveal which emails have accounts; rate limited to 10 requests per hour per IP and 3 per hour per email.",
 		Tags:        []string{"ResetPass"},
 	}, func(ctx context.Context, input *models.ForgotPasswordInput) (*models.ForgotPasswordOutput, error) {
 		return resetpasswordHandler.ForgotPassword(ctx, input, config.Supabase)
