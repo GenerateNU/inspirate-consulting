@@ -22,7 +22,7 @@ WITH filtered AS (
       AND ($5::bigint IS NULL OR global_college_id = $5)
       AND (
         $6::text IS NULL
-        OR link_type::text = CASE $6 WHEN 'media' THEN 'module' ELSE $6 END
+        OR link_type = $6::public.todo_link_type
       )
       AND ($7::text IS NULL OR todo_description ILIKE '%' || $7 || '%')
 )

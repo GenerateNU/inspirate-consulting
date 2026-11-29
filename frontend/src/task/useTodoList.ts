@@ -19,7 +19,7 @@ const PAGE_SIZE = 5;
 
 const LINK_ID_PARAMS: Partial<Record<LinkType, string>> = {
   essay: "essay_id",
-  media: "media_id",
+  module: "media_id",
   college: "global_college_id",
 };
 
@@ -53,7 +53,7 @@ export function useTaskFilterParams() {
       GetTodoItemsSortOrder.desc,
   };
   if (linkType === "essay" && linkId) filters.essay_id = linkId;
-  else if (linkType === "media" && linkId) filters.media_id = linkId;
+  else if (linkType === "module" && linkId) filters.media_id = linkId;
   else if (linkType === "college" && linkId)
     filters.global_college_id = Number(linkId);
   else if (linkType) filters.linked_to = linkType;
@@ -75,7 +75,7 @@ export function useTaskFilterParams() {
     update({
       linked_to: type && !id ? type : "",
       essay_id: type === "essay" ? id : "",
-      media_id: type === "media" ? id : "",
+      media_id: type === "module" ? id : "",
       global_college_id: type === "college" ? id : "",
     });
 

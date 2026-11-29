@@ -5162,7 +5162,6 @@ paths:
               - college
               - essay
               - extracurricular
-              - media
               - module
             type: string
         - description: Field to sort by
@@ -5330,7 +5329,6 @@ paths:
               - college
               - essay
               - extracurricular
-              - media
               - module
             type: string
         - description: Field to sort by
