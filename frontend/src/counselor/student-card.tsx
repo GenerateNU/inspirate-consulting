@@ -15,7 +15,8 @@ function avatarColor(studentId: string) {
   return AVATAR_COLORS[hash % AVATAR_COLORS.length];
 }
 
-function gradeLabel(graduationYear: number) {
+function gradeLabel(graduationYear: number | null) {
+  if (graduationYear === null) return "Not set";
   const grade = gradeForGraduationYear(graduationYear);
   return grade === null ? `Class of ${graduationYear}` : `${grade}th`;
 }

@@ -17,13 +17,13 @@ export interface CreateUserInputBody {
   /** when the account expires; omit for no expiration */
   expires_at?: string;
   /**
-     * unweighted gpa of the student (0 to 4); required when role is student
+     * unweighted gpa of the student (0 to 4); optional, the student can add it later
      * @minimum 0
      * @maximum 4
      */
   gpa?: number;
   /**
-     * year the student graduates high school; required when role is student
+     * year the student graduates high school; optional, the student can add it later
      * @minimum 2000
      * @maximum 2100
      */

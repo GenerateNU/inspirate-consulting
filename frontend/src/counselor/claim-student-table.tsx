@@ -7,7 +7,8 @@ import { Check, Plus } from "lucide-react";
 import { ErrorMessage } from "@/components/ui/error-message";
 
 // how each student year is shown in the Grade Cohort column
-const gradeLabel = (graduationYear: number) => {
+const gradeLabel = (graduationYear: number | null) => {
+  if (graduationYear === null) return "Not set";
   const grade = gradeForGraduationYear(graduationYear);
   return grade === null ? `Class of ${graduationYear}` : `${grade}th`;
 };

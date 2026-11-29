@@ -31,7 +31,10 @@ export function resolveStudentIds(
   if (value.all) return students.map((s) => s.student_id);
   const ids = new Set(value.studentIds);
   for (const student of students) {
-    if (value.graduationYears.includes(student.graduation_year))
+    if (
+      student.graduation_year !== null &&
+      value.graduationYears.includes(student.graduation_year)
+    )
       ids.add(student.student_id);
   }
   return [...ids];
@@ -67,7 +70,9 @@ function StudentSearch({
   }, [open]);
 
   const coveredByClass = (student: CounselorStudent) =>
-    value.all || value.graduationYears.includes(student.graduation_year);
+    value.all ||
+    (student.graduation_year !== null &&
+      value.graduationYears.includes(student.graduation_year));
 
   const search = query.trim().toLowerCase();
   const matches = students.filter((s) => s.name.toLowerCase().includes(search));

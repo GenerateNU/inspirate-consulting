@@ -8,8 +8,11 @@
 import type { CounselorStudentLatestActivityAction } from './counselorStudentLatestActivityAction';
 
 export interface CounselorStudent {
-  /** Year the student graduates high school */
-  graduation_year: number;
+  /**
+     * Year the student graduates high school; null if not set yet
+     * @nullable
+     */
+  graduation_year: number | null;
   /** True when the student has an essay review that is still open */
   has_pending_review: boolean;
   /** True when the student has an incomplete to-do item past its deadline */
