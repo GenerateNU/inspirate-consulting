@@ -8,262 +8,206 @@ import {
   useResetUserPassword,
   useUpdateStudent,
 } from "../api/endpoints";
-import { useAuthContext } from "../contexts/use-auth-context";
-import { CurrentUserRole } from "../api/models";
+import type { SessionUser } from "../api/models";
 import { graduationYearOptions } from "@/lib/graduation-year";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { SelectField } from "@/profile/components/select-field";
+import { TextField } from "@/profile/components/text-field";
+import { AuthButton, AuthCard, AuthFooter } from "@/login/auth-card";
 
-// Reached only via the auth-context redirect gate once a just-invited user
-// logs in with their temp password.
+// Reached from the onboarding email, from forgot password, or via the
+// auth-context redirect gate once a user logs in with a temp password.
 export default function ClaimAccount() {
-  const { data: currentUser } = useGetCurrentUser();
-  const { studentID } = useAuthContext();
   const navigate = useNavigate();
+  const [studentID, setStudentID] = useState<string | null>(null);
+
+  const handleActivated = (session: SessionUser) => {
+    if (session.student_id) {
+      setStudentID(session.student_id);
+    } else {
+      void navigate("/counselor", { replace: true });
+    }
+  };
+
+  if (studentID) {
+    return <ProfileDetails studentID={studentID} />;
+  }
+  return <ActivateAccount onActivated={handleActivated} />;
+}
+
+function ActivateAccount({
+  onActivated,
+}: {
+  onActivated: (session: SessionUser) => void;
+}) {
+  const { data: currentUser } = useGetCurrentUser();
   const queryClient = useQueryClient();
 
-  const [step, setStep] = useState<"password" | "profile">("password");
+  const [email, setEmail] = useState<string | null>(null);
+  const [tempPassword, setTempPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [passwordError, setPasswordError] = useState<unknown>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { mutateAsync: resetPassword, isPending: isResettingPassword } =
-    useResetUserPassword();
-  const { mutateAsync: loginAgain } = useLoginUser();
-  const {
-    mutateAsync: updateStudent,
-    isPending: isSavingProfile,
-    error: profileError,
-  } = useUpdateStudent();
+  const { mutateAsync: loginUser } = useLoginUser();
+  const { mutateAsync: resetPassword } = useResetUserPassword();
 
-  const isStudent = currentUser?.role === CurrentUserRole.student;
+  const emailValue = email ?? currentUser?.email ?? "";
 
-  const handlePasswordSubmit = async (
-    event: React.SubmitEvent<HTMLElement>,
-  ) => {
+  const handleSubmit = async (event: React.SubmitEvent<HTMLElement>) => {
     event.preventDefault();
-    setPasswordError(null);
-    if (!currentUser?.email) return;
+    setError(null);
+    setIsSubmitting(true);
     try {
+      await loginUser({ data: { email: emailValue, password: tempPassword } });
       await resetPassword({ data: { new_password: newPassword } });
-      // Resetting the password revokes the current Supabase session, so the
-      // cookies from the original (temp-password) login no longer work.
-      // Re-authenticate with the new password to get a fresh session before
-      // continuing - the user never sees a login prompt for this.
-      await loginAgain({
-        data: { email: currentUser.email, password: newPassword },
+      // Resetting the password revokes the session, so log in again with the
+      // new password before continuing.
+      const session = await loginUser({
+        data: { email: emailValue, password: newPassword },
       });
-      // The AuthProvider's own currentUser query must see reset_time=null
-      // before we navigate, or its redirect gate bounces us right back here.
+      // The AuthProvider must see reset_time=null before we move on, or its
+      // redirect gate sends the user back here.
       await queryClient.invalidateQueries({
         queryKey: getGetCurrentUserQueryKey(),
       });
-      if (isStudent) {
-        setStep("profile");
-      } else {
-        void navigate("/counselor", { replace: true });
-      }
+      onActivated(session);
     } catch (err) {
-      setPasswordError(err);
+      setError(err);
+    } finally {
+      setIsSubmitting(false);
     }
   };
-
-  const [graduationYear, setGraduationYear] = useState(
-    graduationYearOptions()[3].value,
-  );
-  const [highSchool, setHighSchool] = useState("");
-  const [gpa, setGpa] = useState("");
-  const [testScore, setTestScore] = useState("");
-  const [major, setMajor] = useState("");
-  const [minor, setMinor] = useState("");
-  const [geoPrefs, setGeoPrefs] = useState("");
-
-  const handleProfileSubmit = async (event: React.SubmitEvent<HTMLElement>) => {
-    event.preventDefault();
-    if (!studentID) return;
-    try {
-      await updateStudent({
-        id: studentID,
-        data: {
-          graduation_year: graduationYear,
-          high_school: highSchool,
-          gpa: Number(gpa),
-          standardized_test_score: testScore || undefined,
-          intended_major: major || undefined,
-          intended_minor: minor || undefined,
-          geographic_preferences: geoPrefs || undefined,
-        },
-      });
-      void navigate("/student", { replace: true });
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  if (step === "password") {
-    return (
-      <div className="mx-auto w-full max-w-md p-8">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-2xl">Create Account</CardTitle>
-            <CardDescription>Enter in your information.</CardDescription>
-          </CardHeader>
-          <form onSubmit={handlePasswordSubmit}>
-            <CardContent className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <Label>Name</Label>
-                <Input value={currentUser?.name ?? ""} disabled readOnly />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label>Email</Label>
-                <Input value={currentUser?.email ?? ""} disabled readOnly />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="new-password">Password</Label>
-                <Input
-                  id="new-password"
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  required
-                />
-              </div>
-              <Button type="submit" disabled={isResettingPassword}>
-                {isResettingPassword ? "Saving..." : "Continue"}
-              </Button>
-              <ErrorMessage
-                variant="banner"
-                title="Couldn't set your password"
-                error={passwordError}
-              />
-            </CardContent>
-          </form>
-        </Card>
-      </div>
-    );
-  }
 
   return (
-    <div className="mx-auto w-full max-w-md p-8">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl">Profile Details</CardTitle>
-          <CardDescription>
-            Add your details, you can always go back to edit via your profile
-            page
-          </CardDescription>
-        </CardHeader>
-        <form onSubmit={handleProfileSubmit}>
-          <CardContent className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="graduation-year">Graduation Year</Label>
-              <NativeSelect
-                id="graduation-year"
-                className="w-full"
-                value={graduationYear}
-                onChange={(e) => setGraduationYear(Number(e.target.value))}
-              >
-                {graduationYearOptions().map(({ value, label }) => (
-                  <NativeSelectOption key={value} value={value}>
-                    {label}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="high-school">High School</Label>
-              <Input
-                id="high-school"
-                value={highSchool}
-                onChange={(e) => setHighSchool(e.target.value)}
-                required
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="gpa">GPA</Label>
-                <Input
-                  id="gpa"
-                  type="number"
-                  min={0}
-                  max={5}
-                  step="0.01"
-                  value={gpa}
-                  onChange={(e) => setGpa(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="test-score">SAT/ACT</Label>
-                <Input
-                  id="test-score"
-                  value={testScore}
-                  onChange={(e) => setTestScore(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="major" className="justify-between">
-                Intended Major
-                <span className="font-normal text-muted-foreground">
-                  Optional
-                </span>
-              </Label>
-              <Input
-                id="major"
-                value={major}
-                onChange={(e) => setMajor(e.target.value)}
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="minor" className="justify-between">
-                Intended Minor
-                <span className="font-normal text-muted-foreground">
-                  Optional
-                </span>
-              </Label>
-              <Input
-                id="minor"
-                value={minor}
-                onChange={(e) => setMinor(e.target.value)}
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="geo" className="justify-between">
-                Geographic Preferences
-                <span className="font-normal text-muted-foreground">
-                  Optional
-                </span>
-              </Label>
-              <Input
-                id="geo"
-                value={geoPrefs}
-                onChange={(e) => setGeoPrefs(e.target.value)}
-              />
-            </div>
-            <Button type="submit" disabled={isSavingProfile}>
-              {isSavingProfile ? "Saving..." : "Proceed to Dashboard"}
-            </Button>
-            <ErrorMessage
-              variant="banner"
-              title="Couldn't save your profile"
-              error={profileError}
+    <AuthCard title="Activate Your Account">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-[30px]">
+        <div className="flex flex-col gap-[30px]">
+          <TextField
+            label="Email"
+            type="email"
+            autoComplete="email"
+            placeholder="example@email.com"
+            value={emailValue}
+            onChange={setEmail}
+            disabled={!!currentUser}
+            required
+          />
+          <TextField
+            label="Temporary Password"
+            description="Your temporary password can be found in your onboarding email"
+            type="password"
+            autoComplete="one-time-code"
+            value={tempPassword}
+            onChange={setTempPassword}
+            required
+          />
+          <TextField
+            label="New Password"
+            description="Must be at least 8 characters including 1 number, 1 capital letter, and 1 lowercase letter"
+            type="password"
+            autoComplete="new-password"
+            value={newPassword}
+            onChange={setNewPassword}
+            required
+          />
+        </div>
+        <div className="flex flex-col gap-[18px]">
+          <AuthButton type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Activating..." : "Continue"}
+          </AuthButton>
+          <ErrorMessage prefix="Couldn't activate your account" error={error} />
+          <AuthFooter />
+        </div>
+      </form>
+    </AuthCard>
+  );
+}
+
+const yearOptions = () =>
+  graduationYearOptions().map(({ value, label }) => ({
+    value: String(value),
+    label,
+  }));
+
+const isValidGpa = (text: string) => {
+  const gpa = Number(text);
+  return Number.isFinite(gpa) && gpa >= 0 && gpa <= 4;
+};
+
+const optional = (text: string) => text.trim() || undefined;
+
+function ProfileDetails({ studentID }: { studentID: string }) {
+  const navigate = useNavigate();
+  const [highSchool, setHighSchool] = useState("");
+  const [graduationYear, setGraduationYear] = useState("");
+  const [gpa, setGpa] = useState("");
+  const [major, setMajor] = useState("");
+  const [gpaError, setGpaError] = useState<string>();
+
+  const { mutate: updateStudent, isPending, error } = useUpdateStudent();
+
+  const handleSubmit = (event: React.SubmitEvent<HTMLElement>) => {
+    event.preventDefault();
+    if (gpa !== "" && !isValidGpa(gpa)) {
+      setGpaError("Enter a GPA between 0 and 4.");
+      return;
+    }
+    setGpaError(undefined);
+    updateStudent(
+      {
+        id: studentID,
+        data: {
+          high_school: optional(highSchool),
+          graduation_year: graduationYear ? Number(graduationYear) : undefined,
+          gpa: gpa ? Number(gpa) : undefined,
+          intended_major: optional(major),
+        },
+      },
+      { onSuccess: () => void navigate("/student", { replace: true }) },
+    );
+  };
+
+  return (
+    <AuthCard title="Profile Details">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-[34px]">
+        <div className="flex flex-col gap-4">
+          <TextField
+            label="High School"
+            placeholder="Brookline High School"
+            value={highSchool}
+            onChange={setHighSchool}
+          />
+          <div className="grid grid-cols-2 gap-4">
+            <SelectField
+              label="Graduation Year"
+              placeholder="Select year"
+              value={graduationYear}
+              onChange={setGraduationYear}
+              options={yearOptions()}
             />
-          </CardContent>
-        </form>
-      </Card>
-    </div>
+            <TextField
+              label="GPA (out of 4)"
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={4}
+              step={0.01}
+              placeholder="3.8"
+              value={gpa}
+              onChange={setGpa}
+              error={gpaError}
+            />
+          </div>
+          <TextField label="Intended Major" value={major} onChange={setMajor} />
+        </div>
+        <div className="flex flex-col gap-[18px]">
+          <AuthButton type="submit" disabled={isPending}>
+            {isPending ? "Saving..." : "Continue"}
+          </AuthButton>
+          <ErrorMessage prefix="Couldn't save your profile" error={error} />
+        </div>
+      </form>
+    </AuthCard>
   );
 }

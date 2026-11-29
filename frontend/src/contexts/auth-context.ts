@@ -5,8 +5,15 @@ import type { CurrentUserRole, SessionUser } from "../api/models";
 export const ACCOUNT_EXPIRED_PATH = "/account-expired";
 export const CLAIM_ACCOUNT_PATH = "/claim-account";
 export const LOGIN_PATH = "/login";
+export const FORGOT_PASSWORD_PATH = "/forgot-password";
 // Pages reachable without being logged in.
-export const PUBLIC_PATHS = [LOGIN_PATH, "/student/login", "/counselor/login"];
+export const PUBLIC_PATHS = [
+  LOGIN_PATH,
+  "/student/login",
+  "/counselor/login",
+  FORGOT_PASSWORD_PATH,
+  CLAIM_ACCOUNT_PATH,
+];
 
 export interface AuthContextType {
   resetTime: string | null;

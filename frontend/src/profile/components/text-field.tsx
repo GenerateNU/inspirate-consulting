@@ -6,6 +6,7 @@ interface TextFieldProps extends Omit<
   "id" | "value" | "onChange"
 > {
   label: string;
+  description?: string;
   value: string;
   onChange: (value: string) => void;
   error?: string;
@@ -13,13 +14,14 @@ interface TextFieldProps extends Omit<
 
 export function TextField({
   label,
+  description,
   value,
   onChange,
   error,
   ...inputProps
 }: TextFieldProps) {
   return (
-    <FormField label={label} error={error}>
+    <FormField label={label} description={description} error={error}>
       {(id) => (
         <input
           {...inputProps}

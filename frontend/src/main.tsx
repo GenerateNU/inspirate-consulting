@@ -33,12 +33,14 @@ import UpdateNotificationPreferences from "./notifications/update-notification-p
 import CreateUser from "./user/create-user";
 import LogOut from "./logout/logout";
 import LogIn from "./login/login";
+import ForgotPassword from "./login/forgot-password";
 import SearchStudents from "./counselor/search-students.tsx";
 import { AuthProvider } from "./contexts/auth-context.tsx";
 import { ErrorBoundary } from "./components/error-boundary";
 import {
   ACCOUNT_EXPIRED_PATH,
   CLAIM_ACCOUNT_PATH,
+  FORGOT_PASSWORD_PATH,
 } from "./contexts/auth-context.ts";
 import AccountExpired from "./account-expiration/account-expired";
 import ClaimAccount from "./claim-account/claim-account";
@@ -66,6 +68,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path={ACCOUNT_EXPIRED_PATH} element={<AccountExpired />} />
               <Route path={CLAIM_ACCOUNT_PATH} element={<ClaimAccount />} />
               <Route path="/login" element={<LogIn />} />
+              <Route path={FORGOT_PASSWORD_PATH} element={<ForgotPassword />} />
               <Route
                 path="/student/login"
                 element={<LogIn audience="student" />}
