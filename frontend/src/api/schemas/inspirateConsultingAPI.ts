@@ -1374,7 +1374,7 @@ export const AssignCounselorResponse = /*#__PURE__*/ zod.object({
   "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
   "counselor_id": /*#__PURE__*/ zod.string(),
   "geographic_preferences": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "gpa": /*#__PURE__*/ zod.number(),
+  "gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()),
   "graduation_year": /*#__PURE__*/ zod.int(),
   "high_school": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "id": /*#__PURE__*/ zod.string(),
@@ -1408,7 +1408,7 @@ export const FetchStudentsResponse = /*#__PURE__*/ zod.object({
   "next_cursor": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Pass as cursor to get the next page; null when there are none')),
   "students": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
   "counselor_id": /*#__PURE__*/ zod.string(),
-  "gpa": /*#__PURE__*/ zod.number(),
+  "gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()),
   "graduation_year": /*#__PURE__*/ zod.int(),
   "id": /*#__PURE__*/ zod.string(),
   "name": /*#__PURE__*/ zod.string(),
@@ -1431,7 +1431,7 @@ export const GetStudentResponse = /*#__PURE__*/ zod.object({
   "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
   "counselor_id": /*#__PURE__*/ zod.string(),
   "geographic_preferences": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "gpa": /*#__PURE__*/ zod.number(),
+  "gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()),
   "graduation_year": /*#__PURE__*/ zod.int(),
   "high_school": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "id": /*#__PURE__*/ zod.string(),
@@ -1453,7 +1453,7 @@ export const UpdateStudentParams = /*#__PURE__*/ zod.object({
 })
 
 export const updateStudentBodyGpaMin = 0;
-export const updateStudentBodyGpaMax = 5;
+export const updateStudentBodyGpaMax = 4;
 
 export const updateStudentBodyGraduationYearMin = 2000;
 export const updateStudentBodyGraduationYearMax = 2100;
@@ -1462,7 +1462,7 @@ export const updateStudentBodyGraduationYearMax = 2100;
 
 export const UpdateStudentBody = /*#__PURE__*/ zod.object({
   "geographic_preferences": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Geographic preferences for colleges')),
-  "gpa": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(updateStudentBodyGpaMin)).check(/*#__PURE__*/ zod.lte(updateStudentBodyGpaMax))).check(/*#__PURE__*/ zod.describe('GPA of the student')),
+  "gpa": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(updateStudentBodyGpaMin)).check(/*#__PURE__*/ zod.lte(updateStudentBodyGpaMax))).check(/*#__PURE__*/ zod.describe('Unweighted GPA of the student (0 to 4)')),
   "graduation_year": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(updateStudentBodyGraduationYearMin)).check(/*#__PURE__*/ zod.lte(updateStudentBodyGraduationYearMax))).check(/*#__PURE__*/ zod.describe('Year the student graduates high school')),
   "high_school": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('High school the student attends')),
   "intended_major": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Intended major of the student')),
@@ -1476,7 +1476,7 @@ export const UpdateStudentResponse = /*#__PURE__*/ zod.object({
   "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
   "counselor_id": /*#__PURE__*/ zod.string(),
   "geographic_preferences": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "gpa": /*#__PURE__*/ zod.number(),
+  "gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()),
   "graduation_year": /*#__PURE__*/ zod.int(),
   "high_school": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "id": /*#__PURE__*/ zod.string(),
@@ -1509,7 +1509,7 @@ export const SetStudentReviewBalanceResponse = /*#__PURE__*/ zod.object({
   "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
   "counselor_id": /*#__PURE__*/ zod.string(),
   "geographic_preferences": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "gpa": /*#__PURE__*/ zod.number(),
+  "gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()),
   "graduation_year": /*#__PURE__*/ zod.int(),
   "high_school": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "id": /*#__PURE__*/ zod.string(),
@@ -1998,7 +1998,7 @@ export const UpdateUserResponse = /*#__PURE__*/ zod.object({
  * Create a user (student/counselor)
  */
 export const createUserBodyGpaMin = 0;
-export const createUserBodyGpaMax = 5;
+export const createUserBodyGpaMax = 4;
 
 export const createUserBodyGraduationYearMin = 2000;
 export const createUserBodyGraduationYearMax = 2100;
@@ -2011,7 +2011,7 @@ export const CreateUserBody = /*#__PURE__*/ zod.object({
   "counselor_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('counselor the student is assigned to; required when role is student')),
   "email": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('email of user for supabase signup')),
   "expires_at": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.datetime({"offset":true})).check(/*#__PURE__*/ zod.describe('when the account expires; omit for no expiration')),
-  "gpa": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(createUserBodyGpaMin)).check(/*#__PURE__*/ zod.lte(createUserBodyGpaMax))).check(/*#__PURE__*/ zod.describe('gpa of the student; required when role is student')),
+  "gpa": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(createUserBodyGpaMin)).check(/*#__PURE__*/ zod.lte(createUserBodyGpaMax))).check(/*#__PURE__*/ zod.describe('unweighted gpa of the student (0 to 4); required when role is student')),
   "graduation_year": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(createUserBodyGraduationYearMin)).check(/*#__PURE__*/ zod.lte(createUserBodyGraduationYearMax))).check(/*#__PURE__*/ zod.describe('year the student graduates high school; required when role is student')),
   "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(1)).check(/*#__PURE__*/ zod.maxLength(createUserBodyNameMax)).check(/*#__PURE__*/ zod.describe('Name of the user')),
   "organization": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('organization of the student')),
