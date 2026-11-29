@@ -14,7 +14,7 @@ type Handler struct {
 	ResetPasswordRepository storage.UserRepository
 	SQSClient               *sqsclient.SQSClient
 	PasswordClient          *passwordclient.PasswordClient
-	ForgotPasswordLimiter   *rate.Limiter
+	ForgotPasswordLimiter   *IPLimiter
 }
 
 func NewHandler(resetpasswordRepository storage.UserRepository, sqsClient *sqsclient.SQSClient, passwordClient *passwordclient.PasswordClient) *Handler {
@@ -22,6 +22,6 @@ func NewHandler(resetpasswordRepository storage.UserRepository, sqsClient *sqscl
 		ResetPasswordRepository: resetpasswordRepository,
 		SQSClient:               sqsClient,
 		PasswordClient:          passwordClient,
-		ForgotPasswordLimiter:   rate.NewLimiter(rate.Every(time.Hour/10), 10),
+		ForgotPasswordLimiter:   NewIPLimiter(rate.Every(time.Hour/10), 10),
 	}
 }

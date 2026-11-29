@@ -5736,7 +5736,7 @@ paths:
         - User
   /user/forgot-password:
     post:
-      description: Email a temporary password to the account with this email. Always returns 200 so it doesn't reveal which emails have accounts; rate limited to 10 requests per hour.
+      description: Email a temporary password to the account with this email. Always returns 200 so it doesn't reveal which emails have accounts; rate limited to 10 requests per hour per IP.
       operationId: forgot-password
       requestBody:
         content:
