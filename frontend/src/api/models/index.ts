@@ -64,6 +64,8 @@ export * from './fetchCounselorsBody';
 export * from './fetchCounselorsParams';
 export * from './fetchStudentsBody';
 export * from './fetchStudentsParams';
+export * from './forgotPasswordBody';
+export * from './forgotPasswordInputBody';
 export * from './getActivitiesParams';
 export * from './getEssaysFromStudentParams';
 export * from './getMediaAccessParams';

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"inspirate-consulting/internal/data/aws/sqsclient"
+	"inspirate-consulting/internal/data/passwordclient"
 	mocks "inspirate-consulting/internal/data/repo-mocks"
 	"inspirate-consulting/internal/models"
 	"inspirate-consulting/internal/supabase"
@@ -46,7 +47,7 @@ func TestSendTempPassword_Success(t *testing.T) {
 
 	fake := &fakeSQS{}
 	sqsClient := sqsclient.NewSQSClientWithAPI(fake, "test-account-queue-url")
-	handler := NewHandler(mockRepo, sqsClient)
+	handler := NewHandler(mockRepo, sqsClient, passwordclient.NewPasswordClient())
 
 	res, err := handler.SendTempPassword(ctx, &models.SendTempPasswordInput{ID: userID}, &supabase.MockSupabase{})
 
@@ -66,7 +67,7 @@ func TestSendTempPassword_UserNotFound(t *testing.T) {
 		Return(nil, errors.New("user not found"))
 
 	sqsClient := sqsclient.NewSQSClientWithAPI(&fakeSQS{}, "test-account-queue-url")
-	handler := NewHandler(mockRepo, sqsClient)
+	handler := NewHandler(mockRepo, sqsClient, passwordclient.NewPasswordClient())
 
 	res, err := handler.SendTempPassword(ctx, &models.SendTempPasswordInput{ID: userID}, &supabase.MockSupabase{})
 
@@ -95,7 +96,7 @@ func TestSendTempPassword_UpdateResetTimeError(t *testing.T) {
 		Return(errors.New("db error"))
 
 	sqsClient := sqsclient.NewSQSClientWithAPI(&fakeSQS{}, "test-account-queue-url")
-	handler := NewHandler(mockRepo, sqsClient)
+	handler := NewHandler(mockRepo, sqsClient, passwordclient.NewPasswordClient())
 
 	res, err := handler.SendTempPassword(ctx, &models.SendTempPasswordInput{ID: userID}, &supabase.MockSupabase{})
 
