@@ -145,7 +145,9 @@ export const expiresImmediately = (
 const toStudentBody = (values: ProfileValues): UpdateStudentBody => ({
   high_school: values.highSchool.trim(),
   // blank number fields are left out instead of sent as 0
-  graduation_year: values.graduationYear ? Number(values.graduationYear) : undefined,
+  graduation_year: values.graduationYear
+    ? Number(values.graduationYear)
+    : undefined,
   gpa: values.gpa ? Number(values.gpa) : undefined,
   intended_major: values.intendedMajor.trim(),
   intended_minor: values.intendedMinor.trim(),
