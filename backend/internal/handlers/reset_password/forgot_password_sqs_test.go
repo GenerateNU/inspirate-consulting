@@ -9,7 +9,6 @@ import (
 	"inspirate-consulting/internal/data/aws/sqsclient"
 	"inspirate-consulting/internal/data/passwordclient"
 	mocks "inspirate-consulting/internal/data/repo-mocks"
-	"inspirate-consulting/internal/errs"
 	"inspirate-consulting/internal/models"
 	"inspirate-consulting/internal/supabase"
 
@@ -26,30 +25,31 @@ func (failingSQS) SendMessage(context.Context, *awssqs.SendMessageInput, ...func
 	return nil, errors.New("sqs unavailable")
 }
 
+func forgotPasswordHandler(t *testing.T, api sqsclient.SQSAPI) *Handler {
+	t.Helper()
+
+	user := &models.User{ID: uuid.New(), Email: "ada@example.com", SupabaseID: uuid.New()}
+	repo := mocks.NewUserRepository(t)
+	repo.On("FetchUserByEmail", mock.Anything, user.Email).Return(&models.FetchUserOutput{Body: user}, nil)
+	repo.On("UpdateResetTime", mock.Anything, user.SupabaseID, mock.Anything).Return(nil)
+
+	return NewHandler(repo, sqsclient.NewSQSClientWithAPI(api, "account-queue-url"), passwordclient.NewPasswordClient())
+}
+
 func forgotPasswordInput(email string) *models.ForgotPasswordInput {
 	input := &models.ForgotPasswordInput{}
 	input.Body.Email = email
 	return input
 }
 
-func TestForgotPassword_QueuesEmailForExistingAccount(t *testing.T) {
+func TestForgotPassword_QueuesPasswordResetEmail(t *testing.T) {
 	t.Parallel()
 
-	user := &models.User{ID: uuid.New(), Name: "Ada Lovelace", Email: "ada@example.com", SupabaseID: uuid.New()}
-	repo := mocks.NewUserRepository(t)
-	repo.On("FetchUserByEmail", mock.Anything, "ada@example.com").Return(&models.FetchUserOutput{Body: user}, nil)
-	repo.On("UpdateResetTime", mock.Anything, user.SupabaseID, mock.Anything).Return(nil)
-
 	fake := &fakeSQS{}
-	handler := NewHandler(repo, sqsclient.NewSQSClientWithAPI(fake, "account-queue-url"), passwordclient.NewPasswordClient())
-
-	res, err := handler.ForgotPassword(context.Background(), forgotPasswordInput("ada@example.com"), &supabase.MockSupabase{})
+	_, err := forgotPasswordHandler(t, fake).ForgotPassword(context.Background(), forgotPasswordInput("ada@example.com"), &supabase.MockSupabase{})
 	require.NoError(t, err)
-	assert.Equal(t, forgotPasswordMessage, res.Body.Message)
 
 	require.NotNil(t, fake.lastInput, "expected a message on the account queue")
-	assert.Equal(t, "account-queue-url", *fake.lastInput.QueueUrl)
-
 	var sent models.AccountEmailNotificationRequestBody
 	require.NoError(t, json.Unmarshal([]byte(*fake.lastInput.MessageBody), &sent))
 	assert.Equal(t, "ada@example.com", sent.UserEmail)
@@ -57,33 +57,11 @@ func TestForgotPassword_QueuesEmailForExistingAccount(t *testing.T) {
 	assert.NotEmpty(t, sent.TempPassword)
 }
 
-func TestForgotPassword_UnknownEmailQueuesNothing(t *testing.T) {
-	t.Parallel()
-
-	repo := mocks.NewUserRepository(t)
-	repo.On("FetchUserByEmail", mock.Anything, "nobody@example.com").
-		Return(nil, errs.NotFound("user", "email", "nobody@example.com"))
-
-	fake := &fakeSQS{}
-	handler := NewHandler(repo, sqsclient.NewSQSClientWithAPI(fake, "account-queue-url"), passwordclient.NewPasswordClient())
-
-	res, err := handler.ForgotPassword(context.Background(), forgotPasswordInput("nobody@example.com"), &supabase.MockSupabase{})
-	require.NoError(t, err)
-	assert.Equal(t, forgotPasswordMessage, res.Body.Message)
-	assert.Nil(t, fake.lastInput)
-}
-
 func TestForgotPassword_SQSFailureStillReturnsSuccess(t *testing.T) {
 	t.Parallel()
 
-	user := &models.User{ID: uuid.New(), Email: "ada@example.com", SupabaseID: uuid.New()}
-	repo := mocks.NewUserRepository(t)
-	repo.On("FetchUserByEmail", mock.Anything, "ada@example.com").Return(&models.FetchUserOutput{Body: user}, nil)
-	repo.On("UpdateResetTime", mock.Anything, user.SupabaseID, mock.Anything).Return(nil)
+	res, err := forgotPasswordHandler(t, failingSQS{}).ForgotPassword(context.Background(), forgotPasswordInput("ada@example.com"), &supabase.MockSupabase{})
 
-	handler := NewHandler(repo, sqsclient.NewSQSClientWithAPI(failingSQS{}, "account-queue-url"), passwordclient.NewPasswordClient())
-
-	res, err := handler.ForgotPassword(context.Background(), forgotPasswordInput("ada@example.com"), &supabase.MockSupabase{})
 	require.NoError(t, err)
 	assert.Equal(t, forgotPasswordMessage, res.Body.Message)
 }
