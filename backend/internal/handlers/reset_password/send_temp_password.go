@@ -26,8 +26,6 @@ func (h *Handler) SendTempPassword(ctx context.Context, input *models.SendTempPa
 	}, nil
 }
 
-// issueTempPassword sets a new temporary password, forces the user through
-// Activate again by setting reset_time, and queues the password-reset email
 func (h *Handler) issueTempPassword(ctx context.Context, user *models.User, sb supabase.SupabaseInterface) error {
 	tempPassword, err := passwordgen.GenerateTempPassword()
 	if err != nil {

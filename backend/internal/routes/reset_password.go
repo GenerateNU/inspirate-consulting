@@ -51,12 +51,11 @@ func SetupResetPasswordRoutes(api huma.API, repository *data.Repository, config 
 		return resetpasswordHandler.SendTempPassword(ctx, input, config.Supabase)
 	})
 
-	// public: the caller is logged out, so auth middleware skips this path
 	huma.Register(api, huma.Operation{
 		OperationID: "forgot-password",
 		Method:      http.MethodPost,
 		Path:        "/user/forgot-password",
-		Description: "Email a temporary password to the account with this email. Always returns 200 so it doesn't reveal which emails have accounts; rate limited per email and IP.",
+		Description: "Email a temporary password to the account with this email. Always returns 200 so it doesn't reveal which emails have accounts; rate limited to 10 requests per hour.",
 		Tags:        []string{"ResetPass"},
 	}, func(ctx context.Context, input *models.ForgotPasswordInput) (*models.ForgotPasswordOutput, error) {
 		return resetpasswordHandler.ForgotPassword(ctx, input, config.Supabase)

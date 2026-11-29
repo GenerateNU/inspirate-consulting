@@ -5,22 +5,20 @@ import (
 
 	storage "inspirate-consulting/internal/data"
 	"inspirate-consulting/internal/data/aws/sqsclient"
-	"inspirate-consulting/internal/ratelimit"
+
+	"golang.org/x/time/rate"
 )
 
 type Handler struct {
 	ResetPasswordRepository storage.UserRepository
 	SQSClient               *sqsclient.SQSClient
-	// forgot-password limits, so nobody can flood a user's inbox
-	ForgotPasswordEmailLimiter *ratelimit.Limiter
-	ForgotPasswordIPLimiter    *ratelimit.Limiter
+	ForgotPasswordLimiter   *rate.Limiter
 }
 
 func NewHandler(resetpasswordRepository storage.UserRepository, sqsClient *sqsclient.SQSClient) *Handler {
 	return &Handler{
-		ResetPasswordRepository:    resetpasswordRepository,
-		SQSClient:                  sqsClient,
-		ForgotPasswordEmailLimiter: ratelimit.New(3, time.Hour),
-		ForgotPasswordIPLimiter:    ratelimit.New(10, time.Hour),
+		ResetPasswordRepository: resetpasswordRepository,
+		SQSClient:               sqsClient,
+		ForgotPasswordLimiter:   rate.NewLimiter(rate.Every(time.Hour/10), 10),
 	}
 }

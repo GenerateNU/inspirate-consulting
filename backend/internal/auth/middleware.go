@@ -106,9 +106,8 @@ func RequireFeature(api huma.API, enabled bool) func(ctx huma.Context, next func
 
 func AuthMiddleware(api huma.API, verifier *Verifier, sb supabase.SupabaseInterface) func(ctx huma.Context, next func(huma.Context)) {
 	skipPaths := map[string]bool{
-		"/api/v1/health": true,
-		"/user/login":    true,
-		// logged-out users request a temp password here
+		"/api/v1/health":        true,
+		"/user/login":           true,
 		"/user/forgot-password": true,
 	}
 

@@ -1,5 +1,3 @@
-// Package passwordpolicy holds the password rules users must meet when they set
-// their own password. Any service that accepts a new password should call Validate.
 package passwordpolicy
 
 import (
@@ -11,8 +9,6 @@ import (
 
 const MinLength = 8
 
-// Validate returns nil when password meets the policy, otherwise an error naming
-// every rule it breaks, e.g. "password must be at least 8 characters and contain a number"
 func Validate(password string) error {
 	var hasNumber, hasUpper, hasLower bool
 	for _, c := range password {
@@ -52,7 +48,6 @@ func Validate(password string) error {
 	return errors.New("password must " + strings.Join(problems, " and "))
 }
 
-// joinList joins items as "a", "a and b", or "a, b, and c"
 func joinList(items []string) string {
 	switch len(items) {
 	case 1:
