@@ -111,6 +111,21 @@ func SetupApp(config config.Config, repo *data.Repository, sqsClient *sqsclient.
 		},
 	}))
 
+	app.Use("/user/forgot-password", limiter.New(limiter.Config{
+		Max:        3,
+		Expiration: time.Hour,
+		KeyGenerator: func(c fiber.Ctx) string {
+			var body struct {
+				Email string `json:"email"`
+			}
+			_ = go_json.Unmarshal(c.Body(), &body)
+			return strings.ToLower(strings.TrimSpace(body.Email))
+		},
+		LimitReached: func(c fiber.Ctx) error {
+			return errs.TooManyRequests("too many password reset requests, try again later")
+		},
+	}))
+
 	humaConfig := huma.DefaultConfig("Inspirate Consulting API", "1.0.0")
 	humaConfig.Info.Description = "API for the Inspirate Consulting application"
 	humaConfig.Info.Contact = &huma.Contact{

@@ -5,7 +5,6 @@ import (
 	"log/slog"
 	"strings"
 
-	"inspirate-consulting/internal/errs"
 	"inspirate-consulting/internal/models"
 	"inspirate-consulting/internal/supabase"
 )
@@ -14,10 +13,6 @@ const forgotPasswordMessage = "If an account exists for that email, a temporary 
 
 func (h *Handler) ForgotPassword(ctx context.Context, input *models.ForgotPasswordInput, sb supabase.SupabaseInterface) (*models.ForgotPasswordOutput, error) {
 	email := strings.TrimSpace(input.Body.Email)
-
-	if !h.ForgotPasswordLimiter.Allow(email) {
-		return nil, errs.TooManyRequests("too many password reset requests, try again later")
-	}
 
 	output := &models.ForgotPasswordOutput{Body: &models.ForgotPasswordBody{Message: forgotPasswordMessage}}
 
