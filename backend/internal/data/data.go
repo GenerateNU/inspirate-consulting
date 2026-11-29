@@ -134,6 +134,8 @@ type UserRepository interface {
 	CreateUser(ctx context.Context, user models.CreateUserInput, supabase_id uuid.UUID) (*models.CreateUserOutput, error)
 	FetchUser(ctx context.Context, input models.FetchUserInput) (*models.FetchUserOutput, error)
 	FetchUserBySupabaseID(ctx context.Context, input models.FetchUserBySupabaseIDInput) (*models.FetchUserOutput, error)
+	// matches email case-insensitively; returns a not found error when no user has it
+	FetchUserByEmail(ctx context.Context, email string) (*models.FetchUserOutput, error)
 	FetchSessionUserBySupabaseID(ctx context.Context, supabaseID uuid.UUID) (*models.SessionUser, error)
 	UpdateResetTime(ctx context.Context, id uuid.UUID, resetTime *time.Time) error
 	UpdateUser(ctx context.Context, id uuid.UUID, input models.UpdateUserBody) (*models.User, error)

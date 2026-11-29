@@ -1,9 +1,12 @@
 package models
 
 import (
+	"net"
 	"net/http"
+	"strings"
 	"time"
 
+	"github.com/danielgtaylor/huma/v2"
 	"github.com/google/uuid"
 )
 
@@ -110,4 +113,36 @@ type SendTempPasswordBody struct {
 
 type SendTempPasswordOutput struct {
 	Body *SendTempPasswordBody
+}
+
+type ForgotPasswordInput struct {
+	Body struct {
+		Email string `json:"email" format:"email" maxLength:"254" doc:"email of the account to send a temporary password to"`
+	}
+	// filled in by Resolve, used to rate limit requests per IP
+	ClientIP string
+}
+
+// Resolve reads the caller's IP. Caddy sets X-Forwarded-For and puts the client
+// it saw last, so the last entry is the one a caller can't fake.
+func (i *ForgotPasswordInput) Resolve(ctx huma.Context) []error {
+	if forwarded := ctx.Header("X-Forwarded-For"); forwarded != "" {
+		parts := strings.Split(forwarded, ",")
+		i.ClientIP = strings.TrimSpace(parts[len(parts)-1])
+		return nil
+	}
+	host, _, err := net.SplitHostPort(ctx.RemoteAddr())
+	if err != nil {
+		host = ctx.RemoteAddr()
+	}
+	i.ClientIP = host
+	return nil
+}
+
+type ForgotPasswordBody struct {
+	Message string `json:"message" doc:"the same message whether or not an account has this email"`
+}
+
+type ForgotPasswordOutput struct {
+	Body *ForgotPasswordBody
 }

@@ -1528,6 +1528,40 @@ components:
         - students
         - next_cursor
       type: object
+    ForgotPasswordBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - http://localhost:8080/schemas/ForgotPasswordBody.json
+          format: uri
+          readOnly: true
+          type: string
+        message:
+          description: the same message whether or not an account has this email
+          type: string
+      required:
+        - message
+      type: object
+    ForgotPasswordInputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - http://localhost:8080/schemas/ForgotPasswordInputBody.json
+          format: uri
+          readOnly: true
+          type: string
+        email:
+          description: email of the account to send a temporary password to
+          format: email
+          maxLength: 254
+          type: string
+      required:
+        - email
+      type: object
     GlobalCollege:
       additionalProperties: false
       properties:
@@ -5700,6 +5734,31 @@ paths:
           description: Error
       tags:
         - User
+  /user/forgot-password:
+    post:
+      description: Email a temporary password to the account with this email. Always returns 200 so it doesn't reveal which emails have accounts; rate limited per email and IP.
+      operationId: forgot-password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForgotPasswordBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - ResetPass
   /user/login:
     post:
       description: user login

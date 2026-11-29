@@ -108,6 +108,8 @@ func AuthMiddleware(api huma.API, verifier *Verifier, sb supabase.SupabaseInterf
 	skipPaths := map[string]bool{
 		"/api/v1/health": true,
 		"/user/login":    true,
+		// logged-out users request a temp password here
+		"/user/forgot-password": true,
 	}
 
 	return func(ctx huma.Context, next func(huma.Context)) {

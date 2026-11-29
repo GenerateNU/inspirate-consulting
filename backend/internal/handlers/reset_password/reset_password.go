@@ -6,6 +6,7 @@ import (
 	"inspirate-consulting/internal/auth"
 	"inspirate-consulting/internal/errs"
 	"inspirate-consulting/internal/models"
+	"inspirate-consulting/internal/passwordpolicy"
 	"inspirate-consulting/internal/supabase"
 	"log/slog"
 
@@ -13,6 +14,9 @@ import (
 )
 
 func (h *Handler) ResetPassword(ctx context.Context, input *models.ResetPasswordInput, supabase supabase.SupabaseInterface) (*models.ResetPasswordResponse, error) {
+	if err := passwordpolicy.Validate(input.Body.NewPassword); err != nil {
+		return nil, errs.InvalidRequestData(map[string]string{"new_password": err.Error()})
+	}
 
 	supabaseID, ok := ctx.Value("Supabase-ID").(string)
 	slog.Info(supabaseID)
