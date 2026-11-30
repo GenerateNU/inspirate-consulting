@@ -26,7 +26,7 @@ func TestHandler_UpdateStatus(t *testing.T) {
 	input := &models.UpdateStatusInput{
 		EssayID: essayID,
 		Body: models.UpdateStatusBody{
-			Status: models.Submitted,
+			Status: models.Completed,
 		},
 	}
 
@@ -35,12 +35,12 @@ func TestHandler_UpdateStatus(t *testing.T) {
 
 		updatedEssay := &models.Essays{
 			ID:     essayID,
-			Status: models.Submitted,
+			Status: models.Completed,
 		}
 
 		mockRepo := mocks.NewEssayRepository(t)
 		mockRepo.On("GetEssayStudentID", mock.Anything, essayID).Return(studentID, nil)
-		mockRepo.On("UpdateStatus", mock.Anything, essayID, models.Submitted).Return(updatedEssay, nil)
+		mockRepo.On("UpdateStatus", mock.Anything, essayID, models.Completed).Return(updatedEssay, nil)
 
 		handler := NewHandler(mockRepo, realAuthorizer(), nil)
 		res, err := handler.UpdateStatus(studentRoleCtx(studentID), input)
@@ -89,7 +89,7 @@ func TestHandler_UpdateStatus(t *testing.T) {
 
 		mockRepo := mocks.NewEssayRepository(t)
 		mockRepo.On("GetEssayStudentID", mock.Anything, essayID).Return(studentID, nil)
-		mockRepo.On("UpdateStatus", mock.Anything, essayID, models.Submitted).
+		mockRepo.On("UpdateStatus", mock.Anything, essayID, models.Completed).
 			Return((*models.Essays)(nil), errors.New("database error"))
 
 		handler := NewHandler(mockRepo, nil, nil)

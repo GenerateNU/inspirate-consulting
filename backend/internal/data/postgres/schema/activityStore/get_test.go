@@ -24,7 +24,7 @@ func TestGetActivitiesForCounselor_ScopedToOwnStudents(t *testing.T) {
 	counselorA := createTestCounselor(t, db)
 	studentA := createTestStudent(t, db, counselorA)
 	essayA := createTestEssay(t, db, studentA)
-	statusA := models.Review
+	statusA := models.InReview
 	if err := repo.CreateActivity(ctx, studentA, models.CreateActivityBody{
 		Action: models.ActionAddedSchool, EssayID: &essayA, EssayStatus: &statusA,
 	}); err != nil {
@@ -34,7 +34,7 @@ func TestGetActivitiesForCounselor_ScopedToOwnStudents(t *testing.T) {
 	counselorB := createTestCounselor(t, db)
 	studentB := createTestStudent(t, db, counselorB)
 	essayB := createTestEssay(t, db, studentB)
-	statusB := models.Review
+	statusB := models.InReview
 	if err := repo.CreateActivity(ctx, studentB, models.CreateActivityBody{
 		Action: models.ActionRemovedSchool, EssayID: &essayB, EssayStatus: &statusB,
 	}); err != nil {
@@ -140,14 +140,14 @@ func TestGetActivitiesForCounselor_FilteredByStudentID(t *testing.T) {
 	studentTwo := createTestStudent(t, db, counselorID)
 
 	essayOne := createTestEssay(t, db, studentOne)
-	statusOne := models.Review
+	statusOne := models.InReview
 	if err := repo.CreateActivity(ctx, studentOne, models.CreateActivityBody{
 		Action: models.ActionAddedSchool, EssayID: &essayOne, EssayStatus: &statusOne,
 	}); err != nil {
 		t.Fatalf("failed to create activity for studentOne: %v", err)
 	}
 	essayTwo := createTestEssay(t, db, studentTwo)
-	statusTwo := models.Review
+	statusTwo := models.InReview
 	if err := repo.CreateActivity(ctx, studentTwo, models.CreateActivityBody{
 		Action: models.ActionTaskPastDue, EssayID: &essayTwo, EssayStatus: &statusTwo,
 	}); err != nil {
@@ -184,7 +184,7 @@ func TestGetActivitiesForCounselor_StudentIDFromAnotherCounselorReturnsNothing(t
 	counselorB := createTestCounselor(t, db)
 	studentB := createTestStudent(t, db, counselorB)
 	essayB := createTestEssay(t, db, studentB)
-	statusB := models.Review
+	statusB := models.InReview
 	if err := repo.CreateActivity(ctx, studentB, models.CreateActivityBody{
 		Action: models.ActionAddedSchool, EssayID: &essayB, EssayStatus: &statusB,
 	}); err != nil {

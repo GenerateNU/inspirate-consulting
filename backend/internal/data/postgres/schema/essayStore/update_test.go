@@ -34,13 +34,13 @@ func TestUpdateStatus(t *testing.T) {
 		EssayGroupID:  &groupID,
 	})
 
-	updated, err := repo.UpdateStatus(ctx, created.ID, models.Submitted)
+	updated, err := repo.UpdateStatus(ctx, created.ID, models.Completed)
 	if err != nil {
 		t.Fatalf("UpdateStatus failed: %v", err)
 	}
 
-	if updated.Status != models.Submitted {
-		t.Errorf("expected Status %q, got %q", models.Submitted, updated.Status)
+	if updated.Status != models.Completed {
+		t.Errorf("expected Status %q, got %q", models.Completed, updated.Status)
 	}
 	if updated.ID != created.ID {
 		t.Errorf("expected ID %v, got %v", created.ID, updated.ID)
@@ -61,7 +61,7 @@ func TestUpdateStatus_NotFound(t *testing.T) {
 	repo := NewEssayRepository(db)
 	ctx := context.Background()
 
-	_, err := repo.UpdateStatus(ctx, uuid.New(), models.Submitted)
+	_, err := repo.UpdateStatus(ctx, uuid.New(), models.Completed)
 	if err == nil {
 		t.Fatal("expected an error updating a nonexistent essay, got nil")
 	}
@@ -130,7 +130,7 @@ func TestUpdateEssayGroup(t *testing.T) {
 	if updated.Type != "personal-statement" {
 		t.Errorf("expected Type to be preserved, got %q", updated.Type)
 	}
-	if updated.Status != models.Draft {
+	if updated.Status != models.NotStarted {
 		t.Errorf("expected Status to be preserved, got %q", updated.Status)
 	}
 }

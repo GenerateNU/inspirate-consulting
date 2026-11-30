@@ -26,7 +26,7 @@ func TestHandler_DeleteEssay(t *testing.T) {
 		StudentID:     studentID,
 		Type:          "personal-statement",
 		LinkToContent: "https://docs.google.com/document/d/abc123",
-		Status:        models.Draft,
+		Status:        models.Drafting,
 	}
 
 	t.Run("success - student deletes their essay", func(t *testing.T) {

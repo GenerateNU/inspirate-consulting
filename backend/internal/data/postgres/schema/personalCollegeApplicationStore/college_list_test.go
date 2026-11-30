@@ -101,19 +101,19 @@ func TestApplication_ComputedFields(t *testing.T) {
 	}
 
 	// general essays and archived essays don't count
-	addTestEssay(t, db, studentID, nil, "Draft")
-	addTestEssay(t, db, studentID, &collegeID, "Archived")
+	addTestEssay(t, db, studentID, nil, "drafting")
+	addTestEssay(t, db, studentID, &collegeID, "archived")
 	if got := progress(); got != models.EssayProgressNotStarted {
 		t.Errorf("expected not_started ignoring general/archived essays, got %q", got)
 	}
 
-	draft := addTestEssay(t, db, studentID, &collegeID, "Draft")
-	addTestEssay(t, db, studentID, &collegeID, "Submitted")
+	draft := addTestEssay(t, db, studentID, &collegeID, "drafting")
+	addTestEssay(t, db, studentID, &collegeID, "completed")
 	if got := progress(); got != models.EssayProgressInProgress {
 		t.Errorf("expected in_progress with one draft + one submitted, got %q", got)
 	}
 
-	if _, err := db.Exec(ctx, `UPDATE public.essays SET status = 'Submitted' WHERE id = $1`, draft); err != nil {
+	if _, err := db.Exec(ctx, `UPDATE public.essays SET status = 'completed' WHERE id = $1`, draft); err != nil {
 		t.Fatal(err)
 	}
 	if got := progress(); got != models.EssayProgressCompleted {
@@ -214,11 +214,11 @@ func TestDeletePersonalCollegeApplication_RemovesCollegeEssays(t *testing.T) {
 		t.Fatalf("CreatePersonalCollegeApplication failed: %v", err)
 	}
 
-	collegeEssay := addTestEssay(t, db, studentID, &collegeID, "Draft")
-	reviewedEssay := addTestEssay(t, db, studentID, &collegeID, "Review")
-	generalEssay := addTestEssay(t, db, studentID, nil, "Draft")
-	otherCollegeEssay := addTestEssay(t, db, studentID, &otherCollegeID, "Draft")
-	otherStudentEssay := addTestEssay(t, db, otherStudentID, &collegeID, "Draft")
+	collegeEssay := addTestEssay(t, db, studentID, &collegeID, "drafting")
+	reviewedEssay := addTestEssay(t, db, studentID, &collegeID, "in_review")
+	generalEssay := addTestEssay(t, db, studentID, nil, "drafting")
+	otherCollegeEssay := addTestEssay(t, db, studentID, &otherCollegeID, "drafting")
+	otherStudentEssay := addTestEssay(t, db, otherStudentID, &collegeID, "drafting")
 
 	if _, err := db.Exec(ctx,
 		`INSERT INTO public.essay_review_transaction (subtotal, student_id, entry_type, essay_id) VALUES (-1, $1, 'spend', $2)`,
@@ -233,11 +233,11 @@ func TestDeletePersonalCollegeApplication_RemovesCollegeEssays(t *testing.T) {
 	if ok, _ := essayExists(t, db, collegeEssay); ok {
 		t.Error("expected the student's essay for the removed college to be deleted")
 	}
-	if ok, status := essayExists(t, db, reviewedEssay); !ok || status != "Archived" {
+	if ok, status := essayExists(t, db, reviewedEssay); !ok || status != "archived" {
 		t.Errorf("expected the reviewed essay to be kept and archived, got exists=%v status=%q", ok, status)
 	}
 	for name, id := range map[string]uuid.UUID{"general": generalEssay, "other college": otherCollegeEssay, "other student": otherStudentEssay} {
-		if ok, status := essayExists(t, db, id); !ok || status != "Draft" {
+		if ok, status := essayExists(t, db, id); !ok || status != "drafting" {
 			t.Errorf("expected %s essay untouched, got exists=%v status=%q", name, ok, status)
 		}
 	}
@@ -263,7 +263,7 @@ func TestDeletePersonalCollegeApplication_KeepsEssaysWhenCollegeStillListed(t *t
 	if _, err := repo.CreatePersonalCollegeApplication(ctx, studentID, input); err != nil {
 		t.Fatal(err)
 	}
-	essay := addTestEssay(t, db, studentID, &collegeID, "Draft")
+	essay := addTestEssay(t, db, studentID, &collegeID, "drafting")
 
 	if err := repo.DeletePersonalCollegeApplication(ctx, studentID, first.ID); err != nil {
 		t.Fatalf("DeletePersonalCollegeApplication failed: %v", err)

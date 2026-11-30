@@ -76,7 +76,7 @@ func TestCreateActivity_MultipleReferencesFails(t *testing.T) {
 	studentID := createTestStudent(t, db, counselorID)
 	todoItemID := createTestTodoItem(t, db, studentID)
 	essayID := createTestEssay(t, db, studentID)
-	status := models.Review
+	status := models.InReview
 
 	err := repo.CreateActivity(ctx, studentID, models.CreateActivityBody{
 		Action:      models.ActionEssayStatusChanged,
@@ -125,7 +125,7 @@ func TestCreateActivity_WithEssayStatus(t *testing.T) {
 	counselorID := createTestCounselor(t, db)
 	studentID := createTestStudent(t, db, counselorID)
 	essayID := createTestEssay(t, db, studentID)
-	status := models.Review
+	status := models.InReview
 
 	err := repo.CreateActivity(ctx, studentID, models.CreateActivityBody{
 		Action:      models.ActionEssayStatusChanged,
@@ -185,7 +185,7 @@ func TestCreateActivity_UnknownEssay(t *testing.T) {
 	counselorID := createTestCounselor(t, db)
 	studentID := createTestStudent(t, db, counselorID)
 	unknownEssayID := uuid.New()
-	status := models.Review
+	status := models.InReview
 
 	err := repo.CreateActivity(ctx, studentID, models.CreateActivityBody{
 		Action:      models.ActionEssayStatusChanged,

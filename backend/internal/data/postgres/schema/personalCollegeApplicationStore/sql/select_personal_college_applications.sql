@@ -24,11 +24,11 @@ FROM public.personal_college_applications pca
 CROSS JOIN LATERAL (
     SELECT
         count(*) AS total,
-        count(*) FILTER (WHERE e.status = 'Submitted') AS submitted
+        count(*) FILTER (WHERE e.status = 'completed') AS submitted
     FROM public.essays e
     WHERE e.student_id = pca.student_id
       AND e.college_id = pca.global_college_id
-      AND e.status <> 'Archived'
+      AND e.status <> 'archived'
 ) ep
 WHERE pca.student_id = $1
   AND ($2::bigint IS NULL OR pca.id = $2)
