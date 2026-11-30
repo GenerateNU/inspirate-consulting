@@ -68,11 +68,20 @@ export function reviewStats(essays: Essays[], reviews: ReviewMap) {
 export function StatGrid({
   stats,
 }: {
-  stats: { label: string; value: number; highlight?: boolean }[];
+  stats: {
+    label: string;
+    value: number;
+    highlight?: boolean;
+    detail?: string;
+  }[];
 }) {
   return (
-    <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-      {stats.map(({ label, value, highlight }) => (
+    <dl
+      className={`grid grid-cols-2 gap-4 ${
+        stats.length > 4 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4"
+      }`}
+    >
+      {stats.map(({ label, value, highlight, detail }) => (
         <Card key={label} className="gap-2 p-4">
           <dt
             className={`text-xs font-semibold tracking-wide uppercase ${
@@ -84,6 +93,9 @@ export function StatGrid({
             {label}
           </dt>
           <dd className="text-3xl font-semibold">{value}</dd>
+          {detail && (
+            <dd className="text-xs text-muted-foreground">{detail}</dd>
+          )}
         </Card>
       ))}
     </dl>
