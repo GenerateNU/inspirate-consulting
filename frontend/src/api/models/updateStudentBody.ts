@@ -12,9 +12,9 @@ export interface UpdateStudentBody {
   /** Geographic preferences for colleges */
   geographic_preferences?: string;
   /**
-     * GPA of the student
+     * Unweighted GPA of the student (0 to 4)
      * @minimum 0
-     * @maximum 5
+     * @maximum 4
      */
   gpa?: number;
   /**

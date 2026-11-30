@@ -12,7 +12,8 @@ export interface Student {
   counselor_id: string;
   /** @nullable */
   geographic_preferences: string | null;
-  gpa: number;
+  /** @nullable */
+  gpa: number | null;
   graduation_year: number;
   /** @nullable */
   high_school: string | null;
