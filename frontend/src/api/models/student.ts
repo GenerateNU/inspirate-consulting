@@ -23,6 +23,7 @@ export interface Student {
   intended_major: string | null;
   /** @nullable */
   intended_minor: string | null;
+  next_review_replenish_at?: string;
   /** @nullable */
   organization: string | null;
   review_balance: number;

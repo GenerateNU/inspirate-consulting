@@ -1380,6 +1380,7 @@ export const AssignCounselorResponse = /*#__PURE__*/ zod.object({
   "id": /*#__PURE__*/ zod.string(),
   "intended_major": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "intended_minor": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "next_review_replenish_at": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.datetime({"offset":true})),
   "organization": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "review_balance": /*#__PURE__*/ zod.int(),
   "standardized_test_score": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
@@ -1437,6 +1438,7 @@ export const GetStudentResponse = /*#__PURE__*/ zod.object({
   "id": /*#__PURE__*/ zod.string(),
   "intended_major": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "intended_minor": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "next_review_replenish_at": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.datetime({"offset":true})),
   "organization": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "review_balance": /*#__PURE__*/ zod.int(),
   "standardized_test_score": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
@@ -1482,6 +1484,7 @@ export const UpdateStudentResponse = /*#__PURE__*/ zod.object({
   "id": /*#__PURE__*/ zod.string(),
   "intended_major": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "intended_minor": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "next_review_replenish_at": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.datetime({"offset":true})),
   "organization": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "review_balance": /*#__PURE__*/ zod.int(),
   "standardized_test_score": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
@@ -1515,6 +1518,40 @@ export const SetStudentReviewBalanceResponse = /*#__PURE__*/ zod.object({
   "id": /*#__PURE__*/ zod.string(),
   "intended_major": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "intended_minor": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "next_review_replenish_at": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.datetime({"offset":true})),
+  "organization": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "review_balance": /*#__PURE__*/ zod.int(),
+  "standardized_test_score": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "student_interest": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "user_id": /*#__PURE__*/ zod.string()
+})
+
+
+/**
+ * Add credits to a student's review balance, recording the change in the review ledger.
+ */
+export const GrantStudentReviewBalanceParams = /*#__PURE__*/ zod.object({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('ID of the student'))
+})
+
+
+
+
+export const GrantStudentReviewBalanceBody = /*#__PURE__*/ zod.object({
+  "amount": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(1)).check(/*#__PURE__*/ zod.describe('Number of review credits to add to the student\'s balance'))
+})
+
+export const GrantStudentReviewBalanceResponse = /*#__PURE__*/ zod.object({
+  "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
+  "counselor_id": /*#__PURE__*/ zod.string(),
+  "geographic_preferences": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()),
+  "graduation_year": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.int()),
+  "high_school": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "id": /*#__PURE__*/ zod.string(),
+  "intended_major": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "intended_minor": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "next_review_replenish_at": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.datetime({"offset":true})),
   "organization": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "review_balance": /*#__PURE__*/ zod.int(),
   "standardized_test_score": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
