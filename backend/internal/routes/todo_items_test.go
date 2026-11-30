@@ -191,6 +191,19 @@ func TestRoute_ListTodoItems(t *testing.T) {
 		resp, _ := doRequest(t, app, http.MethodGet, "/todo-items", nil, idHeaders)
 		assert.Equal(t, http.StatusInternalServerError, resp.StatusCode)
 	})
+
+	t.Run("linked_to=media is rejected", func(t *testing.T) {
+		t.Parallel()
+
+		// Huma validation fails before the handler runs, so nothing is called
+		mockRepo := mocks.NewTodoItemRepository(t)
+
+		app, err := setupTodoItemTestApp(mockRepo)
+		require.NoError(t, err)
+
+		resp, _ := doRequest(t, app, http.MethodGet, "/todo-items?linked_to=media", nil, idHeaders)
+		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+	})
 }
 
 // Route tests for PATCH /todo-items/{id}.

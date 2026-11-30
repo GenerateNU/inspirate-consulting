@@ -13,7 +13,6 @@ export type LinkType = GetTodoItemsLinkedTo;
 
 export const LINK_TYPE_LABELS: Record<LinkType, string> = {
   essay: "Essay",
-  media: "Video",
   college: "College",
   extracurricular: "Extracurricular",
   module: "Module",
@@ -23,7 +22,7 @@ export const LINK_TYPES = Object.values(GetTodoItemsLinkedTo);
 // Link types a task can be pointed at a specific item of from this UI
 export const LINKABLE_TYPES = [
   GetTodoItemsLinkedTo.essay,
-  GetTodoItemsLinkedTo.media,
+  GetTodoItemsLinkedTo.module,
   GetTodoItemsLinkedTo.college,
 ] as const;
 
@@ -47,20 +46,19 @@ export function useTodoLinkOptions() {
       id: e.id,
       label: e.type,
     })),
-    media: (media.data ?? []).map((m) => ({ id: m.id, label: m.title })),
     college: (colleges.data ?? []).map((c) => ({
       id: String(c.id),
       label: c.school_name,
     })),
     extracurricular: [],
-    module: [],
+    module: (media.data ?? []).map((m) => ({ id: m.id, label: m.title })),
   };
 
   const labelFor = (task: TodoItem) => {
     const link: [LinkType, string] | null = task.essay_id
       ? ["essay", task.essay_id]
       : task.media_id
-        ? ["media", task.media_id]
+        ? ["module", task.media_id]
         : task.global_college_id != null
           ? ["college", String(task.global_college_id)]
           : task.extracurricular_id != null
