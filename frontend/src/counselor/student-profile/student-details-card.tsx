@@ -5,7 +5,6 @@ import { panelClassName, sectionTitleClassName } from "./profile-styles";
 
 interface DetailProps {
   label: string;
-  // null/undefined (an optional field the student hasn't filled in) shows "Not set"
   value?: string | number | null;
 }
 
