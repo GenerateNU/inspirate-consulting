@@ -455,6 +455,11 @@ func listNoCursor() any {
 	return mock.MatchedBy(func(after *pagination.NameIDKey) bool { return after == nil })
 }
 
+// without only_mine, the search isn't limited to one counselor's students
+func listNoCounselor() any {
+	return mock.MatchedBy(func(counselorID *uuid.UUID) bool { return counselorID == nil })
+}
+
 func listCursorAt(name string, id uuid.UUID) any {
 	return mock.MatchedBy(func(after *pagination.NameIDKey) bool {
 		return after != nil && after.Name == name && after.ID == id
@@ -490,7 +495,7 @@ func TestRoute_FetchStudents(t *testing.T) {
 		rows := studentListRows("Anna Lee", "Ben Cho", "Cara Diaz", "Dan Wu", "Eva Park", "Finn Ross")
 
 		mockRepo := mocks.NewStudentRepository(t)
-		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 6, mock.Anything).Return(rows, nil)
+		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 6, mock.Anything, listNoCounselor()).Return(rows, nil)
 
 		app, err := setupTestAppWithStudentRepo(mockRepo)
 		require.NoError(t, err)
@@ -509,7 +514,7 @@ func TestRoute_FetchStudents(t *testing.T) {
 		rows := studentListRows("Anna Lee", "Ben Cho", "Cara Diaz", "Dan Wu")
 
 		mockRepo := mocks.NewStudentRepository(t)
-		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 4, mock.Anything).Return(rows, nil)
+		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 4, mock.Anything, listNoCounselor()).Return(rows, nil)
 
 		app, err := setupTestAppWithStudentRepo(mockRepo)
 		require.NoError(t, err)
@@ -528,7 +533,7 @@ func TestRoute_FetchStudents(t *testing.T) {
 		rows := studentListRows("Anna Lee", "Hannah Kim")
 
 		mockRepo := mocks.NewStudentRepository(t)
-		mockRepo.On("ListStudents", mock.Anything, listNameIs("ann"), listNoCursor(), 6, mock.Anything).Return(rows, nil)
+		mockRepo.On("ListStudents", mock.Anything, listNameIs("ann"), listNoCursor(), 6, mock.Anything, listNoCounselor()).Return(rows, nil)
 
 		app, err := setupTestAppWithStudentRepo(mockRepo)
 		require.NoError(t, err)
@@ -548,8 +553,8 @@ func TestRoute_FetchStudents(t *testing.T) {
 		second := studentListRows("Dan Wu", "Eva Park")
 
 		mockRepo := mocks.NewStudentRepository(t)
-		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 3, mock.Anything).Return(first, nil).Once()
-		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listCursorAt("Ben Cho", first[1].ID), 3, mock.Anything).Return(second, nil).Once()
+		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 3, mock.Anything, listNoCounselor()).Return(first, nil).Once()
+		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listCursorAt("Ben Cho", first[1].ID), 3, mock.Anything, listNoCounselor()).Return(second, nil).Once()
 
 		app, err := setupTestAppWithStudentRepo(mockRepo)
 		require.NoError(t, err)
@@ -572,7 +577,7 @@ func TestRoute_FetchStudents(t *testing.T) {
 		rows := studentListRows("Dan Wu", "Eva Park", "Finn Ross")
 
 		mockRepo := mocks.NewStudentRepository(t)
-		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 6, mock.Anything).Return(rows, nil)
+		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 6, mock.Anything, listNoCounselor()).Return(rows, nil)
 
 		app, err := setupTestAppWithStudentRepo(mockRepo)
 		require.NoError(t, err)
