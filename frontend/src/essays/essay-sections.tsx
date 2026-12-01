@@ -292,9 +292,7 @@ function SectionBody({
   );
 }
 
-// groups essays into collapsible sections (student-created folders, or
-// "Other essays" for anything left ungrouped) - shared by the student Essays
-// page and the counselor's per-student essay view.
+// groups essays by student-created folder, "Other essays" for the rest
 function groupByEssayGroup(essays: Essays[], groups: EssayGroups[]) {
   const groupIds = new Set(groups.map((g) => g.id));
   const sections = groups
@@ -357,12 +355,7 @@ export function EssaySections({
   );
 }
 
-// --- Student Essays page: richer card (prompt, word count, deadline,
-// inline status change, review states, counselor feedback) ---
-
-// 4 manually-settable statuses, matching the stat tiles at the top of the
-// page; archived essays are excluded from this view entirely, so there's no
-// "archive" choice here.
+// no "archive" option here - archived essays don't show up on this page at all
 const statusOptions: { value: string; label: string; tone: TagTone }[] = [
   { value: UpdateStatusBodyStatus.not_started, label: "Not Started", tone: "grey" },
   { value: UpdateStatusBodyStatus.drafting, label: "Drafting", tone: "yellow" },
@@ -566,9 +559,7 @@ function EnrichedEssayCard({
   );
 }
 
-// Same grouping skeleton as EssaySections, but with the richer student-facing
-// card: resolved prompt, word count progress, deadline, inline status change,
-// and the 3-state request-review control.
+// same grouping as EssaySections, just with the richer card below
 export function EnrichedEssaySections({
   essays,
   groups,

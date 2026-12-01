@@ -1,10 +1,7 @@
 import type { EssayPrompt, GlobalCollege } from "../api/models";
 import { formatDate } from "../college/utils/shared";
 
-// Resolves the ISO deadline for an essay's prompt: prefer the prompt's own
-// due date; otherwise, for a college-scoped prompt, the earliest deadline
-// among the cycles it applies to. Undefined when nothing resolves (e.g. a
-// rolling-only prompt with no due date of its own).
+// prefer the prompt's own due date, else the earliest cycle it applies to
 export function resolveEssayDeadline(
   prompt: EssayPrompt | undefined,
   college: GlobalCollege | undefined,

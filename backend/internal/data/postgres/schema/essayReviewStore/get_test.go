@@ -304,8 +304,7 @@ func TestEssayWithReviewHistoryCannotBeHardDeleted(t *testing.T) {
 	}
 }
 
-// GET /essays/{essay_id}/review-status must surface the counselor's
-// feedback once a review is completed with some, not just the status.
+// review-status must surface the counselor's feedback, not just the status
 func TestFindEssayReviewStatusIncludesFeedback(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test in short mode")
