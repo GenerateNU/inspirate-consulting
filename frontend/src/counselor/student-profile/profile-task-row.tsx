@@ -12,7 +12,6 @@ import {
 } from "../../task/task-type-styles";
 import { formatShortDate } from "./utils/format-short-date";
 
-// the empty checkbox's ring takes the task type's color, per the hi-fi
 const checkboxBorderClassName: Record<TaskType, string> = {
   college: "border-mint",
   essay: "border-blue",

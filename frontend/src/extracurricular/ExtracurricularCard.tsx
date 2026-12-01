@@ -7,9 +7,7 @@ import { categoryLabel, dateRangeLabel } from "./ExtracurricularShared";
 
 interface ExtracurricularCardProps {
   item: Extracurricular;
-  // where clicking the card goes
   to: string;
-  // shows the trash button; left out on the counselor's read-only list
   onDelete?: () => void;
   deleteDisabled?: boolean;
 }
@@ -37,7 +35,6 @@ export default function ExtracurricularCard({
       </span>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        {/* The link's ::after covers the card so the whole card is clickable. */}
         <Link
           to={to}
           className="truncate text-xl font-medium text-charcoal outline-none after:absolute after:inset-0"

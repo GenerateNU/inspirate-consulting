@@ -19,7 +19,6 @@ import {
 interface ProfileSectionProps {
   icon: LucideIcon;
   title: string;
-  // e.g. "4 of 8"; left out while loading
   count?: string;
   viewAllLabel: string;
   viewAllTo: string;

@@ -6,20 +6,13 @@ import { cn } from "@/lib/utils";
 
 interface ProfileListRowProps {
   icon: LucideIcon;
-  // the colored edge, e.g. "bg-mint"
   accentClassName: string;
-  // the square behind the icon, e.g. "bg-lightest-green text-dark-green"
   iconClassName: string;
   title: string;
-  // where the title links; plain text when left out
   to?: string;
-  // pill right after the title, e.g. a status
   titleTag?: ReactNode;
-  // small line under the title, e.g. a location
   subtitle?: ReactNode;
-  // pills on the right
   tags?: ReactNode;
-  // done items get the hi-fi's dashed card
   muted?: boolean;
 }
 

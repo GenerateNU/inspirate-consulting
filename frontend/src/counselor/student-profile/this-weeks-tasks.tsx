@@ -5,10 +5,10 @@ import { ListTodo, Plus } from "lucide-react";
 import type { TodoItem } from "../../api/models";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import DeleteTaskDialog from "./delete-task-dialog";
 import { useThisWeeksTasks } from "./hooks/use-this-weeks-tasks";
 import ProfileTaskRow from "./profile-task-row";
 import {
@@ -136,12 +136,23 @@ export default function ThisWeeksTasks({ studentId }: ThisWeeksTasksProps) {
       <ErrorMessage error={toggleError} prefix="Couldn't update the task" />
       {body}
 
-      <DeleteTaskDialog
+      <ConfirmDialog
         open={pendingDelete != null}
         onOpenChange={(open) => !open && setPendingDelete(null)}
-        onDelete={confirmDelete}
-        deleting={deleteTask.isPending}
-        failed={deleteTask.isError}
+        title="Are you sure you want to delete this task?"
+        description={
+          deleteTask.isError ? (
+            <span className="text-danger">
+              Couldn&apos;t delete the task. Please try again.
+            </span>
+          ) : (
+            "Once deleted, this cannot be recovered."
+          )
+        }
+        confirmLabel="Delete"
+        pendingLabel="Deleting..."
+        pending={deleteTask.isPending}
+        onConfirm={confirmDelete}
       />
     </Card>
   );

@@ -41,20 +41,16 @@ import {
 const byNewest = <T,>(items: T[] | null, key: (item: T) => string) =>
   [...(items ?? [])].sort((a, b) => key(b).localeCompare(key(a)));
 
-// Read-only stand-in for the edit page's textareas.
 const readOnlyBox =
   "rounded-lg border border-[#bdb7ad] bg-white px-4 py-3 text-sm leading-5 break-words whitespace-pre-wrap text-charcoal";
 
 interface ActivityViewProps {
   item: ExtracurricularDetail;
-  // the breadcrumb's link back to the list, and its text
   backTo: string;
   backLabel: string;
-  // shows the pencil; left out on the counselor's read-only view
   editTo?: string;
 }
 
-// Figma: Extracurricular - View Activity - Student View.
 export default function ActivityView({
   item,
   backTo,
@@ -71,8 +67,6 @@ export default function ActivityView({
         aria-label="Breadcrumb"
         className="flex items-center gap-2 text-xs text-[#303436]"
       >
-        {/* a fixed link, not navigate(-1): after saving an edit, going back
-            one step would reopen the edit form */}
         <Link to={backTo} className="flex items-center gap-2 hover:underline">
           <ArrowLeft className="size-4" aria-hidden="true" />
           {backLabel}

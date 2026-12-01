@@ -5,7 +5,8 @@ import { panelClassName, sectionTitleClassName } from "./profile-styles";
 
 interface DetailProps {
   label: string;
-  value: string | number | null;
+  // null/undefined (an optional field the student hasn't filled in) shows "Not set"
+  value?: string | number | null;
 }
 
 function Detail({ label, value }: DetailProps) {
@@ -41,13 +42,15 @@ export default function StudentDetailsCard({
         <dl className="grid grid-cols-3 gap-4 max-md:grid-cols-1">
           <Detail label="High school" value={student.high_school} />
           <Detail label="Graduation year" value={student.graduation_year} />
-          <Detail label="GPA" value={`${student.gpa.toFixed(2)}/4`} />
+          <Detail
+            label="GPA"
+            value={student.gpa == null ? null : `${student.gpa.toFixed(2)}/4`}
+          />
         </dl>
       </section>
 
       <hr className="border-cream" />
 
-      {/* the hi-fi's campus setting preference isn't stored yet, so it's left out */}
       <section className="flex flex-col gap-3">
         <h3 className="font-host text-sm text-charcoal">
           College preferences &amp; specializations

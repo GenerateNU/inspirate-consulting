@@ -3,10 +3,7 @@ import { useNavigate } from "react-router-dom";
 import arrowLeftIcon from "@/assets/college/arrow-left.svg";
 
 interface StudentPageHeaderProps {
-  // e.g. "Anna's College List"
   title: string;
-  // where the back arrow goes. A fixed path, not the previous page, so going
-  // back can't loop between a list and its items
   backTo: string;
 }
 

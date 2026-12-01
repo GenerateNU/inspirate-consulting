@@ -40,7 +40,7 @@ export default function CollegeListSection({
   const collegeById = new Map(
     (collegesQuery.data ?? []).map((college) => [college.id, college]),
   );
-  // the backend returns ranked schools first
+
   const applications = applicationsQuery.data ?? [];
   const shown = applications.slice(0, PREVIEW_COUNT);
   const style = TASK_TYPE_STYLES.college;

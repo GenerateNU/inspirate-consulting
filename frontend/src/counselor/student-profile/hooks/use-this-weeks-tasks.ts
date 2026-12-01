@@ -29,7 +29,6 @@ export function useThisWeeksTasks(studentId: string) {
   };
 
   // every page, since tasks due this week can be anywhere in the list.
-  // Starts with getGetTodoItemsQueryKey(), so invalidating that refreshes it
   const tasksQuery = useQuery({
     queryKey: [...getGetTodoItemsQueryKey(params), "all"],
     queryFn: async ({ signal }) => {

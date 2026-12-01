@@ -78,7 +78,6 @@ export default function CounselorStudentProfile() {
         )}
       </div>
 
-      {/* 60px = back button + gap, so the cards line up under the name */}
       <div className="flex w-full flex-col gap-5 pl-[60px] max-lg:pl-0">
         {content}
       </div>

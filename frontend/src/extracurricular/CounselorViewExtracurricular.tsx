@@ -16,7 +16,7 @@ export default function CounselorViewExtracurricular() {
   const listPath = `/counselor/students/${studentId}/extracurriculars`;
 
   if (isLoading) return <p className={activityPageClass}>Loading...</p>;
-  // the activity is fetched by id alone, so also check it's this student's
+  // check it's this student's
   if (error || !data || data.student_id !== studentId) {
     const loadFailed = !!error && error.status !== 404;
     return (
