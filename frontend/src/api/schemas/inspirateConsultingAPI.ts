@@ -714,6 +714,7 @@ export const GetEssayReviewStatusResponse = /*#__PURE__*/ zod.object({
   "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
   "completed_at": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.datetime({"offset":true})).check(/*#__PURE__*/ zod.describe('When a counselor completed it')),
   "essay_id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Essay the review is for')),
+  "feedback": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Counselor\'s written feedback, set when the review is completed')),
   "requested_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}).check(/*#__PURE__*/ zod.describe('When the review was requested')),
   "status": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('open, completed, or refunded')),
   "student_id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Student who requested the review')),
@@ -1402,6 +1403,25 @@ export const UpdateNotificationPreferencesResponse = /*#__PURE__*/ zod.object({
   "user_id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('ID of the user who owns this notification preference')),
   "weekly_summary_enabled": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('Whether the user wants to receive weekly summary notifications'))
 })
+
+
+/**
+ * List essay prompts that aren't scoped to a college, e.g. the Common App personal statement.
+ */
+export const ListGeneralEssayPromptsResponseItem = /*#__PURE__*/ zod.object({
+  "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
+  "applies_to": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.enum(['ED', 'ED2', 'REA', 'EA', 'RD', 'ROLLING']))),
+  "created_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
+  "due_date": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.iso.datetime({"offset":true})),
+  "global_college_id": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int()).check(/*#__PURE__*/ zod.describe('College this prompt belongs to, or null for a general/Common App prompt')),
+  "id": /*#__PURE__*/ zod.string(),
+  "limit_amount": /*#__PURE__*/ zod.int(),
+  "limit_unit": /*#__PURE__*/ zod.enum(['words', 'characters']),
+  "name": /*#__PURE__*/ zod.string(),
+  "prompt": /*#__PURE__*/ zod.string(),
+  "updated_at": /*#__PURE__*/ zod.iso.datetime({"offset":true})
+})
+export const ListGeneralEssayPromptsResponse = /*#__PURE__*/ zod.array(ListGeneralEssayPromptsResponseItem)
 
 
 /**

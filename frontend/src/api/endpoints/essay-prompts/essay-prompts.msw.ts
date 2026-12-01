@@ -20,10 +20,11 @@ import type {
 import {
   getCreateEssayPromptResponseMock,
   getListEssayPromptsResponseMock,
+  getListGeneralEssayPromptsResponseMock,
   getUpdateEssayPromptResponseMock
 } from './essay-prompts.faker';
 
-export { getListEssayPromptsResponseMock, getCreateEssayPromptResponseMock, getUpdateEssayPromptResponseMock } from './essay-prompts.faker';
+export { getListEssayPromptsResponseMock, getCreateEssayPromptResponseMock, getListGeneralEssayPromptsResponseMock, getUpdateEssayPromptResponseMock } from './essay-prompts.faker';
 
 
 export const getListEssayPromptsMockHandler = (overrideResponse?: EssayPrompt[] | null | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<EssayPrompt[] | null> | EssayPrompt[] | null), options?: RequestHandlerOptions) => {
@@ -45,6 +46,18 @@ export const getCreateEssayPromptMockHandler = (overrideResponse?: EssayPrompt |
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getCreateEssayPromptResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getListGeneralEssayPromptsMockHandler = (overrideResponse?: EssayPrompt[] | null | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<EssayPrompt[] | null> | EssayPrompt[] | null), options?: RequestHandlerOptions) => {
+  return http.get('*/prompts/general', async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getListGeneralEssayPromptsResponseMock(),
       { status: 200
       })
   }, options)
@@ -74,6 +87,7 @@ export const getUpdateEssayPromptMockHandler = (overrideResponse?: EssayPrompt |
 export const getEssayPromptsMock = () => [
   getListEssayPromptsMockHandler(),
   getCreateEssayPromptMockHandler(),
+  getListGeneralEssayPromptsMockHandler(),
   getDeleteEssayPromptMockHandler(),
   getUpdateEssayPromptMockHandler()
 ]

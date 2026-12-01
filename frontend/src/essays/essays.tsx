@@ -1,41 +1,40 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, FilePlus, FolderPlus, Send } from "lucide-react";
+import { FilePlus, FolderPlus } from "lucide-react";
 
 import {
-  getGetEssayGroupsFromStudentQueryKey,
   getGetEssayReviewStatusQueryKey,
+  getGetEssayStatusSummaryQueryKey,
   getGetEssaysFromStudentQueryKey,
   getGetStudentQueryKey,
   useCreateEssay,
   useCreateEssayGroup,
   useGetEssayGroupsFromStudent,
+  useGetEssayStatusSummary,
   useGetEssaysFromStudent,
   useGetStudent,
   useListPersonalCollegeApplications,
   useRequestEssayReview,
 } from "../api/endpoints";
 import type { Essays } from "../api/models";
-import { useAuthContext } from "../contexts/use-auth-context";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { useAuthContext } from "../contexts/use-auth-context";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import ChoiceChips from "../college/utils/components/choice-chips";
 import {
-  EssaySections,
-  RequestedAt,
+  EnrichedEssaySections,
   StatGrid,
-  isReviewCompleted,
-  isReviewOpen,
-  reviewStats,
   useCollegeNames,
+  useColleges,
   useReviewStatuses,
 } from "./essay-sections";
+import { useEssayPrompts } from "./use-essay-prompts";
 import PageLinks, { type PageLink } from "@/components/page-links";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { reviewResetLabel } from "@/lib/review-reset";
@@ -65,6 +64,9 @@ export default function Essay() {
   const studentQuery = useGetStudent(studentId, {
     query: { enabled: !!studentId },
   });
+  const summaryQuery = useGetEssayStatusSummary(studentId, {
+    query: { enabled: !!studentId },
+  });
   const applicationsQuery = useListPersonalCollegeApplications(undefined, {
     query: { enabled: !!studentId },
   });
@@ -80,9 +82,10 @@ export default function Essay() {
       essays.flatMap((e) => (e.college_id == null ? [] : [e.college_id])),
     ),
   ];
-  const collegeNames = useCollegeNames([
-    ...new Set([...targetIds, ...applicationCollegeIds]),
-  ]);
+  const allCollegeIds = [...new Set([...targetIds, ...applicationCollegeIds])];
+  const collegeNames = useCollegeNames(allCollegeIds);
+  const colleges = useColleges(allCollegeIds);
+  const { prompts } = useEssayPrompts(allCollegeIds);
 
   if (!studentId) {
     return (
@@ -121,6 +124,9 @@ export default function Essay() {
           void queryClient.invalidateQueries({
             queryKey: getGetStudentQueryKey(studentId),
           });
+          void queryClient.invalidateQueries({
+            queryKey: getGetEssayStatusSummaryQueryKey(studentId),
+          });
         },
       },
     );
@@ -130,7 +136,13 @@ export default function Essay() {
   const resetLabel = reviewResetLabel(
     studentQuery.data?.next_review_replenish_at,
   );
-  const stats = reviewStats(visibleEssays, reviews);
+  const summary = summaryQuery.data;
+
+  const filterOptions = [
+    { value: "all", label: "All" },
+    { value: "general", label: "Common App" },
+    ...targetIds.map((id) => ({ value: String(id), label: collegeNames[id] })),
+  ];
 
   return (
     <>
@@ -141,27 +153,10 @@ export default function Essay() {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h1 className="text-3xl font-bold tracking-tight uppercase">
-                  My Essay Workspace
+                  Essays
                 </h1>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <NativeSelect
-                  aria-label="Filter by target"
-                  value={targetFilter}
-                  onChange={(e) => setTargetFilter(e.target.value)}
-                >
-                  <NativeSelectOption value="all">
-                    All targets
-                  </NativeSelectOption>
-                  <NativeSelectOption value="general">
-                    No specific college
-                  </NativeSelectOption>
-                  {targetIds.map((id) => (
-                    <NativeSelectOption key={id} value={id}>
-                      {collegeNames[id]}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
                 <Button
                   variant="secondary"
                   onClick={() => setShowGroupForm((s) => !s)}
@@ -194,12 +189,19 @@ export default function Essay() {
               />
             )}
 
+            <ChoiceChips
+              label="Filter by school"
+              options={filterOptions}
+              value={targetFilter}
+              onChange={(value) => setTargetFilter(value ?? "all")}
+            />
+
             <StatGrid
               stats={[
-                { label: "Total essays", value: stats.total },
-                { label: "Counselor queue", value: stats.open },
-                { label: "Reviewed", value: stats.completed },
-                { label: "Not reviewed", value: stats.notReviewed },
+                { label: "Not Started", value: summary?.not_started ?? 0 },
+                { label: "In Drafting", value: summary?.drafting ?? 0 },
+                { label: "Needs Review", value: summary?.in_review ?? 0 },
+                { label: "Completed", value: summary?.completed ?? 0 },
                 ...(balance != null
                   ? [
                       {
@@ -220,61 +222,20 @@ export default function Essay() {
           ) : visibleEssays.length === 0 ? (
             <Card className="p-8 text-center text-muted-foreground">
               {essays.length === 0
-                ? "No essays yet. Add one to get started."
+                ? "No essays yet. Add a school with prompts to get started."
                 : "No essays match this filter."}
             </Card>
           ) : (
-            <EssaySections
+            <EnrichedEssaySections
               essays={visibleEssays}
               groups={groups}
               applicationTypes={applicationTypes}
-              renderBadges={(essay) => {
-                const review = reviews[essay.id];
-                return (
-                  <>
-                    {!isReviewOpen(review) && !isReviewCompleted(review) && (
-                      <Badge variant="secondary">Not reviewed</Badge>
-                    )}
-                    {isReviewOpen(review) && (
-                      <>
-                        <Badge variant="secondary">Under review</Badge>
-                        <RequestedAt review={review!} />
-                      </>
-                    )}
-                    {isReviewCompleted(review) && (
-                      <Badge variant="outline">Reviewed</Badge>
-                    )}
-                  </>
-                );
-              }}
-              renderActions={(essay) => {
-                const canRequest = !isReviewOpen(reviews[essay.id]);
-                return (
-                  <>
-                    {canRequest && (
-                      <Button
-                        variant="secondary"
-                        disabled={requestReview.isPending || balance === 0}
-                        title={balance === 0 ? "No review credits left" : ""}
-                        onClick={() => handleRequestReview(essay)}
-                      >
-                        <Send className="size-4" aria-hidden />
-                        Request review
-                      </Button>
-                    )}
-                    <Button asChild>
-                      <a
-                        href={essay.link_to_content}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Open essay
-                        <ExternalLink className="size-4" aria-hidden />
-                      </a>
-                    </Button>
-                  </>
-                );
-              }}
+              prompts={prompts}
+              colleges={colleges}
+              reviews={reviews}
+              balance={balance}
+              onRequestReview={handleRequestReview}
+              requesting={requestReview.isPending}
             />
           )}
         </div>
@@ -423,7 +384,7 @@ function NewGroupForm({
       {
         onSuccess: () => {
           void queryClient.invalidateQueries({
-            queryKey: getGetEssayGroupsFromStudentQueryKey(studentId),
+            queryKey: getGetEssaysFromStudentQueryKey(studentId),
           });
           onDone();
         },

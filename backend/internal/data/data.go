@@ -83,6 +83,7 @@ type EssayGroupRepository interface {
 type EssayPromptRepository interface {
 	CreateEssayPrompt(ctx context.Context, globalCollegeID int64, body models.CreateEssayPromptBody) (*models.EssayPrompt, error)
 	ListEssayPromptsByCollege(ctx context.Context, globalCollegeID int64) ([]models.EssayPrompt, error)
+	ListGeneralEssayPrompts(ctx context.Context) ([]models.EssayPrompt, error)
 	UpdateEssayPrompt(ctx context.Context, id uuid.UUID, body models.UpdateEssayPromptBody) (*models.EssayPrompt, error)
 	DeleteEssayPrompt(ctx context.Context, id uuid.UUID) error
 }

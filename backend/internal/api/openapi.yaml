@@ -1316,6 +1316,9 @@ components:
           examples:
             - b2c3d4e5-f6a7-4859-9a0b-1c2d3e4f5a6b
           type: string
+        feedback:
+          description: Counselor's written feedback, set when the review is completed
+          type: string
         requested_at:
           description: When the review was requested
           examples:
@@ -5329,6 +5332,29 @@ paths:
           description: Error
       tags:
         - User Notification Preferences
+  /prompts/general:
+    get:
+      description: List essay prompts that aren't scoped to a college, e.g. the Common App personal statement.
+      operationId: list-general-essay-prompts
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/EssayPrompt"
+                type:
+                  - array
+                  - "null"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - Essay Prompts
   /prompts/{id}:
     delete:
       description: Delete an essay prompt.

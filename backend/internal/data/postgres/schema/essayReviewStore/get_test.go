@@ -304,6 +304,70 @@ func TestEssayWithReviewHistoryCannotBeHardDeleted(t *testing.T) {
 	}
 }
 
+// GET /essays/{essay_id}/review-status must surface the counselor's
+// feedback once a review is completed with some, not just the status.
+func TestFindEssayReviewStatusIncludesFeedback(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	repo, db := setupTestRepo(t)
+	ctx := context.Background()
+
+	studentID := createTestStudent(t, db, 9)
+	essayID := createTestEssay(t, db, studentID)
+	spend := spendFor(t, repo, db, studentID, essayID, 1)
+
+	status, err := repo.FindEssayReviewStatus(ctx, db, essayID)
+	if err != nil {
+		t.Fatalf("FindEssayReviewStatus failed: %v", err)
+	}
+	if status.Feedback != nil {
+		t.Errorf("expected nil Feedback before completion, got %q", *status.Feedback)
+	}
+
+	feedback := "Great hook, but the ending needs more specificity."
+	if _, err := repo.MarkCompleted(ctx, db, spend.ID, &feedback); err != nil {
+		t.Fatalf("MarkCompleted failed: %v", err)
+	}
+
+	status, err = repo.FindEssayReviewStatus(ctx, db, essayID)
+	if err != nil {
+		t.Fatalf("FindEssayReviewStatus failed: %v", err)
+	}
+	if status.Feedback == nil || *status.Feedback != feedback {
+		t.Errorf("expected Feedback %q, got %v", feedback, status.Feedback)
+	}
+}
+
+// Completing a review without feedback must leave it nil, not an empty string.
+func TestFindEssayReviewStatusFeedbackOptional(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	repo, db := setupTestRepo(t)
+	ctx := context.Background()
+
+	studentID := createTestStudent(t, db, 9)
+	essayID := createTestEssay(t, db, studentID)
+	spend := spendFor(t, repo, db, studentID, essayID, 1)
+
+	if _, err := repo.MarkCompleted(ctx, db, spend.ID, nil); err != nil {
+		t.Fatalf("MarkCompleted failed: %v", err)
+	}
+
+	status, err := repo.FindEssayReviewStatus(ctx, db, essayID)
+	if err != nil {
+		t.Fatalf("FindEssayReviewStatus failed: %v", err)
+	}
+	if status.Feedback != nil {
+		t.Errorf("expected nil Feedback when none was given, got %q", *status.Feedback)
+	}
+}
+
 func TestFindEssayReviewStatusNotFound(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test in short mode")
