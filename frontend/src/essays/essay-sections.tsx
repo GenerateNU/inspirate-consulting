@@ -432,9 +432,6 @@ function RequestReviewControl({
   onRequestReview: (essay: Essays) => void;
   requesting: boolean;
 }) {
-  if (isReviewCompleted(review)) {
-    return <Tag tone="green">Review completed</Tag>;
-  }
   if (isReviewOpen(review)) {
     return (
       <Button variant="secondary" disabled>
@@ -442,16 +439,21 @@ function RequestReviewControl({
       </Button>
     );
   }
+  // a completed review doesn't block requesting a new one - it's just shown
+  // alongside the button as a record of the last pass
   return (
-    <Button
-      variant="secondary"
-      disabled={requesting || balance === 0}
-      title={balance === 0 ? "No review credits left" : ""}
-      onClick={() => onRequestReview(essay)}
-    >
-      <Send className="size-4" aria-hidden />
-      Request Review
-    </Button>
+    <div className="flex items-center gap-2">
+      {isReviewCompleted(review) && <Tag tone="green">Review completed</Tag>}
+      <Button
+        variant="secondary"
+        disabled={requesting || balance === 0}
+        title={balance === 0 ? "No review credits left" : ""}
+        onClick={() => onRequestReview(essay)}
+      >
+        <Send className="size-4" aria-hidden />
+        Request Review
+      </Button>
+    </div>
   );
 }
 
