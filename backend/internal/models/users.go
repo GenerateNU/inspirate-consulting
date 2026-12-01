@@ -111,6 +111,8 @@ type FetchStudentsInput struct {
 	Name   string    `query:"name" required:"false" doc:"name of student"`
 	Cursor string    `query:"cursor" required:"false" doc:"next_cursor from the previous page"`
 	Limit  int       `query:"limit" default:"5" minimum:"1" maximum:"10"`
+	// OnlyMine scopes the results to the signed-in counselor's own students
+	OnlyMine bool `query:"only_mine" required:"false" doc:"Only return the signed-in counselor's own students"`
 }
 
 type FetchStudentsOutput struct {

@@ -24,4 +24,8 @@ cursor?: string;
  * @maximum 10
  */
 limit?: number;
+/**
+ * Only return the signed-in counselor's own students
+ */
+only_mine?: boolean;
 };

@@ -5016,6 +5016,13 @@ paths:
             maximum: 10
             minimum: 1
             type: integer
+        - description: Only return the signed-in counselor's own students
+          explode: false
+          in: query
+          name: only_mine
+          schema:
+            description: Only return the signed-in counselor's own students
+            type: boolean
       responses:
         "200":
           content:

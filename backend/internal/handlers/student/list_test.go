@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
+	"inspirate-consulting/internal/auth"
 	mocks "inspirate-consulting/internal/data/repo-mocks"
 	"inspirate-consulting/internal/models"
 	"inspirate-consulting/internal/pagination"
@@ -38,6 +39,14 @@ func noCursor() any {
 	return mock.MatchedBy(func(after *pagination.NameIDKey) bool { return after == nil })
 }
 
+func noCounselor() any {
+	return mock.MatchedBy(func(counselorID *uuid.UUID) bool { return counselorID == nil })
+}
+
+func counselorIs(want uuid.UUID) any {
+	return mock.MatchedBy(func(counselorID *uuid.UUID) bool { return counselorID != nil && *counselorID == want })
+}
+
 func cursorAt(name string, id uuid.UUID) any {
 	return mock.MatchedBy(func(after *pagination.NameIDKey) bool {
 		return after != nil && after.Name == name && after.ID == id
@@ -56,7 +65,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		rows := studentRows("Anna Lee", "Ben Cho", "Cara Diaz", "Dan Wu", "Eva Park", "Finn Ross")
 
 		mockRepo := mocks.NewStudentRepository(t)
-		mockRepo.On("ListStudents", ctx, nameIs(""), noCursor(), 6, nameSearchThreshold).Return(rows, nil)
+		mockRepo.On("ListStudents", ctx, nameIs(""), noCursor(), 6, nameSearchThreshold, noCounselor()).Return(rows, nil)
 
 		handler := NewHandler(nil, mockRepo, nil)
 		page, err := handler.ListStudents(ctx, &models.FetchStudentsInput{Limit: 5})
@@ -76,7 +85,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		rows := studentRows("Anna Lee", "Ben Cho", "Cara Diaz", "Dan Wu")
 
 		mockRepo := mocks.NewStudentRepository(t)
-		mockRepo.On("ListStudents", ctx, nameIs(""), noCursor(), 4, nameSearchThreshold).Return(rows, nil)
+		mockRepo.On("ListStudents", ctx, nameIs(""), noCursor(), 4, nameSearchThreshold, noCounselor()).Return(rows, nil)
 
 		handler := NewHandler(nil, mockRepo, nil)
 		page, err := handler.ListStudents(ctx, &models.FetchStudentsInput{Limit: 3})
@@ -92,7 +101,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		rows := studentRows("Anna Lee", "Hannah Kim")
 
 		mockRepo := mocks.NewStudentRepository(t)
-		mockRepo.On("ListStudents", ctx, nameIs("ann"), noCursor(), 6, nameSearchThreshold).Return(rows, nil)
+		mockRepo.On("ListStudents", ctx, nameIs("ann"), noCursor(), 6, nameSearchThreshold, noCounselor()).Return(rows, nil)
 
 		handler := NewHandler(nil, mockRepo, nil)
 		page, err := handler.ListStudents(ctx, &models.FetchStudentsInput{Name: "ann", Limit: 5})
@@ -109,8 +118,8 @@ func TestHandler_ListStudents(t *testing.T) {
 		second := studentRows("Dan Wu", "Eva Park")
 
 		mockRepo := mocks.NewStudentRepository(t)
-		mockRepo.On("ListStudents", ctx, nameIs(""), noCursor(), 3, nameSearchThreshold).Return(first, nil).Once()
-		mockRepo.On("ListStudents", ctx, nameIs(""), cursorAt("Ben Cho", first[1].ID), 3, nameSearchThreshold).Return(second, nil).Once()
+		mockRepo.On("ListStudents", ctx, nameIs(""), noCursor(), 3, nameSearchThreshold, noCounselor()).Return(first, nil).Once()
+		mockRepo.On("ListStudents", ctx, nameIs(""), cursorAt("Ben Cho", first[1].ID), 3, nameSearchThreshold, noCounselor()).Return(second, nil).Once()
 
 		handler := NewHandler(nil, mockRepo, nil)
 
@@ -130,7 +139,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		rows := studentRows("Dan Wu", "Eva Park", "Finn Ross")
 
 		mockRepo := mocks.NewStudentRepository(t)
-		mockRepo.On("ListStudents", ctx, nameIs(""), noCursor(), 6, nameSearchThreshold).Return(rows, nil)
+		mockRepo.On("ListStudents", ctx, nameIs(""), noCursor(), 6, nameSearchThreshold, noCounselor()).Return(rows, nil)
 
 		handler := NewHandler(nil, mockRepo, nil)
 		page, err := handler.ListStudents(ctx, &models.FetchStudentsInput{Limit: 5})
@@ -138,6 +147,35 @@ func TestHandler_ListStudents(t *testing.T) {
 		require.NoError(t, err)
 		assert.Len(t, page.Students, 3)
 		assert.Nil(t, page.NextCursor)
+	})
+
+	t.Run("only_mine passes the signed-in counselor's id to the repository", func(t *testing.T) {
+		t.Parallel()
+
+		counselorID := uuid.New()
+		counselorCtx := auth.WithCounselorID(ctx, counselorID)
+		rows := studentRows("Anna Lee")
+
+		mockRepo := mocks.NewStudentRepository(t)
+		mockRepo.On("ListStudents", counselorCtx, nameIs("ann"), noCursor(), 6, nameSearchThreshold, counselorIs(counselorID)).Return(rows, nil)
+
+		handler := NewHandler(nil, mockRepo, nil)
+		page, err := handler.ListStudents(counselorCtx, &models.FetchStudentsInput{Name: "ann", Limit: 5, OnlyMine: true})
+
+		require.NoError(t, err)
+		assert.Equal(t, []string{"Anna Lee"}, studentNames(page.Students))
+	})
+
+	t.Run("only_mine without a counselor on the context is an error", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewStudentRepository(t)
+
+		handler := NewHandler(nil, mockRepo, nil)
+		_, err := handler.ListStudents(ctx, &models.FetchStudentsInput{Limit: 5, OnlyMine: true})
+
+		require.ErrorIs(t, err, auth.ErrNoCounselorID)
+		mockRepo.AssertNotCalled(t, "ListStudents")
 	})
 }
 

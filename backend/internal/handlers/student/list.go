@@ -3,6 +3,9 @@ package student
 import (
 	"context"
 
+	"github.com/google/uuid"
+
+	"inspirate-consulting/internal/auth"
 	"inspirate-consulting/internal/models"
 	"inspirate-consulting/internal/pagination"
 )
@@ -19,7 +22,17 @@ func (h *Handler) ListStudents(ctx context.Context, input *models.FetchStudentsI
 		before = &key
 	}
 
-	rows, err := h.StudentRepository.ListStudents(ctx, &input.Name, before, input.Limit+1, nameSearchThreshold)
+	// nil searches every student; only_mine limits it to the signed-in counselor's students
+	var counselorID *uuid.UUID
+	if input.OnlyMine {
+		id, err := auth.GetCounselorID(ctx)
+		if err != nil {
+			return nil, err
+		}
+		counselorID = &id
+	}
+
+	rows, err := h.StudentRepository.ListStudents(ctx, &input.Name, before, input.Limit+1, nameSearchThreshold, counselorID)
 	if err != nil {
 		return nil, err
 	}
