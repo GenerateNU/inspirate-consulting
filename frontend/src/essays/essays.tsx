@@ -35,16 +35,8 @@ import {
   useReviewStatuses,
 } from "./essay-sections";
 import { useEssayPrompts } from "./use-essay-prompts";
-import PageLinks, { type PageLink } from "@/components/page-links";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { reviewResetLabel } from "@/lib/review-reset";
-
-// Temporary links to this page's sub-pages (see the Figma sitemap).
-const pageLinks: PageLink[] = [
-  { to: "/student", label: "Essay Reviews", role: "Student" },
-  { to: "/pending-reviews", label: "Pending Reviews", role: "Counselor" },
-  { to: "/counselor", label: "Complete Reviews", role: "Counselor" },
-];
 
 export default function Essay() {
   const { studentID } = useAuthContext();
@@ -88,12 +80,7 @@ export default function Essay() {
   const { prompts } = useEssayPrompts(allCollegeIds);
 
   if (!studentId) {
-    return (
-      <>
-        <PageLinks links={pageLinks} />
-        <p className="p-8">Log in as a student to see your essays.</p>
-      </>
-    );
+    return <p className="p-8">Log in as a student to see your essays.</p>;
   }
 
   const error =
@@ -146,7 +133,6 @@ export default function Essay() {
 
   return (
     <>
-      <PageLinks links={pageLinks} />
       <div className="flex-1 bg-muted/40 px-4 py-8">
         <div className="mx-auto flex max-w-5xl flex-col gap-6">
           <Card className="gap-6 p-6 sm:p-8">
