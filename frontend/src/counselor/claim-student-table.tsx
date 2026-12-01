@@ -3,8 +3,10 @@ import { gradeForGraduationYear } from "@/lib/graduation-year";
 import type { StudentListItem } from "../api/models";
 import { useAssignCounselor, getFetchStudentsQueryKey } from "../api/endpoints";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Plus } from "lucide-react";
+import { Check, Minus, Plus } from "lucide-react";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 // how each student year is shown in the Grade Cohort column
 const gradeLabel = (graduationYear: number) => {
@@ -30,28 +32,57 @@ export function ClaimStudentTable({
   onLoadMore: () => void;
 }) {
   const { mutate: assignCounselor, error: claimError } = useAssignCounselor();
+  const {
+    mutate: unassignCounselor,
+    error: unclaimError,
+    isPending: isUnclaiming,
+  } = useAssignCounselor();
   const queryClient = useQueryClient();
-  // students claimed on this page, so the row updates right away instead of after a refetch
-  const [claimedIDs, setClaimedIDs] = useState<Set<string>>(new Set());
+  // claim state changed on this page (student id -> claimed?), so the row updates
+  // right away instead of after a refetch
+  const [claimOverrides, setClaimOverrides] = useState<Map<string, boolean>>(
+    new Map(),
+  );
+  // student waiting on the unclaim confirmation popup
+  const [unclaimTarget, setUnclaimTarget] = useState<StudentListItem | null>(
+    null,
+  );
 
   const isClaimed = (student: StudentListItem) =>
-    student.counselor_id === counselorID || claimedIDs.has(student.id);
+    claimOverrides.get(student.id) ?? student.counselor_id === counselorID;
+
+  const setOverride = (studentID: string, claimed: boolean | undefined) =>
+    setClaimOverrides((prev) => {
+      const next = new Map(prev);
+      if (claimed === undefined) next.delete(studentID);
+      else next.set(studentID, claimed);
+      return next;
+    });
+
+  const refetchStudents = () =>
+    queryClient.invalidateQueries({ queryKey: getFetchStudentsQueryKey() });
 
   const claimStudent = (student: StudentListItem) => {
-    setClaimedIDs((prev) => new Set(prev).add(student.id));
+    setOverride(student.id, true);
     assignCounselor(
       { data: { counselor_id: counselorID, user_id: student.user_id } },
       {
-        onSuccess: () =>
-          queryClient.invalidateQueries({
-            queryKey: getFetchStudentsQueryKey(),
-          }),
-        onError: () =>
-          setClaimedIDs((prev) => {
-            const next = new Set(prev);
-            next.delete(student.id);
-            return next;
-          }),
+        onSuccess: refetchStudents,
+        onError: () => setOverride(student.id, undefined),
+      },
+    );
+  };
+
+  // null counselor_id severs the counselor-student link on the backend
+  const unclaimStudent = (student: StudentListItem) => {
+    unassignCounselor(
+      { data: { counselor_id: null, user_id: student.user_id } },
+      {
+        onSuccess: () => {
+          setOverride(student.id, false);
+          setUnclaimTarget(null);
+          void refetchStudents();
+        },
       },
     );
   };
@@ -82,12 +113,23 @@ export function ClaimStudentTable({
         {/* target pathway column: not set up yet */}
         <div className="col-span-3" />
 
-        <div className="col-span-2 flex justify-end">
+        <div className="col-span-2 flex justify-end gap-2">
           {claimed ? (
-            <span className="inline-flex h-9 items-center gap-1.5 border border-black bg-black px-[13px] font-inter text-[11px] leading-[14px] font-semibold tracking-[0.44px] text-white">
-              Student Claimed
-              <Check size={12} aria-hidden="true" />
-            </span>
+            <>
+              <span className="inline-flex h-9 shrink-0 items-center gap-1.5 border border-black bg-black px-[13px] font-inter text-[11px] leading-[14px] font-semibold tracking-[0.44px] text-white">
+                Student Claimed
+                <Check size={12} aria-hidden="true" />
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setUnclaimTarget(student)}
+                className="h-9 gap-1 rounded-none border-danger-stroke bg-white px-[9px] font-inter text-sm leading-5 font-medium tracking-[0.14px] text-danger shadow-none hover:bg-danger/10 hover:text-danger has-[>svg]:px-[9px]"
+              >
+                <Minus size={10} aria-hidden="true" />
+                Unclaim Student
+              </Button>
+            </>
           ) : (
             <button
               type="button"
@@ -132,6 +174,11 @@ export function ClaimStudentTable({
         prefix="Couldn't claim student"
         className="px-4 pt-3"
       />
+      <ErrorMessage
+        error={unclaimError}
+        prefix="Couldn't unclaim student"
+        className="px-4 pt-3"
+      />
       {hasSearch && studentRows}
       {hasSearch && (
         <ErrorMessage
@@ -147,6 +194,18 @@ export function ClaimStudentTable({
         </p>
       ) : null}
       <div ref={bottomRef} />
+      <ConfirmDialog
+        open={unclaimTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setUnclaimTarget(null);
+        }}
+        title={`Unclaim ${unclaimTarget?.name ?? "this student"}?`}
+        description="They will be removed from your dashboard and can be claimed by any counselor."
+        confirmLabel="Unclaim Student"
+        pendingLabel="Unclaiming..."
+        pending={isUnclaiming}
+        onConfirm={() => unclaimTarget && unclaimStudent(unclaimTarget)}
+      />
     </div>
   );
 }
