@@ -99,10 +99,8 @@ function StudentSection({
   );
 }
 
-// Counselor's cross-student essay overview: search, one collapsible section
-// per student (name-sorted server-side). No college sub-grouping at this
-// level - CounselorEssayListItem doesn't carry college_id, and the per-student
-// drill-in (linked from each section header) already groups by college.
+// no college sub-grouping here - the list endpoint doesn't return college_id,
+// and the per-student drill-in already groups by college
 export default function CounselorEssays() {
   const [searchInput, setSearchInput] = useState("");
   const query = useDebouncedValue(searchInput, 300);

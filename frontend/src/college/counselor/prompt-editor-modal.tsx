@@ -67,10 +67,8 @@ export default function PromptEditorModal({
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // This dialog can be opened from the School Editor's own <form> (via a
-    // portal, which still bubbles React's synthetic events through the
-    // component tree) - without this, submitting here also submits that
-    // outer form and silently re-saves its current draft state.
+    // this can be nested inside the School Editor's own form (via a portal),
+    // so stop the submit from also saving that form
     event.stopPropagation();
     const body = {
       name: name.trim(),
