@@ -8,7 +8,7 @@ import { ErrorMessage } from "@/components/ui/error-message";
 import UserAvatar from "@/components/user-avatar";
 import { useDebouncedSearch } from "../media/shared/hooks/use-debounced-search";
 
-// most matches shown 
+// most matches shown
 const MAX_MATCHES = 6;
 
 // counselor's "start a chat": search their own students by name and pick one
