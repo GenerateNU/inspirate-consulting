@@ -162,6 +162,87 @@ func TestUpdateEssayGroup_EssayNotFound(t *testing.T) {
 	}
 }
 
+// only the provided fields are changed - name-only, word_count-only, and both
+func TestUpdateEssayDetails(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	db := testutils.SetupTestDB(t)
+	repo := NewEssayRepository(db)
+	ctx := context.Background()
+
+	studentID := uuid.New()
+	created := createEssay(t, repo, studentID, models.CreateEssayBody{
+		Type:          "personal-statement",
+		LinkToContent: "https://docs.google.com/document/d/abc123",
+	})
+
+	name := "My Essay"
+	updated, err := repo.UpdateEssayDetails(ctx, created.ID, models.UpdateEssayDetailsBody{Name: &name})
+	if err != nil {
+		t.Fatalf("UpdateEssayDetails (name only) failed: %v", err)
+	}
+	if updated.Name == nil || *updated.Name != name {
+		t.Errorf("expected Name %q, got %v", name, updated.Name)
+	}
+	if updated.WordCount != nil {
+		t.Errorf("expected WordCount to stay nil, got %v", *updated.WordCount)
+	}
+
+	wordCount := 500
+	updated, err = repo.UpdateEssayDetails(ctx, created.ID, models.UpdateEssayDetailsBody{WordCount: &wordCount})
+	if err != nil {
+		t.Fatalf("UpdateEssayDetails (word count only) failed: %v", err)
+	}
+	// Name must be preserved from the previous update, not reset to nil.
+	if updated.Name == nil || *updated.Name != name {
+		t.Errorf("expected Name %q to be preserved, got %v", name, updated.Name)
+	}
+	if updated.WordCount == nil || *updated.WordCount != wordCount {
+		t.Errorf("expected WordCount %d, got %v", wordCount, updated.WordCount)
+	}
+
+	newName := "Final Draft"
+	newWordCount := 650
+	updated, err = repo.UpdateEssayDetails(ctx, created.ID, models.UpdateEssayDetailsBody{Name: &newName, WordCount: &newWordCount})
+	if err != nil {
+		t.Fatalf("UpdateEssayDetails (both) failed: %v", err)
+	}
+	if updated.Name == nil || *updated.Name != newName {
+		t.Errorf("expected Name %q, got %v", newName, updated.Name)
+	}
+	if updated.WordCount == nil || *updated.WordCount != newWordCount {
+		t.Errorf("expected WordCount %d, got %v", newWordCount, updated.WordCount)
+	}
+}
+
+func TestUpdateEssayDetails_NotFound(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	db := testutils.SetupTestDB(t)
+	repo := NewEssayRepository(db)
+	ctx := context.Background()
+
+	name := "Doesn't matter"
+	_, err := repo.UpdateEssayDetails(ctx, uuid.New(), models.UpdateEssayDetailsBody{Name: &name})
+	if err == nil {
+		t.Fatal("expected an error updating a nonexistent essay, got nil")
+	}
+
+	var httpErr errs.HTTPError
+	if !errors.As(err, &httpErr) {
+		t.Fatalf("expected an errs.HTTPError, got %T: %v", err, err)
+	}
+	if httpErr.GetStatus() != http.StatusNotFound {
+		t.Errorf("expected status %d, got %d", http.StatusNotFound, httpErr.GetStatus())
+	}
+}
+
 // essay_group_id references essay_groups(id), so an unknown group must be a 404 not a 500
 func TestUpdateEssayGroup_GroupNotFound(t *testing.T) {
 	if testing.Short() {

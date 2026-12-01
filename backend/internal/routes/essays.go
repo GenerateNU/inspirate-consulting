@@ -27,6 +27,18 @@ func SetUpEssayRoutes(api huma.API, repository *data.Repository, verifyRole auth
 		return essayHandler.GetEssaysFromStudent(ctx, input)
 	})
 
+	// GET route that shows a student's essay status counts
+	huma.Register(api, huma.Operation{
+		OperationID: "get-essay-status-summary",
+		Middlewares: huma.Middlewares{verifyRole(api, models.StudentRole, models.CounselorRole)},
+		Method:      http.MethodGet,
+		Path:        "/students/{student_id}/essays/summary",
+		Description: "Counts a student's non-archived essays per status",
+		Tags:        []string{"Essays"},
+	}, func(ctx context.Context, input *models.GetEssayStatusSummaryInput) (*models.GetEssayStatusSummaryOutput, error) {
+		return essayHandler.GetEssayStatusSummary(ctx, input)
+	})
+
 	// POST route that inserts a row into the essays table
 	huma.Register(api, huma.Operation{
 		OperationID: "create-essay",
@@ -49,6 +61,18 @@ func SetUpEssayRoutes(api huma.API, repository *data.Repository, verifyRole auth
 		Tags:        []string{"Essays"},
 	}, func(ctx context.Context, input *models.UpdateStatusInput) (*models.UpdateStatusOutput, error) {
 		return essayHandler.UpdateStatus(ctx, input)
+	})
+
+	// PATCH route that updates an essay's display name and/or word count
+	huma.Register(api, huma.Operation{
+		OperationID: "update-essay-details",
+		Middlewares: huma.Middlewares{verifyRole(api, models.StudentRole, models.CounselorRole)},
+		Method:      http.MethodPatch,
+		Path:        "/essays/{essay_id}",
+		Description: "Partially updates an essay's display name and/or word count",
+		Tags:        []string{"Essays"},
+	}, func(ctx context.Context, input *models.UpdateEssayDetailsInput) (*models.UpdateEssayDetailsOutput, error) {
+		return essayHandler.UpdateEssayDetails(ctx, input)
 	})
 
 	// GET route that shows all essays in a group

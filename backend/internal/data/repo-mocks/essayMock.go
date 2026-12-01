@@ -83,6 +83,36 @@ func (_m *EssayRepository) GetEssay(ctx context.Context, essayID uuid.UUID) (*mo
 	return r0, r1
 }
 
+// GetEssayStatusSummary provides a mock function with given fields: ctx, studentID
+func (_m *EssayRepository) GetEssayStatusSummary(ctx context.Context, studentID uuid.UUID) (*models.EssayStatusSummary, error) {
+	ret := _m.Called(ctx, studentID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetEssayStatusSummary")
+	}
+
+	var r0 *models.EssayStatusSummary
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID) (*models.EssayStatusSummary, error)); ok {
+		return rf(ctx, studentID)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID) *models.EssayStatusSummary); ok {
+		r0 = rf(ctx, studentID)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*models.EssayStatusSummary)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, uuid.UUID) error); ok {
+		r1 = rf(ctx, studentID)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
 // GetEssayStudentID provides a mock function with given fields: ctx, essayID
 func (_m *EssayRepository) GetEssayStudentID(ctx context.Context, essayID uuid.UUID) (uuid.UUID, error) {
 	ret := _m.Called(ctx, essayID)
@@ -166,6 +196,36 @@ func (_m *EssayRepository) GetEssaysFromStudent(ctx context.Context, studentID u
 
 	if rf, ok := ret.Get(1).(func(context.Context, uuid.UUID, models.GetEssaysFromStudentFilter) error); ok {
 		r1 = rf(ctx, studentID, input)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
+// UpdateEssayDetails provides a mock function with given fields: ctx, essayID, body
+func (_m *EssayRepository) UpdateEssayDetails(ctx context.Context, essayID uuid.UUID, body models.UpdateEssayDetailsBody) (*models.Essays, error) {
+	ret := _m.Called(ctx, essayID, body)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateEssayDetails")
+	}
+
+	var r0 *models.Essays
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID, models.UpdateEssayDetailsBody) (*models.Essays, error)); ok {
+		return rf(ctx, essayID, body)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID, models.UpdateEssayDetailsBody) *models.Essays); ok {
+		r0 = rf(ctx, essayID, body)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*models.Essays)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, uuid.UUID, models.UpdateEssayDetailsBody) error); ok {
+		r1 = rf(ctx, essayID, body)
 	} else {
 		r1 = ret.Error(1)
 	}
