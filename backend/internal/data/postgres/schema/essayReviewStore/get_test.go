@@ -3,9 +3,12 @@ package essayReviewRepository
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgxpool"
 
+	essayRepository "inspirate-consulting/internal/data/postgres/schema/essayStore"
 	"inspirate-consulting/internal/errs"
 	"inspirate-consulting/internal/models"
 )
@@ -218,6 +221,86 @@ func TestFindEssayReviewStatusReturnsLatestSpend(t *testing.T) {
 	}
 	if status.CompletedAt != nil {
 		t.Errorf("expected nil CompletedAt on an open review, got %v", *status.CompletedAt)
+	}
+}
+
+// backdate sets a transaction's created_at directly, since spendFor always
+// inserts with now().
+func backdate(t *testing.T, db *pgxpool.Pool, id uuid.UUID, age time.Duration) {
+	t.Helper()
+
+	if _, err := db.Exec(context.Background(),
+		`UPDATE public.essay_review_transaction SET created_at = $2 WHERE id = $1`,
+		id, time.Now().Add(-age)); err != nil {
+		t.Fatalf("failed to backdate transaction: %v", err)
+	}
+}
+
+// Only a stale, still-open spend is selected - fresh, completed, and already
+// refunded reviews are all left alone.
+func TestFindStaleOpenReviews(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	repo, db := setupTestRepo(t)
+	ctx := context.Background()
+	studentID := createTestStudent(t, db, 9)
+
+	stale := spendFor(t, repo, db, studentID, createTestEssay(t, db, studentID), 1)
+	backdate(t, db, stale.ID, 31*24*time.Hour)
+
+	fresh := spendFor(t, repo, db, studentID, createTestEssay(t, db, studentID), 1)
+	backdate(t, db, fresh.ID, 2*24*time.Hour)
+
+	completed := spendFor(t, repo, db, studentID, createTestEssay(t, db, studentID), 1)
+	backdate(t, db, completed.ID, 31*24*time.Hour)
+	if _, err := repo.MarkCompleted(ctx, db, completed.ID, nil); err != nil {
+		t.Fatalf("MarkCompleted failed: %v", err)
+	}
+
+	alreadyRefunded := spendFor(t, repo, db, studentID, createTestEssay(t, db, studentID), 1)
+	backdate(t, db, alreadyRefunded.ID, 31*24*time.Hour)
+	reversal, err := repo.InsertRefund(ctx, db, alreadyRefunded)
+	if err != nil {
+		t.Fatalf("InsertRefund failed: %v", err)
+	}
+	if _, err := repo.LinkRefund(ctx, db, alreadyRefunded.ID, reversal.ID); err != nil {
+		t.Fatalf("LinkRefund failed: %v", err)
+	}
+
+	found, err := repo.FindStaleOpenReviews(ctx, 30)
+	if err != nil {
+		t.Fatalf("FindStaleOpenReviews failed: %v", err)
+	}
+
+	if len(found) != 1 || found[0] != stale.ID {
+		t.Errorf("expected only the stale open spend %v, got %v", stale.ID, found)
+	}
+}
+
+// essay_review_transaction.essay_id has no ON DELETE clause, so Postgres
+// blocks deleting an essay that still has review history - this documents
+// that FindStaleOpenReviews's "essay no longer exists" branch can't actually
+// be hit today, not just that it wasn't tested.
+func TestEssayWithReviewHistoryCannotBeHardDeleted(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	repo, db := setupTestRepo(t)
+	ctx := context.Background()
+
+	studentID := createTestStudent(t, db, 9)
+	essayID := createTestEssay(t, db, studentID)
+	spendFor(t, repo, db, studentID, essayID, 1)
+
+	essayRepo := essayRepository.NewEssayRepository(db)
+	err := essayRepo.DeleteEssay(ctx, essayID, studentID)
+	if err == nil {
+		t.Fatal("expected the foreign key to block deleting an essay with review history")
 	}
 }
 

@@ -103,6 +103,25 @@ func (r *EssayReviewRepository) FindEssayReviewStatus(ctx context.Context, db db
 	return &status, nil
 }
 
+// FindStaleOpenReviews returns the IDs of open reviews older than staleDays,
+// plus any whose essay no longer exists. Returns bare IDs, not locked rows -
+// callers re-lock and re-check each one individually right before acting on
+// it, so this listing query never holds a lock across a whole batch.
+func (r *EssayReviewRepository) FindStaleOpenReviews(ctx context.Context, staleDays int) ([]uuid.UUID, error) {
+	selectQuery, err := schema.ReadSQLBaseScript("find_stale_open_reviews.sql", SqlEssayReviewFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	rows, err := r.db.Query(ctx, selectQuery, staleDays)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
 func (r *EssayReviewRepository) FindEssayStudentID(ctx context.Context, db dbinterface.QueryInterface, essayID uuid.UUID) (uuid.UUID, error) {
 	selectQuery, err := schema.ReadSQLBaseScript("get_essay_student_id.sql", SqlEssayReviewFiles)
 	if err != nil {

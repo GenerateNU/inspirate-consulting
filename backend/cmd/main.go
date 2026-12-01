@@ -82,6 +82,7 @@ func LoadConfig() (*config.Config, error) {
 		Gemini      config.Gemini
 		Cloudflare  config.Cloudflare
 		Features    config.Features
+		Jobs        config.Jobs
 	}
 
 	var cfg envConf
@@ -101,5 +102,6 @@ func LoadConfig() (*config.Config, error) {
 		TestMode:    testMode == "true",
 		Gemini:      cfg.Gemini,
 		Features:    cfg.Features,
+		Jobs:        cfg.Jobs,
 	}, nil
 }

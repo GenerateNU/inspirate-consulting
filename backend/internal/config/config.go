@@ -12,6 +12,7 @@ type Config struct {
 	Gemini      Gemini
 	Cloudflare  Cloudflare
 	Features    Features
+	Jobs        Jobs
 	// TestMode=true will skip the auth middleware
 	TestMode bool
 }
