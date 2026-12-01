@@ -31,6 +31,21 @@ func SetUpStudentRoutes(api huma.API, repository *data.Repository, verifyRole au
 	})
 
 	huma.Register(api, huma.Operation{
+		OperationID: "grant-student-review-balance",
+		Middlewares: huma.Middlewares{verifyRole(api, models.CounselorRole)},
+		Method:      http.MethodPost,
+		Path:        "/students/{id}/review-balance/grant",
+		Description: "Add credits to a student's review balance, recording the change in the review ledger.",
+		Tags:        []string{"Students"},
+	}, func(ctx context.Context, input *models.GrantStudentReviewBalanceInput) (*models.GrantStudentReviewBalanceOutput, error) {
+		updated, err := studentHandler.GrantReviewBalance(ctx, input.ID, input.Body)
+		if err != nil {
+			return nil, err
+		}
+		return &models.GrantStudentReviewBalanceOutput{Body: *updated}, nil
+	})
+
+	huma.Register(api, huma.Operation{
 		OperationID: "fetch-students",
 		Middlewares: huma.Middlewares{verifyRole(api, models.CounselorRole)},
 		Method:      http.MethodGet,

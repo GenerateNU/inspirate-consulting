@@ -32,6 +32,7 @@ type Student struct {
 	Organization          *string    `json:"organization"`
 	GPA                   *float64   `json:"gpa"`
 	ReviewBalance         int        `json:"review_balance"`
+	NextReviewReplenishAt *time.Time `json:"next_review_replenish_at,omitempty"`
 	CounselorID           *uuid.UUID `json:"counselor_id"`
 	HighSchool            *string    `json:"high_school"`
 	StandardizedTestScore *string    `json:"standardized_test_score"`

@@ -21,11 +21,12 @@ import type {
 import {
   getFetchStudentsResponseMock,
   getGetStudentResponseMock,
+  getGrantStudentReviewBalanceResponseMock,
   getSetStudentReviewBalanceResponseMock,
   getUpdateStudentResponseMock
 } from './students.faker';
 
-export { getFetchStudentsResponseMock, getGetStudentResponseMock, getUpdateStudentResponseMock, getSetStudentReviewBalanceResponseMock } from './students.faker';
+export { getFetchStudentsResponseMock, getGetStudentResponseMock, getUpdateStudentResponseMock, getSetStudentReviewBalanceResponseMock, getGrantStudentReviewBalanceResponseMock } from './students.faker';
 
 
 export const getFetchStudentsMockHandler = (overrideResponse?: FetchStudentsBody | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<FetchStudentsBody> | FetchStudentsBody), options?: RequestHandlerOptions) => {
@@ -75,9 +76,22 @@ export const getSetStudentReviewBalanceMockHandler = (overrideResponse?: Student
       })
   }, options)
 }
+
+export const getGrantStudentReviewBalanceMockHandler = (overrideResponse?: Student | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<Student> | Student), options?: RequestHandlerOptions) => {
+  return http.post('*/students/:id/review-balance/grant', async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGrantStudentReviewBalanceResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 export const getStudentsMock = () => [
   getFetchStudentsMockHandler(),
   getGetStudentMockHandler(),
   getUpdateStudentMockHandler(),
-  getSetStudentReviewBalanceMockHandler()
+  getSetStudentReviewBalanceMockHandler(),
+  getGrantStudentReviewBalanceMockHandler()
 ]

@@ -78,6 +78,7 @@ export * from './getTodoItemStatsParams';
 export * from './getVideoParams';
 export * from './globalCollege';
 export * from './grantMediaAccessRequestBody';
+export * from './grantStudentReviewBalanceRequestBody';
 export * from './greetingMessageBody';
 export * from './greetingRequestBody';
 export * from './healthOutputBody';

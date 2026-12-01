@@ -81,6 +81,7 @@ var routeTable = []routeAccess{
 
 	// students
 	{http.MethodPatch, "/students/{id}/review-balance", guarded, []string{roleCounselor}},
+	{http.MethodPost, "/students/{id}/review-balance/grant", guarded, []string{roleCounselor}},
 	{http.MethodGet, "/students/{id}", anyRole, nil},
 	{http.MethodPatch, "/students/{id}", guarded, []string{roleStudent, roleCounselor}},
 	{http.MethodGet, "/students/fetchall", guarded, []string{roleCounselor}},
@@ -327,6 +328,7 @@ func TestGuards_CounselorOnlyAndStudentOnlyRoutes(t *testing.T) {
 		"POST /reviews/{id}/refund",
 		"POST /reviews/{id}/complete",
 		"PATCH /students/{id}/review-balance",
+		"POST /students/{id}/review-balance/grant",
 		"POST /colleges",
 		"POST /videos",
 		"DELETE /videos",

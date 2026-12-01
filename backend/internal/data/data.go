@@ -188,6 +188,8 @@ type EssayReviewRepository interface {
 	LockStudent(ctx context.Context, db dbinterface.QueryInterface, id uuid.UUID) (*models.Student, error)
 	SetStudentBalance(ctx context.Context, db dbinterface.QueryInterface, id uuid.UUID, reviewBalance int) error
 	AdjustStudentBalance(ctx context.Context, db dbinterface.QueryInterface, id uuid.UUID, delta int) error
+	ListStudentsDueForReplenish(ctx context.Context, db dbinterface.QueryInterface, intervalDays int) ([]uuid.UUID, error)
+	MarkReplenished(ctx context.Context, db dbinterface.QueryInterface, id uuid.UUID) error
 
 	LockTransaction(ctx context.Context, db dbinterface.QueryInterface, id uuid.UUID) (*models.EssayReviewTransaction, error)
 	FindOpenReviewForEssay(ctx context.Context, db dbinterface.QueryInterface, essayID uuid.UUID) (*uuid.UUID, error)
