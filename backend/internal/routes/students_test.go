@@ -111,6 +111,71 @@ func TestRoute_SetStudentReviewBalance(t *testing.T) {
 	})
 }
 
+func TestRoute_GrantStudentReviewBalance(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success adds to the balance and returns the student", func(t *testing.T) {
+		t.Parallel()
+
+		studentID := uuid.New()
+
+		mockRepo := mocks.NewEssayReviewRepository(t)
+		expectTx(mockRepo)
+		mockRepo.On("LockStudent", mock.Anything, mock.Anything, studentID).
+			Return(&models.Student{ID: studentID, ReviewBalance: 3}, nil)
+		mockRepo.On("AdjustStudentBalance", mock.Anything, mock.Anything, studentID, 2).Return(nil)
+		mockRepo.On("InsertAdjustment", mock.Anything, mock.Anything, studentID, 2).Return(nil)
+
+		app, err := setupTestAppWithStudent(mockRepo)
+		require.NoError(t, err)
+
+		resp, body := doJSON(t, app, http.MethodPost, "/students/"+studentID.String()+"/review-balance/grant",
+			map[string]any{"amount": 2})
+
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+		var out models.Student
+		require.NoError(t, json.Unmarshal(body, &out))
+		assert.Equal(t, 5, out.ReviewBalance)
+		assert.Equal(t, studentID, out.ID)
+	})
+
+	t.Run("zero amount is rejected by validation", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewEssayReviewRepository(t)
+		// The handler is never reached.
+
+		app, err := setupTestAppWithStudent(mockRepo)
+		require.NoError(t, err)
+
+		resp, body := doJSON(t, app, http.MethodPost, "/students/"+uuid.New().String()+"/review-balance/grant",
+			map[string]any{"amount": 0})
+
+		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+		assert.Contains(t, string(body), "expected number >= 1")
+	})
+
+	t.Run("unknown student returns not found", func(t *testing.T) {
+		t.Parallel()
+
+		studentID := uuid.New()
+
+		mockRepo := mocks.NewEssayReviewRepository(t)
+		expectTx(mockRepo)
+		mockRepo.On("LockStudent", mock.Anything, mock.Anything, studentID).
+			Return(nil, errs.NotFound("student", "id", studentID.String()))
+
+		app, err := setupTestAppWithStudent(mockRepo)
+		require.NoError(t, err)
+
+		resp, _ := doJSON(t, app, http.MethodPost, "/students/"+studentID.String()+"/review-balance/grant",
+			map[string]any{"amount": 1})
+
+		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	})
+}
+
 func TestRoute_UpdateStudent(t *testing.T) {
 	t.Parallel()
 
