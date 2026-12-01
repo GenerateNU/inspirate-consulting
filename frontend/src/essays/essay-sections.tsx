@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { cn } from "cn";
 import {
   ChevronDown,
   ChevronUp,
@@ -252,6 +253,44 @@ function Section({
 }
 
 // Essays without a college come first, then one block per target college
+// splits a list of essays into a "To Do" block and a "Completed" block,
+// each only rendered when it has something in it
+function TodoAndCompleted({
+  essays,
+  renderCard,
+}: {
+  essays: Essays[];
+  renderCard: (essay: Essays) => ReactNode;
+}) {
+  const todo = essays.filter(
+    (e) => e.status !== UpdateStatusBodyStatus.completed,
+  );
+  const completed = essays.filter(
+    (e) => e.status === UpdateStatusBodyStatus.completed,
+  );
+
+  return (
+    <>
+      {todo.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            To Do
+          </span>
+          <ul className="flex flex-col gap-3">{todo.map(renderCard)}</ul>
+        </div>
+      )}
+      {completed.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            Completed
+          </span>
+          <ul className="flex flex-col gap-3">{completed.map(renderCard)}</ul>
+        </div>
+      )}
+    </>
+  );
+}
+
 function SectionBody({
   essays,
   applicationTypes,
@@ -274,7 +313,7 @@ function SectionBody({
   return (
     <>
       {general.length > 0 && (
-        <ul className="flex flex-col gap-3">{general.map(renderCard)}</ul>
+        <TodoAndCompleted essays={general} renderCard={renderCard} />
       )}
       {[...byCollege].map(([collegeId, collegeEssays]) => (
         <div key={collegeId} className="flex flex-col gap-3">
@@ -282,9 +321,7 @@ function SectionBody({
             collegeId={collegeId}
             applicationType={applicationTypes?.[collegeId]}
           />
-          <ul className="flex flex-col gap-3">
-            {collegeEssays.map(renderCard)}
-          </ul>
+          <TodoAndCompleted essays={collegeEssays} renderCard={renderCard} />
         </div>
       ))}
     </>
@@ -481,14 +518,27 @@ function EnrichedEssayCard({
     prompt.limit_amount > 0
       ? Math.min(100, (essay.word_count / prompt.limit_amount) * 100)
       : undefined;
+  const isCompleted = essay.status === UpdateStatusBodyStatus.completed;
 
   return (
-    <li className="relative flex min-h-[168px] w-full flex-col gap-4 overflow-clip rounded-lg border border-cream bg-white py-6 pr-6 pl-8 sm:flex-row sm:items-start sm:justify-between">
+    <li
+      className={cn(
+        "relative flex min-h-[168px] w-full flex-col gap-4 overflow-clip rounded-lg border py-6 pr-6 pl-8 sm:flex-row sm:items-start sm:justify-between",
+        isCompleted
+          ? "border-dashed border-muted-foreground/30 bg-muted/40"
+          : "border-cream bg-white",
+      )}
+    >
       <div
         aria-hidden="true"
         className="absolute top-[-1px] bottom-[-1px] left-[-1px] w-1.5 bg-blue"
       />
-      <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-lightest-blue">
+      <div
+        className={cn(
+          "flex size-11 shrink-0 items-center justify-center rounded-lg",
+          isCompleted ? "bg-muted-foreground/20" : "bg-lightest-blue",
+        )}
+      >
         <img src={essayFileIcon} alt="" width={17} height={20} />
       </div>
 
