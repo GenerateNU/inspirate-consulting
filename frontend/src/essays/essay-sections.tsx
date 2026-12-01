@@ -252,7 +252,6 @@ function Section({
   );
 }
 
-// Essays without a college come first, then one block per target college
 // splits a list of essays into a "To Do" block and a "Completed" block,
 // each only rendered when it has something in it
 function TodoAndCompleted({
@@ -291,6 +290,7 @@ function TodoAndCompleted({
   );
 }
 
+// essays without a college come first, then one block per target college
 function SectionBody({
   essays,
   applicationTypes,
