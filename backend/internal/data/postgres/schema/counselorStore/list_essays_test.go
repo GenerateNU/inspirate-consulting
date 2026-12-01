@@ -30,6 +30,25 @@ func createTestEssayWithDetails(t *testing.T, db *pgxpool.Pool, studentID uuid.U
 	return id
 }
 
+// inserts an essay the way the "Add new essay" form does: only `type` is set,
+// `name` is left null.
+func createTestEssayTypeOnly(t *testing.T, db *pgxpool.Pool, studentID uuid.UUID, essayType string, status models.Status) uuid.UUID {
+	t.Helper()
+
+	var id uuid.UUID
+	err := db.QueryRow(
+		context.Background(),
+		`INSERT INTO public.essays (student_id, type, link_to_content, status)
+		VALUES ($1, $2, 'https://example.com/essay', $3) RETURNING id`,
+		studentID, essayType, status,
+	).Scan(&id)
+	if err != nil {
+		t.Fatalf("failed to create test essay: %v", err)
+	}
+
+	return id
+}
+
 func createTestGlobalCollege(t *testing.T, db *pgxpool.Pool) int64 {
 	t.Helper()
 
@@ -198,6 +217,42 @@ func TestListEssaysForCounselor_SearchAcrossStudentEssayPromptName(t *testing.T)
 	}
 	if len(rows) != 1 || rows[0].StudentID != studentB {
 		t.Fatalf("expected to match the prompt Why Us, got %+v", rows)
+	}
+}
+
+// essays created without a name or prompt (e.g. via the "Add new essay" form)
+// should show their type instead of falling back to "untitled".
+func TestListEssaysForCounselor_FallsBackToTypeWhenNameAndPromptAreNil(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	repo, db := setupTestRepo(t)
+	ctx := context.Background()
+
+	counselorID := createTestCounselor(t, db)
+	studentID := createTestStudent(t, db, counselorID, "Alice Adams", 2027)
+
+	createTestEssayTypeOnly(t, db, studentID, "hello", models.Completed)
+
+	rows, err := repo.ListEssaysForCounselor(ctx, counselorID, nil, nil, 10, nameSearchThreshold)
+	if err != nil {
+		t.Fatalf("ListEssaysForCounselor failed: %v", err)
+	}
+
+	if len(rows) != 1 || rows[0].EssayName == nil || *rows[0].EssayName != "hello" {
+		t.Fatalf("expected essay_name to fall back to type \"hello\", got %+v", rows)
+	}
+
+	// also searchable by type when there's no name or prompt to match against
+	byType := "hell"
+	rows, err = repo.ListEssaysForCounselor(ctx, counselorID, &byType, nil, 10, nameSearchThreshold)
+	if err != nil {
+		t.Fatalf("ListEssaysForCounselor (type search) failed: %v", err)
+	}
+	if len(rows) != 1 || rows[0].StudentID != studentID {
+		t.Fatalf("expected to match essay by type, got %+v", rows)
 	}
 }
 

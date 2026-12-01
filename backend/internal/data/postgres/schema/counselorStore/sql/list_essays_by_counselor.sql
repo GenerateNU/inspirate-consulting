@@ -1,4 +1,4 @@
-SELECT e.id, e.student_id, u.name AS student_name, e.name AS essay_name, e.status, e.updated_at,
+SELECT e.id, e.student_id, u.name AS student_name, COALESCE(e.name, e.type) AS essay_name, e.status, e.updated_at,
        ep.name AS prompt_name,
        (SELECT MIN(cac.deadline)
         FROM public.college_application_cycles AS cac
@@ -13,6 +13,7 @@ AND e.status <> 'archived'
 AND ($2::text IS NULL OR $2 = ''
      OR similarity(u.name, $2) > $6
      OR similarity(e.name, $2) > $6
+     OR similarity(e.type, $2) > $6
      OR similarity(ep.name, $2) > $6)
 AND ($3::text IS NULL OR (u.name, e.id) > ($3, $4))
 ORDER BY u.name, e.id
