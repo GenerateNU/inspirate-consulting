@@ -109,6 +109,36 @@ func (_m *UserRepository) FetchUser(ctx context.Context, input models.FetchUserI
 	return r0, r1
 }
 
+// FetchUserByEmail provides a mock function with given fields: ctx, email
+func (_m *UserRepository) FetchUserByEmail(ctx context.Context, email string) (*models.FetchUserOutput, error) {
+	ret := _m.Called(ctx, email)
+
+	if len(ret) == 0 {
+		panic("no return value specified for FetchUserByEmail")
+	}
+
+	var r0 *models.FetchUserOutput
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, string) (*models.FetchUserOutput, error)); ok {
+		return rf(ctx, email)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, string) *models.FetchUserOutput); ok {
+		r0 = rf(ctx, email)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*models.FetchUserOutput)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, string) error); ok {
+		r1 = rf(ctx, email)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
 // FetchUserBySupabaseID provides a mock function with given fields: ctx, input
 func (_m *UserRepository) FetchUserBySupabaseID(ctx context.Context, input models.FetchUserBySupabaseIDInput) (*models.FetchUserOutput, error) {
 	ret := _m.Called(ctx, input)

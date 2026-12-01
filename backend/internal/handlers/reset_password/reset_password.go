@@ -13,6 +13,9 @@ import (
 )
 
 func (h *Handler) ResetPassword(ctx context.Context, input *models.ResetPasswordInput, supabase supabase.SupabaseInterface) (*models.ResetPasswordResponse, error) {
+	if err := h.PasswordClient.Validate(input.Body.NewPassword); err != nil {
+		return nil, errs.InvalidRequestData(map[string]string{"new_password": err.Error()})
+	}
 
 	supabaseID, ok := ctx.Value("Supabase-ID").(string)
 	slog.Info(supabaseID)

@@ -14,15 +14,29 @@ import type {
 } from 'msw';
 
 import type {
+  ForgotPasswordBody,
   SendTempPasswordBody
 } from '../../models';
 
 import {
+  getForgotPasswordResponseMock,
   getSendTempPasswordResponseMock
 } from './reset-pass.faker';
 
-export { getSendTempPasswordResponseMock } from './reset-pass.faker';
+export { getForgotPasswordResponseMock, getSendTempPasswordResponseMock } from './reset-pass.faker';
 
+
+export const getForgotPasswordMockHandler = (overrideResponse?: ForgotPasswordBody | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ForgotPasswordBody> | ForgotPasswordBody), options?: RequestHandlerOptions) => {
+  return http.post('*/user/forgot-password', async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getForgotPasswordResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 
 export const getResetUserPasswordMockHandler = (overrideResponse?: void | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
   return http.patch('*/user/reset-password', async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
@@ -56,6 +70,7 @@ export const getForcePasswordResetMockHandler = (overrideResponse?: void | ((inf
   }, options)
 }
 export const getResetPassMock = () => [
+  getForgotPasswordMockHandler(),
   getResetUserPasswordMockHandler(),
   getSendTempPasswordMockHandler(),
   getForcePasswordResetMockHandler()

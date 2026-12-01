@@ -43,6 +43,14 @@ func (m *mockUserRepository) FetchUserBySupabaseID(ctx context.Context, input mo
 	return args.Get(0).(*models.FetchUserOutput), args.Error(1)
 }
 
+func (m *mockUserRepository) FetchUserByEmail(ctx context.Context, email string) (*models.FetchUserOutput, error) {
+	args := m.Called(ctx, email)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*models.FetchUserOutput), args.Error(1)
+}
+
 func (m *mockUserRepository) FetchSessionUserBySupabaseID(ctx context.Context, supabaseID uuid.UUID) (*models.SessionUser, error) {
 	args := m.Called(ctx, supabaseID)
 	if args.Get(0) == nil {

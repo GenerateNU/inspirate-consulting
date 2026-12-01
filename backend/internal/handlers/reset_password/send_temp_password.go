@@ -17,31 +17,39 @@ func (h *Handler) SendTempPassword(ctx context.Context, input *models.SendTempPa
 		return nil, err
 	}
 
-	tempPassword, err := passwordgen.GenerateTempPassword()
-	if err != nil {
+	if err := h.issueTempPassword(ctx, user.Body, sb); err != nil {
 		return nil, err
-	}
-
-	if _, err := sb.SupabaseResetPassword(auth.Client, tempPassword, user.Body.SupabaseID.String()); err != nil {
-		return nil, err
-	}
-
-	oneSecondAgo := time.Now().Add(-1 * time.Second)
-	if err := h.ResetPasswordRepository.UpdateResetTime(ctx, user.Body.SupabaseID, &oneSecondAgo); err != nil {
-		return nil, err
-	}
-
-	notification := &models.AccountEmailNotificationRequestBody{
-		UserEmail:    user.Body.Email,
-		Name:         user.Body.Name,
-		TempPassword: tempPassword,
-		EmailType:    models.PasswordReset,
-	}
-	if _, err := h.SQSClient.SendAccountEmailNotification(ctx, notification); err != nil {
-		slog.Error("failed to queue password-reset email", "err", err, "user_id", input.ID)
 	}
 
 	return &models.SendTempPasswordOutput{
 		Body: &models.SendTempPasswordBody{Email: user.Body.Email},
 	}, nil
+}
+
+func (h *Handler) issueTempPassword(ctx context.Context, user *models.User, sb supabase.SupabaseInterface) error {
+	tempPassword, err := passwordgen.GenerateTempPassword()
+	if err != nil {
+		return err
+	}
+
+	if _, err := sb.SupabaseResetPassword(auth.Client, tempPassword, user.SupabaseID.String()); err != nil {
+		return err
+	}
+
+	oneSecondAgo := time.Now().Add(-1 * time.Second)
+	if err := h.ResetPasswordRepository.UpdateResetTime(ctx, user.SupabaseID, &oneSecondAgo); err != nil {
+		return err
+	}
+
+	notification := &models.AccountEmailNotificationRequestBody{
+		UserEmail:    user.Email,
+		Name:         user.Name,
+		TempPassword: tempPassword,
+		EmailType:    models.PasswordReset,
+	}
+	if _, err := h.SQSClient.SendAccountEmailNotification(ctx, notification); err != nil {
+		slog.Error("failed to queue password-reset email", "err", err, "user_id", user.ID)
+	}
+
+	return nil
 }

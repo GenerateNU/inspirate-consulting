@@ -10,9 +10,12 @@ import {
 } from '@faker-js/faker';
 
 import type {
+  ForgotPasswordBody,
   SendTempPasswordBody
 } from '../../models';
 
+
+export const getForgotPasswordResponseMock = (overrideResponse: Partial<Extract<ForgotPasswordBody, object>> = {}): ForgotPasswordBody => ({$schema: faker.helpers.arrayElement([faker.internet.url(), undefined]), message: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
 export const getSendTempPasswordResponseMock = (overrideResponse: Partial<Extract<SendTempPasswordBody, object>> = {}): SendTempPasswordBody => ({$schema: faker.helpers.arrayElement([faker.internet.url(), undefined]), email: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 

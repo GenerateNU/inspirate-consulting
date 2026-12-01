@@ -1,0 +1,29 @@
+package resetpassword
+
+import (
+	"context"
+	"log/slog"
+	"strings"
+
+	"inspirate-consulting/internal/models"
+	"inspirate-consulting/internal/supabase"
+)
+
+const forgotPasswordMessage = "If an account exists for that email, a temporary password has been sent to it."
+
+func (h *Handler) ForgotPassword(ctx context.Context, input *models.ForgotPasswordInput, sb supabase.SupabaseInterface) (*models.ForgotPasswordOutput, error) {
+	email := strings.TrimSpace(input.Body.Email)
+
+	output := &models.ForgotPasswordOutput{Body: &models.ForgotPasswordBody{Message: forgotPasswordMessage}}
+
+	user, err := h.ResetPasswordRepository.FetchUserByEmail(ctx, email)
+	if err != nil {
+		return output, nil
+	}
+
+	if err := h.issueTempPassword(ctx, user.Body, sb); err != nil {
+		slog.Error("forgot password: failed to issue temp password", "err", err, "user_id", user.Body.ID)
+	}
+
+	return output, nil
+}

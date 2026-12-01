@@ -111,3 +111,17 @@ type SendTempPasswordBody struct {
 type SendTempPasswordOutput struct {
 	Body *SendTempPasswordBody
 }
+
+type ForgotPasswordInput struct {
+	Body struct {
+		Email string `json:"email" format:"email" maxLength:"254" doc:"email of the account to send a temporary password to"`
+	}
+}
+
+type ForgotPasswordBody struct {
+	Message string `json:"message" doc:"the same message whether or not an account has this email"`
+}
+
+type ForgotPasswordOutput struct {
+	Body *ForgotPasswordBody
+}

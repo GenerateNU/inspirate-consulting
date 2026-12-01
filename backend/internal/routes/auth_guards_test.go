@@ -45,6 +45,7 @@ var routeTable = []routeAccess{
 	// public
 	{http.MethodGet, "/api/v1/health", public, nil},
 	{http.MethodPost, "/user/login", public, nil},
+	{http.MethodPost, "/user/forgot-password", public, nil},
 
 	// auth & users
 	{http.MethodPost, "/user/logout", anyRole, nil},

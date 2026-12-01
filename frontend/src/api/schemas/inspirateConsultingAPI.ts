@@ -2050,6 +2050,23 @@ export const CreateUserResponse = /*#__PURE__*/ zod.object({
 
 
 /**
+ * Email a temporary password to the account with this email. Always returns 200 so it doesn't reveal which emails have accounts; rate limited to 10 requests per hour per IP and 3 per hour per email.
+ */
+export const forgotPasswordBodyEmailMax = 254;
+
+
+
+export const ForgotPasswordBody = /*#__PURE__*/ zod.object({
+  "email": /*#__PURE__*/ zod.email().check(/*#__PURE__*/ zod.maxLength(forgotPasswordBodyEmailMax)).check(/*#__PURE__*/ zod.describe('email of the account to send a temporary password to'))
+})
+
+export const ForgotPasswordResponse = /*#__PURE__*/ zod.object({
+  "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
+  "message": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('the same message whether or not an account has this email'))
+})
+
+
+/**
  * user login
  */
 export const LoginUserBody = /*#__PURE__*/ zod.object({

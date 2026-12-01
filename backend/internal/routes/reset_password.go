@@ -6,6 +6,7 @@ import (
 	"inspirate-consulting/internal/config"
 	"inspirate-consulting/internal/data"
 	"inspirate-consulting/internal/data/aws/sqsclient"
+	"inspirate-consulting/internal/data/passwordclient"
 	resetpassword "inspirate-consulting/internal/handlers/reset_password"
 	"inspirate-consulting/internal/models"
 	"net/http"
@@ -14,7 +15,7 @@ import (
 )
 
 func SetupResetPasswordRoutes(api huma.API, repository *data.Repository, config *config.Config, verifyRole auth.RoleVerifier, accountSQSClient *sqsclient.SQSClient) {
-	resetpasswordHandler := resetpassword.NewHandler(repository.User, accountSQSClient)
+	resetpasswordHandler := resetpassword.NewHandler(repository.User, accountSQSClient, passwordclient.NewPasswordClient())
 	huma.Register(api, huma.Operation{
 		OperationID: "reset-user-password",
 		Method:      http.MethodPatch,
@@ -49,5 +50,15 @@ func SetupResetPasswordRoutes(api huma.API, repository *data.Repository, config 
 		Tags:        []string{"ResetPass"},
 	}, func(ctx context.Context, input *models.SendTempPasswordInput) (*models.SendTempPasswordOutput, error) {
 		return resetpasswordHandler.SendTempPassword(ctx, input, config.Supabase)
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID: "forgot-password",
+		Method:      http.MethodPost,
+		Path:        "/user/forgot-password",
+		Description: "Email a temporary password to the account with this email. Always returns 200 so it doesn't reveal which emails have accounts; rate limited to 10 requests per hour per IP and 3 per hour per email.",
+		Tags:        []string{"ResetPass"},
+	}, func(ctx context.Context, input *models.ForgotPasswordInput) (*models.ForgotPasswordOutput, error) {
+		return resetpasswordHandler.ForgotPassword(ctx, input, config.Supabase)
 	})
 }
