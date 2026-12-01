@@ -14,7 +14,9 @@ export function gradeForGraduationYear(graduationYear: number) {
   return grade >= 9 && grade <= 12 ? grade : null;
 }
 
-export function graduationYearLabel(graduationYear: number) {
+export function graduationYearLabel(graduationYear: number | null) {
+  // students can sign up before adding a graduation year
+  if (graduationYear === null) return "Not set";
   const grade = gradeForGraduationYear(graduationYear);
   return grade === null
     ? `Class of ${graduationYear}`

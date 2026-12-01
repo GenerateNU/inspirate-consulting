@@ -10,7 +10,8 @@ export interface StudentListItem {
   counselor_id: string;
   /** @nullable */
   gpa: number | null;
-  graduation_year: number;
+  /** @nullable */
+  graduation_year: number | null;
   id: string;
   name: string;
   /** @nullable */

@@ -64,8 +64,8 @@ export const toProfileValues = (
 ): ProfileValues => ({
   name: user.name,
   highSchool: student?.high_school ?? "",
-  graduationYear: student ? String(student.graduation_year) : "",
-  gpa: student ? String(student.gpa) : "",
+  graduationYear: student?.graduation_year?.toString() ?? "",
+  gpa: student?.gpa?.toString() ?? "",
   intendedMajor: student?.intended_major ?? "",
   intendedMinor: student?.intended_minor ?? "",
   region: student?.geographic_preferences ?? "",
@@ -117,8 +117,9 @@ export function validateProfile(
 ): ProfileErrors {
   const errors: ProfileErrors = {};
   if (values.name.trim() === "") errors.name = "Enter your name.";
-  if (hasStudent && !isNumberInRange(values.gpa, 0, 5))
-    errors.gpa = "Enter a GPA between 0 and 5.";
+  // gpa is optional, but must be 0 to 4 when given
+  if (hasStudent && values.gpa !== "" && !isNumberInRange(values.gpa, 0, 4))
+    errors.gpa = "Enter a GPA between 0 and 4.";
   if (
     daysEditable(notify) &&
     !isWholeNumberInRange(notify.daysBeforeDue, 0, 30)
@@ -143,8 +144,11 @@ export const expiresImmediately = (
 
 const toStudentBody = (values: ProfileValues): UpdateStudentBody => ({
   high_school: values.highSchool.trim(),
-  graduation_year: Number(values.graduationYear),
-  gpa: Number(values.gpa),
+  // blank number fields are left out instead of sent as 0
+  graduation_year: values.graduationYear
+    ? Number(values.graduationYear)
+    : undefined,
+  gpa: values.gpa ? Number(values.gpa) : undefined,
   intended_major: values.intendedMajor.trim(),
   intended_minor: values.intendedMinor.trim(),
   geographic_preferences: values.region,

@@ -14,7 +14,8 @@ export interface Student {
   geographic_preferences: string | null;
   /** @nullable */
   gpa: number | null;
-  graduation_year: number;
+  /** @nullable */
+  graduation_year: number | null;
   /** @nullable */
   high_school: string | null;
   id: string;
