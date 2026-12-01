@@ -8,7 +8,6 @@ import {
   Folder,
   FolderOpen,
   GraduationCap,
-  Send,
 } from "lucide-react";
 
 import type { ApiError } from "../api/client";
@@ -450,8 +449,7 @@ function RequestReviewControl({
         title={balance === 0 ? "No review credits left" : ""}
         onClick={() => onRequestReview(essay)}
       >
-        <Send className="size-4" aria-hidden />
-        Request Review
+        Request Review{balance != null && ` (${balance})`}
       </Button>
     </div>
   );
