@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { useCollegeFromRoute } from "../utils/use-college-from-route";
 import { cycleDateLabel, cycleLabel } from "../utils/shared";
 import CyclesEditor, { editorCycleOrder } from "./cycles-editor";
+import EssayPromptsPanel from "./essay-prompts-panel";
 import { useCollegeEditForm } from "./use-college-edit-form";
 import { ErrorMessage } from "@/components/ui/error-message";
 
@@ -115,6 +116,10 @@ function SchoolView({ college }: { college: GlobalCollege }) {
             </tbody>
           </table>
         )}
+      </Panel>
+
+      <Panel title="Essay Prompts">
+        <EssayPromptsPanel collegeId={college.id} editable={false} />
       </Panel>
     </>
   );
@@ -249,6 +254,12 @@ export function SchoolEditor({
             onChange={form.setCycles}
           />
         </Panel>
+
+        {college && (
+          <Panel title="Essay Prompts">
+            <EssayPromptsPanel collegeId={college.id} editable={true} />
+          </Panel>
+        )}
       </div>
     </form>
   );

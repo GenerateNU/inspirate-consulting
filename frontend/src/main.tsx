@@ -45,6 +45,7 @@ import ClaimAccount from "./claim-account/claim-account";
 import StudentTaskList from "./task/student-task-list.tsx";
 import StudentProfile from "./student/student-profile.tsx";
 import StudentEssays from "./counselor/student-essays.tsx";
+import CounselorEssays from "./counselor/counselor-essays.tsx";
 import AssignTaskForm from "./task/assign-task-form.tsx";
 import EditTaskForm from "./task/edit-task-form.tsx";
 import CounselorStudentTasks from "./counselor/counselor-student-tasks.tsx";
@@ -165,6 +166,7 @@ createRoot(document.getElementById("root")!).render(
                   path="/counselor/students/:studentId/essays"
                   element={<StudentEssays />}
                 />
+                <Route path="/counselor-essays" element={<CounselorEssays />} />
                 <Route
                   path="/counselor/students/:studentId/colleges"
                   element={<CounselorStudentCollegeList />}

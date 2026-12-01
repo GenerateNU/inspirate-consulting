@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useQueries } from "@tanstack/react-query";
 
 import { errorMessage, type ApiError } from "../../api/client";
-import { useDeleteGlobalCollege } from "../../api/endpoints";
+import {
+  getListEssayPromptsQueryOptions,
+  useDeleteGlobalCollege,
+} from "../../api/endpoints";
 import type { GlobalCollege } from "../../api/models";
 import { Search } from "lucide-react";
 import trashIcon from "@/assets/college/trash.svg";
@@ -15,6 +19,18 @@ import { useCollegeSearch } from "../utils/use-college-search";
 import { editorCycleOrder } from "./cycles-editor";
 import { primaryButtonClassName } from "./college-details";
 import { ErrorMessage } from "@/components/ui/error-message";
+
+// prompt counts per college, for the "N Essays" badge on each card
+function usePromptCounts(collegeIds: number[]) {
+  const results = useQueries({
+    queries: collegeIds.map((id) => getListEssayPromptsQueryOptions(id)),
+  });
+  const counts: Record<number, number> = {};
+  collegeIds.forEach((id, i) => {
+    counts[id] = results[i]?.data?.length ?? 0;
+  });
+  return counts;
+}
 
 // counselor's "Colleges" page: every global college with the cycles it offers, searchable by name or location
 export default function CounselorCollegeList() {
@@ -30,6 +46,7 @@ export default function CounselorCollegeList() {
     : [...search.colleges].sort((a, b) =>
         a.school_name.localeCompare(b.school_name),
       );
+  const promptCounts = usePromptCounts(colleges.map((c) => c.id));
 
   // the backend refuses (400 "still in use") while any student has the school
   // on their list or has essays for it
@@ -78,6 +95,12 @@ export default function CounselorCollegeList() {
             key={college.id}
             name={college.school_name}
             detailPath={`/counselor-college-list/${college.id}`}
+            nameTag={
+              <Tag tone="grey">
+                {promptCounts[college.id] ?? 0}{" "}
+                {promptCounts[college.id] === 1 ? "Essay" : "Essays"}
+              </Tag>
+            }
             location={college.school_location}
             tags={
               (college.cycles ?? []).length === 0 ? (
