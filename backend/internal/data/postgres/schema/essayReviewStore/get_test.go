@@ -134,7 +134,7 @@ func TestFindOpenReviewForEssay(t *testing.T) {
 		t.Fatalf("expected the open spend %v, got %v", spend.ID, found)
 	}
 
-	if _, err := repo.MarkCompleted(ctx, db, spend.ID); err != nil {
+	if _, err := repo.MarkCompleted(ctx, db, spend.ID, nil); err != nil {
 		t.Fatalf("MarkCompleted failed: %v", err)
 	}
 
@@ -201,7 +201,7 @@ func TestFindEssayReviewStatusReturnsLatestSpend(t *testing.T) {
 	essayID := createTestEssay(t, db, studentID)
 
 	first := spendFor(t, repo, db, studentID, essayID, 1)
-	if _, err := repo.MarkCompleted(ctx, db, first.ID); err != nil {
+	if _, err := repo.MarkCompleted(ctx, db, first.ID, nil); err != nil {
 		t.Fatalf("MarkCompleted failed: %v", err)
 	}
 	second := spendFor(t, repo, db, studentID, essayID, 1)

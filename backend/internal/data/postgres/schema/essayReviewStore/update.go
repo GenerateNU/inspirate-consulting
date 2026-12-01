@@ -65,13 +65,13 @@ func (r *EssayReviewRepository) LinkRefund(ctx context.Context, db dbinterface.Q
 	return transaction, nil
 }
 
-func (r *EssayReviewRepository) MarkCompleted(ctx context.Context, db dbinterface.QueryInterface, id uuid.UUID) (*models.EssayReviewTransaction, error) {
+func (r *EssayReviewRepository) MarkCompleted(ctx context.Context, db dbinterface.QueryInterface, id uuid.UUID, feedback *string) (*models.EssayReviewTransaction, error) {
 	updateQuery, err := schema.ReadSQLBaseScript("update_essay_review.sql", SqlEssayReviewFiles)
 	if err != nil {
 		return nil, err
 	}
 
-	transaction, err := collectOne(ctx, db, updateQuery, id)
+	transaction, err := collectOne(ctx, db, updateQuery, id, feedback)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, errs.NotFound("essay review", "id", id.String())

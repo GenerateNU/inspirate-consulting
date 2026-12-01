@@ -44,6 +44,7 @@ type EssayReviewTransaction struct {
 	ActorID     *uuid.UUID      `json:"actor_id,omitempty" example:"d4e5f6a7-b8c9-4a71-bc2d-3e4f5a6b7c8d" doc:"User who caused the movement. Null until auth provides the caller."`
 	CreatedAt   time.Time       `json:"created_at" example:"2026-01-01T00:00:00Z" doc:"Timestamp when the transaction was created"`
 	UpdatedAt   time.Time       `json:"updated_at" example:"2026-01-01T00:00:00Z" doc:"Timestamp when the transaction was last updated"`
+	Feedback    *string         `json:"feedback,omitempty" required:"false" doc:"Counselor's written feedback, set when the review is completed"`
 }
 
 // To represent the input needed to open a review against an essay.
@@ -76,8 +77,13 @@ type RefundEssayReviewOutput struct {
 	Body RefundEssayReviewResponseBody
 }
 
+type CompleteEssayReviewBody struct {
+	Feedback *string `json:"feedback,omitempty" required:"false" maxLength:"2000" doc:"Optional feedback for the student"`
+}
+
 type CompleteEssayReviewInput struct {
-	ID uuid.UUID `path:"id" doc:"ID of the review to mark complete"`
+	ID   uuid.UUID `path:"id" doc:"ID of the review to mark complete"`
+	Body CompleteEssayReviewBody
 }
 
 type CompleteEssayReviewOutput struct {
