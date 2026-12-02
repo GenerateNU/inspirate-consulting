@@ -1,7 +1,10 @@
 import { useState } from "react";
 
 import { errorMessage } from "../../api/client";
-import { useCreateEssayPrompt, useUpdateEssayPrompt } from "../../api/endpoints";
+import {
+  useCreateEssayPrompt,
+  useUpdateEssayPrompt,
+} from "../../api/endpoints";
 import {
   EssayPromptLimitUnit as LimitUnit,
   type EssayPrompt,
@@ -50,7 +53,9 @@ export default function PromptEditorModal({
     prompt?.limit_unit ?? LimitUnit.words,
   );
   const [dueDate, setDueDate] = useState(toDateInput(prompt?.due_date));
-  const [appliesTo, setAppliesTo] = useState<string[]>(prompt?.applies_to ?? []);
+  const [appliesTo, setAppliesTo] = useState<string[]>(
+    prompt?.applies_to ?? [],
+  );
 
   const create = useCreateEssayPrompt();
   const update = useUpdateEssayPrompt();
@@ -102,7 +107,9 @@ export default function PromptEditorModal({
       <DialogContent>
         <form onSubmit={submit} className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>{isEditing ? "Edit Prompt" : "Add Prompt"}</DialogTitle>
+            <DialogTitle>
+              {isEditing ? "Edit Prompt" : "Add Prompt"}
+            </DialogTitle>
           </DialogHeader>
 
           <div className="flex flex-col gap-2">

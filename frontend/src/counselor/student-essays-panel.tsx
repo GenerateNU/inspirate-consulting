@@ -239,11 +239,10 @@ export default function StudentEssaysPanel({
           balance={undefined}
           onRequestReview={() => {}}
           requesting={false}
-          showEmptyFolders={targetFilter === "all" || targetFilter === "general"}
-          renderReviewAction={(
-            essay,
-            review: EssayReviewStatus | undefined,
-          ) =>
+          showEmptyFolders={
+            targetFilter === "all" || targetFilter === "general"
+          }
+          renderReviewAction={(essay, review: EssayReviewStatus | undefined) =>
             isReviewOpen(review) ||
             essay.status === UpdateStatusBodyStatus.in_review ? (
               <Button

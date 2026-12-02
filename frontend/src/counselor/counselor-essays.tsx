@@ -114,13 +114,21 @@ export default function CounselorEssays() {
     ? rows.filter((r) => r.status === "in_review")
     : rows;
 
-  const sections: { studentId: string; studentName: string; rows: CounselorEssayListItem[] }[] = [];
+  const sections: {
+    studentId: string;
+    studentName: string;
+    rows: CounselorEssayListItem[];
+  }[] = [];
   for (const row of visibleRows) {
     const existing = sections.find((s) => s.studentId === row.student_id);
     if (existing) {
       existing.rows.push(row);
     } else {
-      sections.push({ studentId: row.student_id, studentName: row.student_name, rows: [row] });
+      sections.push({
+        studentId: row.student_id,
+        studentName: row.student_name,
+        rows: [row],
+      });
     }
   }
 

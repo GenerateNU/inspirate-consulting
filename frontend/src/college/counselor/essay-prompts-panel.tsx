@@ -37,7 +37,8 @@ function PromptRow({
             {prompt.name}
           </span>
           <Tag tone="grey">
-            {prompt.limit_amount} {prompt.limit_unit === "words" ? "Word" : "Character"} Limit
+            {prompt.limit_amount}{" "}
+            {prompt.limit_unit === "words" ? "Word" : "Character"} Limit
           </Tag>
         </div>
         <p className="font-host text-sm text-dark-greyish-brown">
