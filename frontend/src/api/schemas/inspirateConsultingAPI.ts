@@ -18,7 +18,7 @@ export const GetActivitiesResponseItem = /*#__PURE__*/ zod.object({
   "action": /*#__PURE__*/ zod.enum(['added_school', 'removed_school', 'essay_status_changed', 'added_extracurricular', 'removed_extracurricular', 'task_past_due']),
   "created_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
   "essay_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
-  "essay_status": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['Submitted', 'Draft', 'Review', 'Archived'])),
+  "essay_status": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['not_started', 'drafting', 'in_review', 'completed', 'archived'])),
   "extracurricular_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int()),
   "global_college_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int()),
   "id": /*#__PURE__*/ zod.string(),
@@ -501,9 +501,13 @@ export const GetEssaysByGroupResponse = /*#__PURE__*/ zod.object({
   "essay_group_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
   "id": /*#__PURE__*/ zod.string(),
   "link_to_content": /*#__PURE__*/ zod.string(),
+  "name": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string()),
+  "prompt_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
   "status": /*#__PURE__*/ zod.string(),
   "student_id": /*#__PURE__*/ zod.string(),
-  "type": /*#__PURE__*/ zod.string()
+  "type": /*#__PURE__*/ zod.string(),
+  "updated_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
+  "word_count": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int())
 })))
 })
 
@@ -555,9 +559,13 @@ export const UpdateEssayGroupResponse = /*#__PURE__*/ zod.object({
   "essay_group_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
   "id": /*#__PURE__*/ zod.string(),
   "link_to_content": /*#__PURE__*/ zod.string(),
+  "name": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string()),
+  "prompt_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
   "status": /*#__PURE__*/ zod.string(),
   "student_id": /*#__PURE__*/ zod.string(),
-  "type": /*#__PURE__*/ zod.string()
+  "type": /*#__PURE__*/ zod.string(),
+  "updated_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
+  "word_count": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int())
 })
 })
 
@@ -588,7 +596,7 @@ export const UpdateEssayStatusParams = /*#__PURE__*/ zod.object({
 })
 
 export const UpdateEssayStatusBody = /*#__PURE__*/ zod.object({
-  "status": /*#__PURE__*/ zod.enum(['Submitted', 'Draft', 'Review', 'Archived']).check(/*#__PURE__*/ zod.describe('New status for the essay'))
+  "status": /*#__PURE__*/ zod.enum(['not_started', 'drafting', 'in_review', 'completed', 'archived']).check(/*#__PURE__*/ zod.describe('New status for the essay'))
 })
 
 export const UpdateEssayStatusResponse = /*#__PURE__*/ zod.object({
@@ -598,9 +606,13 @@ export const UpdateEssayStatusResponse = /*#__PURE__*/ zod.object({
   "essay_group_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
   "id": /*#__PURE__*/ zod.string(),
   "link_to_content": /*#__PURE__*/ zod.string(),
+  "name": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string()),
+  "prompt_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
   "status": /*#__PURE__*/ zod.string(),
   "student_id": /*#__PURE__*/ zod.string(),
-  "type": /*#__PURE__*/ zod.string()
+  "type": /*#__PURE__*/ zod.string(),
+  "updated_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
+  "word_count": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int())
 })
 })
 
@@ -1605,9 +1617,13 @@ export const GetEssaysFromStudentResponse = /*#__PURE__*/ zod.object({
   "essay_group_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
   "id": /*#__PURE__*/ zod.string(),
   "link_to_content": /*#__PURE__*/ zod.string(),
+  "name": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string()),
+  "prompt_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
   "status": /*#__PURE__*/ zod.string(),
   "student_id": /*#__PURE__*/ zod.string(),
-  "type": /*#__PURE__*/ zod.string()
+  "type": /*#__PURE__*/ zod.string(),
+  "updated_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
+  "word_count": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int())
 })))
 })
 
