@@ -28,9 +28,11 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { ErrorMessage } from "@/components/ui/error-message";
+import ChoiceChips from "../college/utils/components/choice-chips";
 import {
   EnrichedEssaySections,
   isReviewOpen,
+  useCollegeNames,
   useColleges,
   useReviewStatuses,
 } from "../essays/essay-sections";
@@ -97,9 +99,13 @@ function CompleteReviewDialog({
 export default function StudentEssaysPanel({
   studentId,
   enabled = true,
+  showFilter = false,
 }: {
   studentId: string;
   enabled?: boolean;
+  // the cross-student overview keeps each row compact; the dedicated
+  // per-student drill-in page shows the same filter chips the student sees
+  showFilter?: boolean;
 }) {
   const queryClient = useQueryClient();
   const active = enabled && !!studentId;
@@ -122,9 +128,24 @@ export default function StudentEssaysPanel({
     ),
   ];
   const colleges = useColleges(collegeIds);
+  const collegeNames = useCollegeNames(collegeIds);
   const { prompts } = useEssayPrompts(collegeIds);
 
   const [completingEssay, setCompletingEssay] = useState<Essays | null>(null);
+  const [targetFilter, setTargetFilter] = useState("all");
+
+  const visibleEssays = essays.filter((e) =>
+    targetFilter === "all"
+      ? true
+      : targetFilter === "general"
+        ? e.college_id == null
+        : e.college_id === Number(targetFilter),
+  );
+  const filterOptions = [
+    { value: "all", label: "All" },
+    { value: "general", label: "Common App" },
+    ...collegeIds.map((id) => ({ value: String(id), label: collegeNames[id] })),
+  ];
 
   const error =
     essaysQuery.error ||
@@ -189,15 +210,28 @@ export default function StudentEssaysPanel({
     <>
       <ErrorMessage variant="banner" error={error} />
 
+      {showFilter && essays.length > 0 && (
+        <ChoiceChips
+          label="Filter by school"
+          options={filterOptions}
+          value={targetFilter}
+          onChange={(value) => setTargetFilter(value ?? "all")}
+        />
+      )}
+
       {essaysQuery.isLoading || groupsQuery.isLoading ? (
         <p>Loading...</p>
       ) : essays.length === 0 ? (
         <Card className="p-8 text-center text-muted-foreground">
           This student has no essays yet.
         </Card>
+      ) : visibleEssays.length === 0 ? (
+        <Card className="p-8 text-center text-muted-foreground">
+          No essays match this filter.
+        </Card>
       ) : (
         <EnrichedEssaySections
-          essays={essays}
+          essays={visibleEssays}
           groups={groups}
           prompts={prompts}
           colleges={colleges}
@@ -205,6 +239,7 @@ export default function StudentEssaysPanel({
           balance={undefined}
           onRequestReview={() => {}}
           requesting={false}
+          showEmptyFolders={targetFilter === "all" || targetFilter === "general"}
           renderReviewAction={(
             essay,
             review: EssayReviewStatus | undefined,

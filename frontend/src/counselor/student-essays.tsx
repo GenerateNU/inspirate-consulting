@@ -40,7 +40,7 @@ export default function StudentEssays() {
           ]}
         />
 
-        <StudentEssaysPanel studentId={studentId} />
+        <StudentEssaysPanel studentId={studentId} showFilter />
       </div>
     </div>
   );

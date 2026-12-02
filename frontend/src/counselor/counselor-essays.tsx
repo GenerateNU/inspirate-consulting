@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "cn";
-import { Search } from "lucide-react";
+import { ChevronDown, ChevronUp, Search } from "lucide-react";
 
 import { useListCounselorEssays } from "../api/endpoints";
 import type { CounselorEssayListItem } from "../api/models";
@@ -63,6 +63,11 @@ function StudentSection({
               {needsReview > 0 && ` · ${needsReview} needing review`}
             </span>
           </div>
+          {open ? (
+            <ChevronUp className="size-5 shrink-0" aria-hidden />
+          ) : (
+            <ChevronDown className="size-5 shrink-0" aria-hidden />
+          )}
         </CollapsibleTrigger>
         <CollapsibleContent className="flex flex-col gap-6 p-6">
           <StudentEssaysPanel studentId={studentId} enabled={open} />
