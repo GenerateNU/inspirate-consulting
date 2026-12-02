@@ -17,6 +17,7 @@ import type {
   Counselor,
   CounselorStudent,
   FetchCounselorsBody,
+  ListCounselorEssaysBody,
   PendingReview,
   Student
 } from '../../models';
@@ -25,12 +26,13 @@ import {
   getAssignCounselorResponseMock,
   getFetchCounselorsResponseMock,
   getGetCounselorResponseMock,
+  getListCounselorEssaysResponseMock,
   getListCounselorPendingReviewsResponseMock,
   getListCounselorStudentsResponseMock,
   getUpdateCounselorResponseMock
 } from './counselors.faker';
 
-export { getUpdateCounselorResponseMock, getFetchCounselorsResponseMock, getListCounselorPendingReviewsResponseMock, getListCounselorStudentsResponseMock, getGetCounselorResponseMock, getAssignCounselorResponseMock } from './counselors.faker';
+export { getUpdateCounselorResponseMock, getListCounselorEssaysResponseMock, getFetchCounselorsResponseMock, getListCounselorPendingReviewsResponseMock, getListCounselorStudentsResponseMock, getGetCounselorResponseMock, getAssignCounselorResponseMock } from './counselors.faker';
 
 
 export const getUpdateCounselorMockHandler = (overrideResponse?: Counselor | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<Counselor> | Counselor), options?: RequestHandlerOptions) => {
@@ -40,6 +42,18 @@ export const getUpdateCounselorMockHandler = (overrideResponse?: Counselor | ((i
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getUpdateCounselorResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getListCounselorEssaysMockHandler = (overrideResponse?: ListCounselorEssaysBody | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ListCounselorEssaysBody> | ListCounselorEssaysBody), options?: RequestHandlerOptions) => {
+  return http.get('*/counselors/essays', async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getListCounselorEssaysResponseMock(),
       { status: 200
       })
   }, options)
@@ -106,6 +120,7 @@ export const getAssignCounselorMockHandler = (overrideResponse?: Student | ((inf
 }
 export const getCounselorsMock = () => [
   getUpdateCounselorMockHandler(),
+  getListCounselorEssaysMockHandler(),
   getFetchCounselorsMockHandler(),
   getListCounselorPendingReviewsMockHandler(),
   getListCounselorStudentsMockHandler(),

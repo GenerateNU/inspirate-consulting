@@ -29,7 +29,9 @@ import type {
   ErrorModel,
   EssayBody,
   EssayListBody,
+  EssayStatusSummary,
   GetEssaysFromStudentParams,
+  UpdateEssayDetailsBody,
   UpdateEssayGroupBody,
   UpdateStatusBody
 } from '../../models';
@@ -373,6 +375,105 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       > => {
       return useMutation(getDeleteEssayMutationOptions(options), queryClient);
     }
+    export const getUpdateEssayDetailsUrl = (essayId: string,) => {
+
+
+
+
+  return `/api/essays/${essayId}`
+}
+
+/**
+ * Partially updates an essay's display name and/or word count
+ */
+export const updateEssayDetails = async (essayId: string,
+    updateEssayDetailsBody: NonReadonly<UpdateEssayDetailsBody>, options?: RequestInit): Promise<EssayBody> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getUpdateEssayDetailsUrl(essayId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateEssayDetailsBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: EssayBody, status?: number} = new globalThis.Error();
+    const data : EssayBody = body ? JSON.parse(body) : {}
+    err.info = data;
+    err.status = res.status;
+    throw err;
+  }
+  const data: EssayBody = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getUpdateEssayDetailsMutationKey = () => ['updateEssayDetails'] as const;
+
+export const getUpdateEssayDetailsMutationOptions = <TError = globalThis.Error & { info?: ErrorModel; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEssayDetails>>, TError,UpdateEssayDetailsMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof updateEssayDetails>>, TError,UpdateEssayDetailsMutationVariables, TContext> => {
+
+const mutationKey = getUpdateEssayDetailsMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateEssayDetails>>, UpdateEssayDetailsMutationVariables> = (props) => {
+          const {essayId,data} = props ?? {};
+
+          return  updateEssayDetails(essayId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateEssayDetailsMutationResult = NonNullable<Awaited<ReturnType<typeof updateEssayDetails>>>
+    export type UpdateEssayDetailsMutationBody = NonReadonly<UpdateEssayDetailsBody>
+    export type UpdateEssayDetailsMutationError = globalThis.Error & { info?: ErrorModel; status?: number }
+    export type UpdateEssayDetailsMutationVariables = {essayId: string;data: NonReadonly<UpdateEssayDetailsBody>}
+
+    export const useUpdateEssayDetails = <TError = globalThis.Error & { info?: ErrorModel; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEssayDetails>>, TError,UpdateEssayDetailsMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateEssayDetails>>,
+        TError,
+        UpdateEssayDetailsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateEssayDetailsMutationOptions(options), queryClient);
+    }
     export const getUpdateEssayGroupUrl = (essayId: string,) => {
 
 
@@ -686,6 +787,117 @@ export function useGetEssaysFromStudent<TData = Awaited<ReturnType<typeof getEss
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetEssaysFromStudentQueryOptions(studentId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getGetEssayStatusSummaryUrl = (studentId: string,) => {
+
+
+
+
+  return `/api/students/${studentId}/essays/summary`
+}
+
+/**
+ * Counts a student's non-archived essays per status
+ */
+export const getEssayStatusSummary = async (studentId: string, options?: RequestInit): Promise<EssayStatusSummary> => {
+
+  const res = await fetch(getGetEssayStatusSummaryUrl(studentId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: EssayStatusSummary, status?: number} = new globalThis.Error();
+    const data : EssayStatusSummary = body ? JSON.parse(body) : {}
+    err.info = data;
+    err.status = res.status;
+    throw err;
+  }
+  const data: EssayStatusSummary = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getGetEssayStatusSummaryQueryKey = (studentId: string,) => {
+    return [
+    `/api/students/${studentId}/essays/summary`
+    ] as const;
+    }
+
+
+export const getGetEssayStatusSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getEssayStatusSummary>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(studentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEssayStatusSummary>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEssayStatusSummaryQueryKey(studentId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEssayStatusSummary>>> = ({ signal }) => getEssayStatusSummary(studentId, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: studentId !== null && studentId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEssayStatusSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetEssayStatusSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getEssayStatusSummary>>>
+export type GetEssayStatusSummaryQueryError = globalThis.Error & { info?: ErrorModel; status?: number }
+
+
+export function useGetEssayStatusSummary<TData = Awaited<ReturnType<typeof getEssayStatusSummary>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+ studentId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEssayStatusSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEssayStatusSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getEssayStatusSummary>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetEssayStatusSummary<TData = Awaited<ReturnType<typeof getEssayStatusSummary>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+ studentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEssayStatusSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEssayStatusSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getEssayStatusSummary>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetEssayStatusSummary<TData = Awaited<ReturnType<typeof getEssayStatusSummary>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+ studentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEssayStatusSummary>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetEssayStatusSummary<TData = Awaited<ReturnType<typeof getEssayStatusSummary>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+ studentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEssayStatusSummary>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetEssayStatusSummaryQueryOptions(studentId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

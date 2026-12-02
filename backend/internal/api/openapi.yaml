@@ -423,6 +423,47 @@ components:
         - custom_link
         - expires_at
       type: object
+    CounselorEssayListItem:
+      additionalProperties: false
+      properties:
+        due_date:
+          description: Earliest deadline across the prompt's applicable cycles; null if none apply or the prompt is rolling-only
+          format: date-time
+          type:
+            - string
+            - "null"
+        essay_id:
+          type: string
+        essay_name:
+          type:
+            - string
+            - "null"
+        prompt_name:
+          description: Null when the essay isn't linked to a prompt
+          type:
+            - string
+            - "null"
+        status:
+          type: string
+        student_id:
+          type: string
+        student_name:
+          examples:
+            - Jane Doe
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      required:
+        - essay_id
+        - student_id
+        - student_name
+        - essay_name
+        - status
+        - updated_at
+        - prompt_name
+        - due_date
+      type: object
     CounselorListItem:
       additionalProperties: false
       properties:
@@ -554,11 +595,27 @@ components:
             - https://docs.google.com/document/d/abc123
           minLength: 10
           type: string
+        name:
+          description: Display name for the essay
+          maxLength: 200
+          type:
+            - string
+            - "null"
+        prompt_id:
+          description: Optional prompt this essay answers
+          type: string
         type:
           examples:
             - personal-statement
           maxLength: 100
           type: string
+        word_count:
+          description: Current word count, entered manually
+          format: int64
+          minimum: 0
+          type:
+            - integer
+            - "null"
       required:
         - type
         - link_to_content
@@ -590,6 +647,61 @@ components:
           type: string
       required:
         - name
+      type: object
+    CreateEssayPromptBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - http://localhost:8080/schemas/CreateEssayPromptBody.json
+          format: uri
+          readOnly: true
+          type: string
+        applies_to:
+          description: Which application cycles this prompt applies to
+          items:
+            enum:
+              - ED
+              - ED2
+              - REA
+              - EA
+              - RD
+              - ROLLING
+            type: string
+          type:
+            - array
+            - "null"
+        due_date:
+          description: Optional due date for this prompt
+          format: date-time
+          type: string
+        limit_amount:
+          description: Word or character limit
+          format: int64
+          minimum: 1
+          type: integer
+        limit_unit:
+          description: Whether limit_amount counts words or characters
+          enum:
+            - words
+            - characters
+          type: string
+        name:
+          description: Short name for the prompt, e.g. 'Why Us'
+          maxLength: 200
+          minLength: 1
+          type: string
+        prompt:
+          description: The prompt text itself
+          minLength: 1
+          type: string
+      required:
+        - name
+        - prompt
+        - limit_amount
+        - limit_unit
+        - applies_to
       type: object
     CreateExtracurricularAchievementRequest:
       additionalProperties: false
@@ -1119,6 +1231,70 @@ components:
       required:
         - essays
       type: object
+    EssayPrompt:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - http://localhost:8080/schemas/EssayPrompt.json
+          format: uri
+          readOnly: true
+          type: string
+        applies_to:
+          items:
+            enum:
+              - ED
+              - ED2
+              - REA
+              - EA
+              - RD
+              - ROLLING
+            type: string
+          type:
+            - array
+            - "null"
+        created_at:
+          format: date-time
+          type: string
+        due_date:
+          format: date-time
+          type:
+            - string
+            - "null"
+        global_college_id:
+          description: College this prompt belongs to, or null for a general/Common App prompt
+          format: int64
+          type:
+            - integer
+            - "null"
+        id:
+          type: string
+        limit_amount:
+          format: int64
+          type: integer
+        limit_unit:
+          enum:
+            - words
+            - characters
+          type: string
+        name:
+          type: string
+        prompt:
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      required:
+        - id
+        - name
+        - prompt
+        - limit_amount
+        - limit_unit
+        - applies_to
+        - created_at
+        - updated_at
+      type: object
     EssayReviewStatus:
       additionalProperties: false
       properties:
@@ -1247,6 +1423,34 @@ components:
         - entry_type
         - created_at
         - updated_at
+      type: object
+    EssayStatusSummary:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - http://localhost:8080/schemas/EssayStatusSummary.json
+          format: uri
+          readOnly: true
+          type: string
+        completed:
+          format: int64
+          type: integer
+        drafting:
+          format: int64
+          type: integer
+        in_review:
+          format: int64
+          type: integer
+        not_started:
+          format: int64
+          type: integer
+      required:
+        - not_started
+        - drafting
+        - in_review
+        - completed
       type: object
     Essays:
       additionalProperties: false
@@ -1748,6 +1952,31 @@ components:
           type: string
       required:
         - status
+      type: object
+    ListCounselorEssaysBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - http://localhost:8080/schemas/ListCounselorEssaysBody.json
+          format: uri
+          readOnly: true
+          type: string
+        essays:
+          items:
+            $ref: "#/components/schemas/CounselorEssayListItem"
+          type:
+            - array
+            - "null"
+        next_cursor:
+          description: Pass as cursor to get the next page; null when there are none
+          type:
+            - string
+            - "null"
+      required:
+        - essays
+        - next_cursor
       type: object
     LoginInputBody:
       additionalProperties: false
@@ -2619,6 +2848,26 @@ components:
             - string
             - "null"
       type: object
+    UpdateEssayDetailsBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - http://localhost:8080/schemas/UpdateEssayDetailsBody.json
+          format: uri
+          readOnly: true
+          type: string
+        name:
+          description: New display name for the essay
+          maxLength: 200
+          type: string
+        word_count:
+          description: New word count
+          format: int64
+          minimum: 0
+          type: integer
+      type: object
     UpdateEssayGroupBody:
       additionalProperties: false
       properties:
@@ -2631,6 +2880,55 @@ components:
           type: string
         essay_group_id:
           description: Group to move the essay into, or null to remove it from its group
+          type: string
+      type: object
+    UpdateEssayPromptBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - http://localhost:8080/schemas/UpdateEssayPromptBody.json
+          format: uri
+          readOnly: true
+          type: string
+        applies_to:
+          description: New set of application cycles this prompt applies to
+          items:
+            enum:
+              - ED
+              - ED2
+              - REA
+              - EA
+              - RD
+              - ROLLING
+            type: string
+          type:
+            - array
+            - "null"
+        due_date:
+          description: New due date
+          format: date-time
+          type: string
+        limit_amount:
+          description: New word or character limit
+          format: int64
+          minimum: 1
+          type: integer
+        limit_unit:
+          description: New limit unit
+          enum:
+            - words
+            - characters
+          type: string
+        name:
+          description: New name for the prompt
+          maxLength: 200
+          minLength: 1
+          type: string
+        prompt:
+          description: New prompt text
+          minLength: 1
           type: string
       type: object
     UpdateExtracurricularAchievementRequest:
@@ -3703,6 +4001,71 @@ paths:
           description: Error
       tags:
         - Global Colleges
+  /colleges/{id}/prompts:
+    get:
+      description: List the essay prompts offered by a college.
+      operationId: list-essay-prompts
+      parameters:
+        - description: College whose prompts to list
+          in: path
+          name: id
+          required: true
+          schema:
+            description: College whose prompts to list
+            format: int64
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/EssayPrompt"
+                type:
+                  - array
+                  - "null"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - Essay Prompts
+    post:
+      description: Create an essay prompt for a college.
+      operationId: create-essay-prompt
+      parameters:
+        - description: College this prompt belongs to
+          in: path
+          name: id
+          required: true
+          schema:
+            description: College this prompt belongs to
+            format: int64
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEssayPromptBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EssayPrompt"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - Essay Prompts
   /counselors:
     patch:
       description: Update the authenticated counselor's custom link and account expiration. Omit a field to keep it, send null to clear it.
@@ -3719,6 +4082,49 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Counselor"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - Counselors
+  /counselors/essays:
+    get:
+      description: List the authenticated counselor's students' essays, searchable across student name, essay name, and prompt name.
+      operationId: list-counselor-essays
+      parameters:
+        - description: Search across student name, essay name, and prompt name
+          explode: false
+          in: query
+          name: q
+          schema:
+            description: Search across student name, essay name, and prompt name
+            type: string
+        - description: next_cursor from the previous page
+          explode: false
+          in: query
+          name: cursor
+          schema:
+            description: next_cursor from the previous page
+            type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 20
+            format: int64
+            maximum: 50
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListCounselorEssaysBody"
           description: OK
         default:
           content:
@@ -3977,6 +4383,38 @@ paths:
       responses:
         "204":
           description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - Essays
+    patch:
+      description: Partially updates an essay's display name and/or word count
+      operationId: update-essay-details
+      parameters:
+        - description: Essay to update
+          in: path
+          name: essay_id
+          required: true
+          schema:
+            description: Essay to update
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEssayDetailsBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EssayBody"
+          description: OK
         default:
           content:
             application/problem+json:
@@ -4891,6 +5329,61 @@ paths:
           description: Error
       tags:
         - User Notification Preferences
+  /prompts/{id}:
+    delete:
+      description: Delete an essay prompt.
+      operationId: delete-essay-prompt
+      parameters:
+        - description: ID of the prompt to delete
+          in: path
+          name: id
+          required: true
+          schema:
+            description: ID of the prompt to delete
+            type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - Essay Prompts
+    patch:
+      description: Partially update an essay prompt - only provided fields are changed.
+      operationId: update-essay-prompt
+      parameters:
+        - description: ID of the prompt to update
+          in: path
+          name: id
+          required: true
+          schema:
+            description: ID of the prompt to update
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEssayPromptBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EssayPrompt"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - Essay Prompts
   /queue/email-notification:
     post:
       description: Queue a single email notification to SQS
@@ -5260,6 +5753,33 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/EssayListBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - Essays
+  /students/{student_id}/essays/summary:
+    get:
+      description: Counts a student's non-archived essays per status
+      operationId: get-essay-status-summary
+      parameters:
+        - description: Student whose essay status summary to compute
+          in: path
+          name: student_id
+          required: true
+          schema:
+            description: Student whose essay status summary to compute
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EssayStatusSummary"
           description: OK
         default:
           content:
