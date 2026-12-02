@@ -1405,7 +1405,8 @@ export const FetchStudentsQueryParams = /*#__PURE__*/ zod.object({
   "user_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('user id of student')),
   "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('name of student')),
   "cursor": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('next_cursor from the previous page')),
-  "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(1)).check(/*#__PURE__*/ zod.lte(fetchStudentsQueryLimitMax)), fetchStudentsQueryLimitDefault)
+  "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(1)).check(/*#__PURE__*/ zod.lte(fetchStudentsQueryLimitMax)), fetchStudentsQueryLimitDefault),
+  "only_mine": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('Only return the signed-in counselor\'s own students'))
 })
 
 export const FetchStudentsResponse = /*#__PURE__*/ zod.object({
@@ -2077,6 +2078,8 @@ export const CreateUserBody = /*#__PURE__*/ zod.object({
 
 export const CreateUserResponse = /*#__PURE__*/ zod.object({
   "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
+  "email_sent": /*#__PURE__*/ zod.boolean().check(/*#__PURE__*/ zod.describe('False when the sign-in email couldn\'t be sent; the creator must give the new user temp_password themselves')),
+  "temp_password": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Only returned when email_sent is false, so the creator can pass the sign-in password on to the new user')),
   "user": /*#__PURE__*/ zod.object({
   "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
   "email": /*#__PURE__*/ zod.string(),

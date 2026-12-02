@@ -64,7 +64,9 @@ type CreateUserInput struct {
 }
 
 type CreateUserBody struct {
-	User *User `json:"user"`
+	User         *User   `json:"user"`
+	EmailSent    bool    `json:"email_sent" doc:"False when the sign-in email couldn't be sent; the creator must give the new user temp_password themselves"`
+	TempPassword *string `json:"temp_password,omitempty" doc:"Only returned when email_sent is false, so the creator can pass the sign-in password on to the new user"`
 }
 
 type CreateUserOutput struct {
@@ -105,10 +107,11 @@ type SessionUser struct {
 }
 
 type FetchStudentsInput struct {
-	UserID uuid.UUID `query:"user_id" required:"false" doc:"user id of student"`
-	Name   string    `query:"name" required:"false" doc:"name of student"`
-	Cursor string    `query:"cursor" required:"false" doc:"next_cursor from the previous page"`
-	Limit  int       `query:"limit" default:"5" minimum:"1" maximum:"10"`
+	UserID   uuid.UUID `query:"user_id" required:"false" doc:"user id of student"`
+	Name     string    `query:"name" required:"false" doc:"name of student"`
+	Cursor   string    `query:"cursor" required:"false" doc:"next_cursor from the previous page"`
+	Limit    int       `query:"limit" default:"5" minimum:"1" maximum:"10"`
+	OnlyMine bool      `query:"only_mine" required:"false" doc:"Only return the signed-in counselor's own students"`
 }
 
 type FetchStudentsOutput struct {
