@@ -21,6 +21,7 @@ export * from './chatMessagePage';
 export * from './chatSummary';
 export * from './collegeApplicationCycle';
 export * from './collegeApplicationCycleCycle';
+export * from './completeEssayReviewBody';
 export * from './counselor';
 export * from './counselorListItem';
 export * from './counselorStudent';

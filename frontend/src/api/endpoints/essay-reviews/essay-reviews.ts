@@ -25,6 +25,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CompleteEssayReviewBody,
   ErrorModel,
   EssayReviewStatus,
   EssayReviewTransaction,
@@ -298,14 +299,29 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 /**
  * Mark a review as having been completed by a counselor.
  */
-export const completeEssayReview = async (id: string, options?: RequestInit): Promise<EssayReviewTransaction> => {
+export const completeEssayReview = async (id: string,
+    completeEssayReviewBody: NonReadonly<CompleteEssayReviewBody>, options?: RequestInit): Promise<EssayReviewTransaction> => {
 
-  const res = await fetch(getCompleteEssayReviewUrl(id),
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await fetch(getCompleteEssayReviewUrl(id),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(completeEssayReviewBody)
   }
 )
 
@@ -344,9 +360,9 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof completeEssayReview>>, CompleteEssayReviewMutationVariables> = (props) => {
-          const {id} = props ?? {};
+          const {id,data} = props ?? {};
 
-          return  completeEssayReview(id,fetchOptions)
+          return  completeEssayReview(id,data,fetchOptions)
         }
 
 
@@ -357,9 +373,9 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CompleteEssayReviewMutationResult = NonNullable<Awaited<ReturnType<typeof completeEssayReview>>>
-
+    export type CompleteEssayReviewMutationBody = NonReadonly<CompleteEssayReviewBody>
     export type CompleteEssayReviewMutationError = globalThis.Error & { info?: ErrorModel; status?: number }
-    export type CompleteEssayReviewMutationVariables = {id: string}
+    export type CompleteEssayReviewMutationVariables = {id: string;data: NonReadonly<CompleteEssayReviewBody>}
 
     export const useCompleteEssayReview = <TError = globalThis.Error & { info?: ErrorModel; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeEssayReview>>, TError,CompleteEssayReviewMutationVariables, TContext>, fetch?: RequestInit}

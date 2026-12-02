@@ -19,6 +19,8 @@ export interface EssayReviewTransaction {
   entry_type: string;
   /** Essay under review. Null for an adjustment. */
   essay_id?: string;
+  /** Counselor's written feedback, set when the review is completed */
+  feedback?: string;
   /** Unique identifier for the transaction */
   id: string;
   /** The negative row that reversed this charge, if it was refunded */

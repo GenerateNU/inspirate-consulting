@@ -10,7 +10,9 @@ export interface QueueEmailNotificationRequestBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
   due_date: string;
+  feedback?: string;
   is_overdue: boolean;
+  kind?: string;
   task_name: string;
   user_email: string;
 }

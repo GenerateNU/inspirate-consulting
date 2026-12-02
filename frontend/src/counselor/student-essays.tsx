@@ -56,7 +56,7 @@ export default function StudentEssays() {
     const review = reviews[essay.id];
     if (!review) return;
     completeReview.mutate(
-      { id: review.transaction_id },
+      { id: review.transaction_id, data: {} },
       {
         onSuccess: () => {
           void queryClient.invalidateQueries({
