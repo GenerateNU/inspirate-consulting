@@ -10,7 +10,6 @@ import {
   PanelLeftOpen,
   School,
   SquarePlay,
-  Users,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -56,17 +55,17 @@ const studentLinks: NavItemConfig[] = [
 
 // built around the counselor sitemap
 const counselorLinks: NavItemConfig[] = [
-  { to: "/counselor", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/counselor", label: "Task Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/counselor-college-list", label: "Colleges", icon: School },
+  { to: "/pending-reviews", label: "Essays", icon: FileText },
   {
     to: "/counselor-students",
-    label: "Students",
-    icon: Users,
-    alsoActiveOn: ["/counselor/students"],
+    label: "Extracurriculars",
+    icon: Palette,
+    alsoActiveOn: ["/counselor/students/:studentId/extracurriculars"],
   },
   { to: "/counselor-media-list", label: "Modules", icon: SquarePlay },
-  { to: "/pending-reviews", label: "Essay Workspace", icon: FileText },
-  { to: "/counselor-college-list", label: "College List", icon: School },
-  { to: "/chats", label: "Chats", icon: MessageCircle },
+  { to: "/chats", label: "Messages", icon: MessageCircle },
 ];
 
 const footerLinks: NavItemConfig[] = [
