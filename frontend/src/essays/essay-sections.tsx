@@ -412,10 +412,22 @@ export function EssaySections({
 
 // no "archive" option here - archived essays don't show up on this page at all
 const statusOptions: { value: string; label: string; tone: TagTone }[] = [
-  { value: UpdateStatusBodyStatus.not_started, label: "Not Started", tone: "grey" },
+  {
+    value: UpdateStatusBodyStatus.not_started,
+    label: "Not Started",
+    tone: "grey",
+  },
   { value: UpdateStatusBodyStatus.drafting, label: "Drafting", tone: "yellow" },
-  { value: UpdateStatusBodyStatus.in_review, label: "Needs Review", tone: "blue" },
-  { value: UpdateStatusBodyStatus.completed, label: "Completed", tone: "green" },
+  {
+    value: UpdateStatusBodyStatus.in_review,
+    label: "Needs Review",
+    tone: "blue",
+  },
+  {
+    value: UpdateStatusBodyStatus.completed,
+    label: "Completed",
+    tone: "green",
+  },
 ];
 
 const statusTone = (status: string): TagTone =>
@@ -455,9 +467,7 @@ function StatusDropdown({ essay }: { essay: Essays }) {
           data-slot="status-trigger"
           className="flex items-center gap-1.5 rounded-full disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <Tag tone={statusTone(essay.status)}>
-            {statusLabel(essay.status)}
-          </Tag>
+          <Tag tone={statusTone(essay.status)}>{statusLabel(essay.status)}</Tag>
           <img src={chevronDownIcon} alt="" width={16} height={16} />
         </button>
       </DropdownMenuTrigger>
@@ -572,7 +582,8 @@ function EnrichedEssayCard({
           "absolute top-[-1px] bottom-[-1px] left-[-1px] w-1.5",
           // red for either signal that this essay needs attention: a
           // pending review request, or the status being set to Needs Review
-          isReviewOpen(review) || essay.status === UpdateStatusBodyStatus.in_review
+          isReviewOpen(review) ||
+            essay.status === UpdateStatusBodyStatus.in_review
             ? "bg-destructive"
             : "bg-blue",
         )}
@@ -684,7 +695,9 @@ export function EnrichedEssaySections({
       key={essay.id}
       essay={essay}
       prompt={essay.prompt_id ? prompts[essay.prompt_id] : undefined}
-      college={essay.college_id != null ? colleges[essay.college_id] : undefined}
+      college={
+        essay.college_id != null ? colleges[essay.college_id] : undefined
+      }
       review={reviews[essay.id]}
       balance={balance}
       onRequestReview={onRequestReview}
