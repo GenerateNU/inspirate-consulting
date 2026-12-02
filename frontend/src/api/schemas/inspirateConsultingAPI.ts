@@ -363,6 +363,66 @@ export const UpdateGlobalCollegeResponse = /*#__PURE__*/ zod.object({
 
 
 /**
+ * List the essay prompts offered by a college.
+ */
+export const ListEssayPromptsParams = /*#__PURE__*/ zod.object({
+  "id": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('College whose prompts to list'))
+})
+
+export const ListEssayPromptsResponseItem = /*#__PURE__*/ zod.object({
+  "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
+  "applies_to": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.enum(['ED', 'ED2', 'REA', 'EA', 'RD', 'ROLLING']))),
+  "created_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
+  "due_date": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.iso.datetime({"offset":true})),
+  "global_college_id": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int()).check(/*#__PURE__*/ zod.describe('College this prompt belongs to, or null for a general/Common App prompt')),
+  "id": /*#__PURE__*/ zod.string(),
+  "limit_amount": /*#__PURE__*/ zod.int(),
+  "limit_unit": /*#__PURE__*/ zod.enum(['words', 'characters']),
+  "name": /*#__PURE__*/ zod.string(),
+  "prompt": /*#__PURE__*/ zod.string(),
+  "updated_at": /*#__PURE__*/ zod.iso.datetime({"offset":true})
+})
+export const ListEssayPromptsResponse = /*#__PURE__*/ zod.array(ListEssayPromptsResponseItem)
+
+
+/**
+ * Create an essay prompt for a college.
+ */
+export const CreateEssayPromptParams = /*#__PURE__*/ zod.object({
+  "id": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('College this prompt belongs to'))
+})
+
+
+export const createEssayPromptBodyNameMax = 200;
+
+
+
+
+export const CreateEssayPromptBody = /*#__PURE__*/ zod.object({
+  "applies_to": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.enum(['ED', 'ED2', 'REA', 'EA', 'RD', 'ROLLING']))).check(/*#__PURE__*/ zod.describe('Which application cycles this prompt applies to')),
+  "due_date": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.datetime({"offset":true})).check(/*#__PURE__*/ zod.describe('Optional due date for this prompt')),
+  "limit_amount": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(1)).check(/*#__PURE__*/ zod.describe('Word or character limit')),
+  "limit_unit": /*#__PURE__*/ zod.enum(['words', 'characters']).check(/*#__PURE__*/ zod.describe('Whether limit_amount counts words or characters')),
+  "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(1)).check(/*#__PURE__*/ zod.maxLength(createEssayPromptBodyNameMax)).check(/*#__PURE__*/ zod.describe('Short name for the prompt, e.g. \'Why Us\'')),
+  "prompt": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(1)).check(/*#__PURE__*/ zod.describe('The prompt text itself'))
+})
+
+export const CreateEssayPromptResponse = /*#__PURE__*/ zod.object({
+  "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
+  "applies_to": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.enum(['ED', 'ED2', 'REA', 'EA', 'RD', 'ROLLING']))),
+  "created_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
+  "due_date": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.iso.datetime({"offset":true})),
+  "global_college_id": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int()).check(/*#__PURE__*/ zod.describe('College this prompt belongs to, or null for a general/Common App prompt')),
+  "id": /*#__PURE__*/ zod.string(),
+  "limit_amount": /*#__PURE__*/ zod.int(),
+  "limit_unit": /*#__PURE__*/ zod.enum(['words', 'characters']),
+  "name": /*#__PURE__*/ zod.string(),
+  "prompt": /*#__PURE__*/ zod.string(),
+  "updated_at": /*#__PURE__*/ zod.iso.datetime({"offset":true})
+})
+
+
+/**
  * Update the authenticated counselor's custom link and account expiration. Omit a field to keep it, send null to clear it.
  */
 export const UpdateCounselorBody = /*#__PURE__*/ zod.object({
@@ -376,6 +436,36 @@ export const UpdateCounselorResponse = /*#__PURE__*/ zod.object({
   "expires_at": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.iso.datetime({"offset":true})),
   "id": /*#__PURE__*/ zod.string(),
   "user_id": /*#__PURE__*/ zod.string()
+})
+
+
+/**
+ * List the authenticated counselor's students' essays, searchable across student name, essay name, and prompt name.
+ */
+export const listCounselorEssaysQueryLimitDefault = 20;
+export const listCounselorEssaysQueryLimitMax = 50;
+
+
+
+export const ListCounselorEssaysQueryParams = /*#__PURE__*/ zod.object({
+  "q": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Search across student name, essay name, and prompt name')),
+  "cursor": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('next_cursor from the previous page')),
+  "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(1)).check(/*#__PURE__*/ zod.lte(listCounselorEssaysQueryLimitMax)), listCounselorEssaysQueryLimitDefault)
+})
+
+export const ListCounselorEssaysResponse = /*#__PURE__*/ zod.object({
+  "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
+  "essays": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
+  "due_date": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.iso.datetime({"offset":true})).check(/*#__PURE__*/ zod.describe('Earliest deadline across the prompt\'s applicable cycles; null if none apply or the prompt is rolling-only')),
+  "essay_id": /*#__PURE__*/ zod.string(),
+  "essay_name": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "prompt_name": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Null when the essay isn\'t linked to a prompt')),
+  "status": /*#__PURE__*/ zod.string(),
+  "student_id": /*#__PURE__*/ zod.string(),
+  "student_name": /*#__PURE__*/ zod.string(),
+  "updated_at": /*#__PURE__*/ zod.iso.datetime({"offset":true})
+}))),
+  "next_cursor": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Pass as cursor to get the next page; null when there are none'))
 })
 
 
@@ -517,7 +607,11 @@ export const GetEssaysByGroupResponse = /*#__PURE__*/ zod.object({
  */
 export const createEssayBodyLinkToContentMin = 10;
 
+export const createEssayBodyNameMax = 200;
+
 export const createEssayBodyTypeMax = 100;
+
+export const createEssayBodyWordCountMin = 0;
 
 
 
@@ -525,7 +619,10 @@ export const CreateEssayBody = /*#__PURE__*/ zod.object({
   "college_id": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int()).check(/*#__PURE__*/ zod.describe('Optional college this essay targets')),
   "essay_group_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('optional group this essay belongs to')),
   "link_to_content": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(createEssayBodyLinkToContentMin)),
-  "type": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.maxLength(createEssayBodyTypeMax))
+  "name": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.maxLength(createEssayBodyNameMax))).check(/*#__PURE__*/ zod.describe('Display name for the essay')),
+  "prompt_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Optional prompt this essay answers')),
+  "type": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.maxLength(createEssayBodyTypeMax)),
+  "word_count": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(createEssayBodyWordCountMin))).check(/*#__PURE__*/ zod.describe('Current word count, entered manually'))
 })
 
 export const CreateEssayResponse = /*#__PURE__*/ zod.void()
@@ -539,6 +636,42 @@ export const DeleteEssayParams = /*#__PURE__*/ zod.object({
 })
 
 export const DeleteEssayResponse = /*#__PURE__*/ zod.void()
+
+
+/**
+ * Partially updates an essay's display name and/or word count
+ */
+export const UpdateEssayDetailsParams = /*#__PURE__*/ zod.object({
+  "essay_id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Essay to update'))
+})
+
+export const updateEssayDetailsBodyNameMax = 200;
+
+export const updateEssayDetailsBodyWordCountMin = 0;
+
+
+
+export const UpdateEssayDetailsBody = /*#__PURE__*/ zod.object({
+  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.maxLength(updateEssayDetailsBodyNameMax))).check(/*#__PURE__*/ zod.describe('New display name for the essay')),
+  "word_count": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(updateEssayDetailsBodyWordCountMin))).check(/*#__PURE__*/ zod.describe('New word count'))
+})
+
+export const UpdateEssayDetailsResponse = /*#__PURE__*/ zod.object({
+  "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
+  "essay": /*#__PURE__*/ zod.object({
+  "college_id": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.int()),
+  "essay_group_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
+  "id": /*#__PURE__*/ zod.string(),
+  "link_to_content": /*#__PURE__*/ zod.string(),
+  "name": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string()),
+  "prompt_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()),
+  "status": /*#__PURE__*/ zod.string(),
+  "student_id": /*#__PURE__*/ zod.string(),
+  "type": /*#__PURE__*/ zod.string(),
+  "updated_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
+  "word_count": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int())
+})
+})
 
 
 /**
@@ -1272,6 +1405,53 @@ export const UpdateNotificationPreferencesResponse = /*#__PURE__*/ zod.object({
 
 
 /**
+ * Delete an essay prompt.
+ */
+export const DeleteEssayPromptParams = /*#__PURE__*/ zod.object({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('ID of the prompt to delete'))
+})
+
+export const DeleteEssayPromptResponse = /*#__PURE__*/ zod.void()
+
+
+/**
+ * Partially update an essay prompt - only provided fields are changed.
+ */
+export const UpdateEssayPromptParams = /*#__PURE__*/ zod.object({
+  "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('ID of the prompt to update'))
+})
+
+
+export const updateEssayPromptBodyNameMax = 200;
+
+
+
+
+export const UpdateEssayPromptBody = /*#__PURE__*/ zod.object({
+  "applies_to": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.enum(['ED', 'ED2', 'REA', 'EA', 'RD', 'ROLLING']))).check(/*#__PURE__*/ zod.describe('New set of application cycles this prompt applies to')),
+  "due_date": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.datetime({"offset":true})).check(/*#__PURE__*/ zod.describe('New due date')),
+  "limit_amount": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(1))).check(/*#__PURE__*/ zod.describe('New word or character limit')),
+  "limit_unit": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.enum(['words', 'characters'])).check(/*#__PURE__*/ zod.describe('New limit unit')),
+  "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(1)).check(/*#__PURE__*/ zod.maxLength(updateEssayPromptBodyNameMax))).check(/*#__PURE__*/ zod.describe('New name for the prompt')),
+  "prompt": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(1))).check(/*#__PURE__*/ zod.describe('New prompt text'))
+})
+
+export const UpdateEssayPromptResponse = /*#__PURE__*/ zod.object({
+  "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
+  "applies_to": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.enum(['ED', 'ED2', 'REA', 'EA', 'RD', 'ROLLING']))),
+  "created_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
+  "due_date": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.iso.datetime({"offset":true})),
+  "global_college_id": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int()).check(/*#__PURE__*/ zod.describe('College this prompt belongs to, or null for a general/Common App prompt')),
+  "id": /*#__PURE__*/ zod.string(),
+  "limit_amount": /*#__PURE__*/ zod.int(),
+  "limit_unit": /*#__PURE__*/ zod.enum(['words', 'characters']),
+  "name": /*#__PURE__*/ zod.string(),
+  "prompt": /*#__PURE__*/ zod.string(),
+  "updated_at": /*#__PURE__*/ zod.iso.datetime({"offset":true})
+})
+
+
+/**
  * Queue a single email notification to SQS
  */
 export const QueueNotificationEmailBody = /*#__PURE__*/ zod.object({
@@ -1639,6 +1819,22 @@ export const GetEssaysFromStudentResponse = /*#__PURE__*/ zod.object({
   "updated_at": /*#__PURE__*/ zod.iso.datetime({"offset":true}),
   "word_count": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int())
 })))
+})
+
+
+/**
+ * Counts a student's non-archived essays per status
+ */
+export const GetEssayStatusSummaryParams = /*#__PURE__*/ zod.object({
+  "student_id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Student whose essay status summary to compute'))
+})
+
+export const GetEssayStatusSummaryResponse = /*#__PURE__*/ zod.object({
+  "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
+  "completed": /*#__PURE__*/ zod.int(),
+  "drafting": /*#__PURE__*/ zod.int(),
+  "in_review": /*#__PURE__*/ zod.int(),
+  "not_started": /*#__PURE__*/ zod.int()
 })
 
 

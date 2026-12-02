@@ -62,3 +62,23 @@ func insertCollege(t *testing.T, db *pgxpool.Pool) int64 {
 	}
 	return id
 }
+
+// insertEssayPrompt creates an essay prompt directly so essay store tests do not
+// depend on the essay prompt repository package. A nil collegeID is a general/Common
+// App prompt.
+func insertEssayPrompt(t *testing.T, db *pgxpool.Pool, collegeID *int64, name string) uuid.UUID {
+	t.Helper()
+
+	var id uuid.UUID
+	err := db.QueryRow(
+		context.Background(),
+		`INSERT INTO public.essay_prompts (global_college_id, name, prompt, limit_amount, limit_unit)
+		 VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+		collegeID, name, "Tell us about yourself", 650, "words",
+	).Scan(&id)
+	if err != nil {
+		t.Fatalf("setup insertEssayPrompt(%q) failed: %v", name, err)
+	}
+
+	return id
+}

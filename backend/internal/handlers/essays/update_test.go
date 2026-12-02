@@ -16,6 +16,86 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// Unit tests for the UpdateEssayDetails handler logic without HTTP or database dependencies.
+func TestHandler_UpdateEssayDetails(t *testing.T) {
+	t.Parallel()
+
+	essayID := uuid.New()
+	studentID := uuid.New()
+	name := "My Essay"
+	wordCount := 500
+
+	input := &models.UpdateEssayDetailsInput{
+		EssayID: essayID,
+		Body:    models.UpdateEssayDetailsBody{Name: &name, WordCount: &wordCount},
+	}
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		updatedEssay := &models.Essays{ID: essayID, Name: &name, WordCount: &wordCount}
+
+		mockRepo := mocks.NewEssayRepository(t)
+		mockRepo.On("GetEssayStudentID", mock.Anything, essayID).Return(studentID, nil)
+		mockRepo.On("UpdateEssayDetails", mock.Anything, essayID, input.Body).Return(updatedEssay, nil)
+
+		handler := NewHandler(mockRepo, realAuthorizer(), nil)
+		res, err := handler.UpdateEssayDetails(studentRoleCtx(studentID), input)
+
+		assert.NoError(t, err)
+		assert.Equal(t, &models.UpdateEssayDetailsOutput{
+			Body: models.EssayBody{Essay: updatedEssay},
+		}, res)
+	})
+
+	t.Run("student cannot update another student's essay", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewEssayRepository(t)
+		mockRepo.On("GetEssayStudentID", mock.Anything, essayID).Return(uuid.New(), nil)
+
+		handler := NewHandler(mockRepo, realAuthorizer(), nil)
+		res, err := handler.UpdateEssayDetails(studentRoleCtx(studentID), input)
+
+		assert.Nil(t, res)
+		var httpErr errs.HTTPError
+		require.ErrorAs(t, err, &httpErr)
+		assert.Equal(t, http.StatusForbidden, httpErr.GetStatus())
+		mockRepo.AssertNotCalled(t, "UpdateEssayDetails", mock.Anything, mock.Anything, mock.Anything)
+	})
+
+	t.Run("essay lookup error", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewEssayRepository(t)
+		mockRepo.On("GetEssayStudentID", mock.Anything, essayID).
+			Return(uuid.Nil, errs.NotFound("essay", "id", essayID.String()))
+
+		handler := NewHandler(mockRepo, nil, nil)
+		res, err := handler.UpdateEssayDetails(context.Background(), input)
+
+		assert.Nil(t, res)
+		var httpErr errs.HTTPError
+		require.ErrorAs(t, err, &httpErr)
+		assert.Equal(t, http.StatusNotFound, httpErr.GetStatus())
+	})
+
+	t.Run("repository error on update", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewEssayRepository(t)
+		mockRepo.On("GetEssayStudentID", mock.Anything, essayID).Return(studentID, nil)
+		mockRepo.On("UpdateEssayDetails", mock.Anything, essayID, input.Body).
+			Return(nil, errors.New("db error"))
+
+		handler := NewHandler(mockRepo, realAuthorizer(), nil)
+		res, err := handler.UpdateEssayDetails(studentRoleCtx(studentID), input)
+
+		assert.Nil(t, res)
+		assert.Error(t, err)
+	})
+}
+
 // Unit tests for the UpdateStatus handler logic without HTTP or database dependencies.
 func TestHandler_UpdateStatus(t *testing.T) {
 	t.Parallel()

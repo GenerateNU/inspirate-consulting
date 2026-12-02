@@ -60,6 +60,31 @@ func (r *EssayRepository) UpdateEssayGroup(ctx context.Context, essayID uuid.UUI
 	return &essay, nil
 }
 
+// UpdateEssayDetails partially updates an essay's display name and/or word
+// count - only the provided fields are changed.
+func (r *EssayRepository) UpdateEssayDetails(ctx context.Context, essayID uuid.UUID, body models.UpdateEssayDetailsBody) (*models.Essays, error) {
+	updateQuery, err := schema.ReadSQLBaseScript("update_essay_details.sql", SqlEssayFiles)
+	if err != nil {
+		return nil, errs.InternalServerError("Failed to read base query: ", err.Error())
+	}
+
+	rows, err := r.db.Query(ctx, updateQuery, essayID, body.Name, body.WordCount)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	essay, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByPos[models.Essays])
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, errs.NotFound("essay", "id", essayID.String())
+		}
+		return nil, err
+	}
+
+	return &essay, nil
+}
+
 func mapUpdateGroupErr(err error, essayID uuid.UUID, essayGroupID *uuid.UUID) error {
 	if errors.Is(err, pgx.ErrNoRows) {
 		return errs.NotFound("essay", "id", essayID.String())

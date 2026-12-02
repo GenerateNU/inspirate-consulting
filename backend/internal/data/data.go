@@ -9,6 +9,7 @@ import (
 	chatMessageRepository "inspirate-consulting/internal/data/postgres/schema/chatMessageStore"
 	counselorRepository "inspirate-consulting/internal/data/postgres/schema/counselorStore"
 	essayGroupRepository "inspirate-consulting/internal/data/postgres/schema/essayGroupsStore"
+	essayPromptRepository "inspirate-consulting/internal/data/postgres/schema/essayPromptStore"
 	essayReviewRepository "inspirate-consulting/internal/data/postgres/schema/essayReviewStore"
 	essayRepository "inspirate-consulting/internal/data/postgres/schema/essayStore"
 	extracurricularRepository "inspirate-consulting/internal/data/postgres/schema/extracurricularStore"
@@ -61,12 +62,14 @@ type ExtracurricularRepository interface {
 type EssayRepository interface {
 	UpdateStatus(ctx context.Context, essayID uuid.UUID, status models.Status) (*models.Essays, error)
 	UpdateEssayGroup(ctx context.Context, essayID uuid.UUID, essayGroupID *uuid.UUID) (*models.Essays, error)
+	UpdateEssayDetails(ctx context.Context, essayID uuid.UUID, body models.UpdateEssayDetailsBody) (*models.Essays, error)
 	GetEssaysFromStudent(ctx context.Context, studentID uuid.UUID, input models.GetEssaysFromStudentFilter) ([]models.Essays, error)
 	GetEssaysByGroup(ctx context.Context, essayGroupID uuid.UUID) ([]models.Essays, error)
 	CreateEssay(ctx context.Context, studentID uuid.UUID, essay models.CreateEssayBody) error
 	GetEssay(ctx context.Context, essayID uuid.UUID) (*models.Essays, error)
 	DeleteEssay(ctx context.Context, essayID uuid.UUID, studentID uuid.UUID) error
 	GetEssayStudentID(ctx context.Context, essayID uuid.UUID) (uuid.UUID, error)
+	GetEssayStatusSummary(ctx context.Context, studentID uuid.UUID) (*models.EssayStatusSummary, error)
 }
 
 // Essay Group Repository
@@ -74,6 +77,14 @@ type EssayGroupRepository interface {
 	CreateEssayGroup(ctx context.Context, studentID uuid.UUID, group models.CreateEssayGroupBody) (*models.EssayGroups, error)
 	ListEssayGroups(ctx context.Context, studentID uuid.UUID) ([]models.EssayGroups, error)
 	GetEssayGroupStudentID(ctx context.Context, groupID uuid.UUID) (uuid.UUID, error)
+}
+
+// Essay Prompt Repository
+type EssayPromptRepository interface {
+	CreateEssayPrompt(ctx context.Context, globalCollegeID int64, body models.CreateEssayPromptBody) (*models.EssayPrompt, error)
+	ListEssayPromptsByCollege(ctx context.Context, globalCollegeID int64) ([]models.EssayPrompt, error)
+	UpdateEssayPrompt(ctx context.Context, id uuid.UUID, body models.UpdateEssayPromptBody) (*models.EssayPrompt, error)
+	DeleteEssayPrompt(ctx context.Context, id uuid.UUID) error
 }
 
 // To represent Todo Item schema
@@ -127,6 +138,7 @@ type CounselorRepository interface {
 	GetCounselor(ctx context.Context, id uuid.UUID) (*models.Counselor, error)
 	UpdateCounselor(ctx context.Context, id uuid.UUID, input models.UpdateCounselorBody) (*models.Counselor, error)
 	ListCounselors(ctx context.Context, name *string, after *pagination.NameIDKey, limit int, threshold float64) ([]models.CounselorListItem, error)
+	ListEssaysForCounselor(ctx context.Context, counselorID uuid.UUID, query *string, after *pagination.NameIDKey, limit int, threshold float64) ([]models.CounselorEssayListItem, error)
 }
 
 type UserRepository interface {
@@ -248,6 +260,7 @@ type Repository struct {
 	Extracurricular            ExtracurricularRepository
 	Essay                      EssayRepository
 	EssayGroup                 EssayGroupRepository
+	EssayPrompt                EssayPromptRepository
 	ChatMessage                ChatMessageRepository
 	TodoItem                   TodoItemRepository
 	GlobalCollege              GlobalCollegeRepository
@@ -287,6 +300,7 @@ func NewRepository(db *pgxpool.Pool) *Repository {
 		Extracurricular:            extracurricularRepository.NewExtracurricularRepository(db),
 		Essay:                      essayRepository.NewEssayRepository(db),
 		EssayGroup:                 essayGroupRepository.NewEssayGroupRepository(db),
+		EssayPrompt:                essayPromptRepository.NewEssayPromptRepository(db),
 		ChatMessage:                chatMessageRepository.NewChatMessageRepository(db),
 		TodoItem:                   todoItemRepository.NewTodoItemRepository(db),
 		GlobalCollege:              globalCollegeRepository.NewGlobalCollegeRepository(db),

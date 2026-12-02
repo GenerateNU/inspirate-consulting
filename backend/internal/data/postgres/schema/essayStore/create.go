@@ -18,14 +18,20 @@ func (r *EssayRepository) CreateEssay(ctx context.Context, studentID uuid.UUID, 
 		return errs.InternalServerError("Failed to read base query: ", err.Error())
 	}
 
-	_, err = r.db.Exec(ctx, insertQuery, studentID, essay.Type, essay.CollegeID, essay.LinkToContent, essay.EssayGroupID)
+	_, err = r.db.Exec(ctx, insertQuery,
+		studentID, essay.Type, essay.CollegeID, essay.LinkToContent, essay.EssayGroupID,
+		essay.PromptID, essay.Name, essay.WordCount)
 
 	if err != nil {
 		var pgErr *pgconn.PgError
 
-		// essay_group_id references essay_groups(id), so an unknown group is a client error
-		if errors.As(err, &pgErr) && pgErr.Code == "23503" && essay.EssayGroupID != nil {
-			return errs.NotFound("essay group", "id", essay.EssayGroupID.String())
+		if errors.As(err, &pgErr) && pgErr.Code == "23503" {
+			switch pgErr.ConstraintName {
+			case "essays_essay_group_id_fkey":
+				return errs.NotFound("essay group", "id", essay.EssayGroupID.String())
+			case "essays_prompt_id_fkey":
+				return errs.NotFound("essay prompt", "id", essay.PromptID.String())
+			}
 		}
 
 		return err

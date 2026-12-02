@@ -17,6 +17,35 @@ type PendingReview struct {
 	RequestedAt   time.Time `json:"requested_at" doc:"When the review was requested"`
 }
 
+// To represent a search+pagination request for a counselor's own students' essays.
+type ListCounselorEssaysInput struct {
+	Query  string `query:"q" required:"false" doc:"Search across student name, essay name, and prompt name"`
+	Cursor string `query:"cursor" required:"false" doc:"next_cursor from the previous page"`
+	Limit  int    `query:"limit" default:"20" minimum:"1" maximum:"50"`
+}
+
+type ListCounselorEssaysOutput struct {
+	Body *ListCounselorEssaysBody
+}
+
+// One row in a counselor's cross-student essay list, with the prompt and
+// its earliest applicable cycle deadline joined in.
+type CounselorEssayListItem struct {
+	EssayID     uuid.UUID  `json:"essay_id"`
+	StudentID   uuid.UUID  `json:"student_id"`
+	StudentName string     `json:"student_name" example:"Jane Doe"`
+	EssayName   *string    `json:"essay_name"`
+	Status      Status     `json:"status"`
+	UpdatedAt   time.Time  `json:"updated_at"`
+	PromptName  *string    `json:"prompt_name" doc:"Null when the essay isn't linked to a prompt"`
+	DueDate     *time.Time `json:"due_date" doc:"Earliest deadline across the prompt's applicable cycles; null if none apply or the prompt is rolling-only"`
+}
+
+type ListCounselorEssaysBody struct {
+	Essays     []CounselorEssayListItem `json:"essays"`
+	NextCursor *string                  `json:"next_cursor" doc:"Pass as cursor to get the next page; null when there are none"`
+}
+
 // To represent one of a counselor's students as stored in the database.
 type CounselorStudentRow struct {
 	StudentID            uuid.UUID  `json:"student_id" doc:"The student's unique ID"`

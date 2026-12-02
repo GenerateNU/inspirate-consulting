@@ -277,6 +277,90 @@ func TestGetEssay(t *testing.T) {
 	}
 }
 
+// counts each status correctly and excludes archived essays
+func TestGetEssayStatusSummary(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	db := testutils.SetupTestDB(t)
+	repo := NewEssayRepository(db)
+	ctx := context.Background()
+
+	studentID := uuid.New()
+
+	statuses := []models.Status{
+		models.NotStarted,
+		models.Drafting,
+		models.Drafting,
+		models.InReview,
+		models.Completed,
+		models.Completed,
+		models.Completed,
+		models.Archived,
+	}
+	for _, status := range statuses {
+		if err := repo.CreateEssay(ctx, studentID, models.CreateEssayBody{
+			Type:          "supplemental",
+			LinkToContent: "https://example.com/" + string(status) + "-" + uuid.NewString(),
+		}); err != nil {
+			t.Fatalf("setup CreateEssay failed: %v", err)
+		}
+	}
+
+	created, err := repo.GetEssaysFromStudent(ctx, studentID, models.GetEssaysFromStudentFilter{})
+	if err != nil {
+		t.Fatalf("setup GetEssaysFromStudent failed: %v", err)
+	}
+	if len(created) != len(statuses) {
+		t.Fatalf("setup expected %d essays, got %d", len(statuses), len(created))
+	}
+	for i, essay := range created {
+		if _, err := repo.UpdateStatus(ctx, essay.ID, statuses[i]); err != nil {
+			t.Fatalf("setup UpdateStatus(%q) failed: %v", statuses[i], err)
+		}
+	}
+
+	summary, err := repo.GetEssayStatusSummary(ctx, studentID)
+	if err != nil {
+		t.Fatalf("GetEssayStatusSummary failed: %v", err)
+	}
+
+	if summary.NotStarted != 1 {
+		t.Errorf("expected NotStarted=1, got %d", summary.NotStarted)
+	}
+	if summary.Drafting != 2 {
+		t.Errorf("expected Drafting=2, got %d", summary.Drafting)
+	}
+	if summary.InReview != 1 {
+		t.Errorf("expected InReview=1, got %d", summary.InReview)
+	}
+	if summary.Completed != 3 {
+		t.Errorf("expected Completed=3, got %d", summary.Completed)
+	}
+}
+
+func TestGetEssayStatusSummary_NoEssays(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	db := testutils.SetupTestDB(t)
+	repo := NewEssayRepository(db)
+	ctx := context.Background()
+
+	summary, err := repo.GetEssayStatusSummary(ctx, uuid.New())
+	if err != nil {
+		t.Fatalf("GetEssayStatusSummary failed: %v", err)
+	}
+
+	if summary.NotStarted != 0 || summary.Drafting != 0 || summary.InReview != 0 || summary.Completed != 0 {
+		t.Errorf("expected all-zero summary for a student with no essays, got %+v", summary)
+	}
+}
+
 func TestGetEssay_NotFound(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test in short mode")

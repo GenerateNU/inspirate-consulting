@@ -27,3 +27,25 @@ func (h *Handler) UpdateStatus(ctx context.Context, input *models.UpdateStatusIn
 	}, nil
 
 }
+
+// UpdateEssayDetails partially updates an essay's display name and/or word
+// count. prompt_id is set at creation and isn't re-editable here.
+func (h *Handler) UpdateEssayDetails(ctx context.Context, input *models.UpdateEssayDetailsInput) (*models.UpdateEssayDetailsOutput, error) {
+	studentID, err := h.EssayRepository.GetEssayStudentID(ctx, input.EssayID)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := h.Authorizer.CanAccessStudent(ctx, studentID); err != nil {
+		return nil, err
+	}
+
+	updatedEssay, err := h.EssayRepository.UpdateEssayDetails(ctx, input.EssayID, input.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	return &models.UpdateEssayDetailsOutput{
+		Body: models.EssayBody{Essay: updatedEssay},
+	}, nil
+}

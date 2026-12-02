@@ -2,6 +2,7 @@ export * from './activity/activity';
 export * from './chat/chat';
 export * from './counselors/counselors';
 export * from './essay-groups/essay-groups';
+export * from './essay-prompts/essay-prompts';
 export * from './essay-reviews/essay-reviews';
 export * from './essays/essays';
 export * from './extracurriculars/extracurriculars';
