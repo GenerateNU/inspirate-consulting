@@ -28,13 +28,15 @@ function activityCopy(activity: Activity, name: string): string {
       return `${name} has a task past due`;
     case ActivityAction.essay_status_changed:
       switch (activity.essay_status) {
-        case ActivityEssayStatus.Review:
+        case ActivityEssayStatus.in_review:
           return `${name} requested a review`;
-        case ActivityEssayStatus.Submitted:
-          return `${name} submitted an essay`;
-        case ActivityEssayStatus.Draft:
-          return `${name} moved an essay to draft`;
-        case ActivityEssayStatus.Archived:
+        case ActivityEssayStatus.completed:
+          return `${name} marked an essay as completed`;
+        case ActivityEssayStatus.drafting:
+          return `${name} moved an essay to drafting`;
+        case ActivityEssayStatus.not_started:
+          return `${name} moved an essay to not started`;
+        case ActivityEssayStatus.archived:
           return `${name} archived an essay`;
         default:
           return `${name} updated an essay`;

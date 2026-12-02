@@ -12,7 +12,13 @@ export interface Essays {
   essay_group_id?: string;
   id: string;
   link_to_content: string;
+  /** @nullable */
+  name?: string | null;
+  prompt_id?: string;
   status: string;
   student_id: string;
   type: string;
+  updated_at: string;
+  /** @nullable */
+  word_count?: number | null;
 }

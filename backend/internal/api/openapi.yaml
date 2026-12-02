@@ -74,10 +74,11 @@ components:
           type: string
         essay_status:
           enum:
-            - Submitted
-            - Draft
-            - Review
-            - Archived
+            - not_started
+            - drafting
+            - in_review
+            - completed
+            - archived
           type: string
         extracurricular_id:
           format: int64
@@ -1243,12 +1244,26 @@ components:
           type: string
         link_to_content:
           type: string
+        name:
+          type:
+            - string
+            - "null"
+        prompt_id:
+          type: string
         status:
           type: string
         student_id:
           type: string
         type:
           type: string
+        updated_at:
+          format: date-time
+          type: string
+        word_count:
+          format: int64
+          type:
+            - integer
+            - "null"
       required:
         - id
         - student_id
@@ -1256,6 +1271,7 @@ components:
         - college_id
         - link_to_content
         - status
+        - updated_at
       type: object
     Extracurricular:
       additionalProperties: false
@@ -2875,10 +2891,11 @@ components:
         status:
           description: New status for the essay
           enum:
-            - Submitted
-            - Draft
-            - Review
-            - Archived
+            - not_started
+            - drafting
+            - in_review
+            - completed
+            - archived
           type: string
       required:
         - status

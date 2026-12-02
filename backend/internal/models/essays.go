@@ -1,14 +1,19 @@
 package models
 
-import "github.com/google/uuid"
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
 
 type Status string
 
 const (
-	Submitted Status = "Submitted"
-	Draft     Status = "Draft"
-	Review    Status = "Review"
-	Archived  Status = "Archived"
+	NotStarted Status = "not_started"
+	Drafting   Status = "drafting"
+	InReview   Status = "in_review"
+	Completed  Status = "completed"
+	Archived   Status = "archived"
 )
 
 type Essays struct {
@@ -20,6 +25,10 @@ type Essays struct {
 	/* I added this to help the studetns keep track of their progress*/
 	Status       Status     `json:"status"`
 	EssayGroupID *uuid.UUID `json:"essay_group_id" required:"false"`
+	PromptID     *uuid.UUID `json:"prompt_id" required:"false"`
+	Name         *string    `json:"name" required:"false"`
+	WordCount    *int       `json:"word_count" required:"false"`
+	UpdatedAt    time.Time  `json:"updated_at"`
 }
 
 type GetEssaysFromStudentInput struct {
@@ -62,7 +71,7 @@ type CreateEssayInput struct {
 type CreateEssayOutput struct{}
 
 type UpdateStatusBody struct {
-	Status Status `json:"status" enum:"Submitted,Draft,Review,Archived" doc:"New status for the essay"`
+	Status Status `json:"status" enum:"not_started,drafting,in_review,completed,archived" doc:"New status for the essay"`
 }
 
 type UpdateStatusInput struct {

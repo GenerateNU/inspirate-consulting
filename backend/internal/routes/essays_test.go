@@ -61,7 +61,7 @@ func TestRoute_GetEssaysFromStudent(t *testing.T) {
 				Type:          "personal-statement",
 				CollegeID:     &collegeID,
 				LinkToContent: "https://docs.google.com/document/d/abc123",
-				Status:        models.Draft,
+				Status:        models.Drafting,
 			},
 		}, nil)
 
@@ -202,10 +202,10 @@ func TestRoute_UpdateEssayStatus(t *testing.T) {
 			"UpdateStatus",
 			mock.Anything,
 			essayID,
-			models.Submitted,
+			models.Completed,
 		).Return(&models.Essays{
 			ID:     essayID,
-			Status: models.Submitted,
+			Status: models.Completed,
 		}, nil)
 
 		app, err := setupEssayTestApp(mockRepo)
@@ -213,7 +213,7 @@ func TestRoute_UpdateEssayStatus(t *testing.T) {
 
 		// Send valid JSON payload
 		payload := map[string]string{
-			"status": "Submitted",
+			"status": "completed",
 		}
 		bodyBytes, err := json.Marshal(payload)
 		require.NoError(t, err)
@@ -242,7 +242,7 @@ func TestRoute_UpdateEssayStatus(t *testing.T) {
 		err = json.Unmarshal(respBody, &output)
 		require.NoError(t, err)
 		require.NotNil(t, output.Essay)
-		assert.Equal(t, models.Submitted, output.Essay.Status)
+		assert.Equal(t, models.Completed, output.Essay.Status)
 	})
 
 	t.Run("validation error - status is not one of the enum values", func(t *testing.T) {
@@ -295,7 +295,7 @@ func TestRoute_GetEssaysByGroup(t *testing.T) {
 				StudentID:     uuid.New(),
 				Type:          "personal-statement",
 				LinkToContent: "https://docs.google.com/document/d/abc123",
-				Status:        models.Draft,
+				Status:        models.Drafting,
 				EssayGroupID:  &groupID,
 			},
 		}, nil)

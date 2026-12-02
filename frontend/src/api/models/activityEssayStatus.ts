@@ -10,8 +10,9 @@ export type ActivityEssayStatus = typeof ActivityEssayStatus[keyof typeof Activi
 
 
 export const ActivityEssayStatus = {
-  Submitted: 'Submitted',
-  Draft: 'Draft',
-  Review: 'Review',
-  Archived: 'Archived',
+  not_started: 'not_started',
+  drafting: 'drafting',
+  in_review: 'in_review',
+  completed: 'completed',
+  archived: 'archived',
 } as const;

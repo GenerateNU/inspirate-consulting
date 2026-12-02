@@ -31,7 +31,7 @@ func TestHandler_GetEssaysFromStudent(t *testing.T) {
 			Type:          "personal-statement",
 			CollegeID:     &collegeID,
 			LinkToContent: "https://docs.google.com/document/d/abc123",
-			Status:        models.Draft,
+			Status:        models.Drafting,
 		},
 	}
 	expectedOutput := &models.GetEssaysFromStudentOutput{

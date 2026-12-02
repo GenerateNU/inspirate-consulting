@@ -54,8 +54,8 @@ func TestGetEssaysFromStudent(t *testing.T) {
 	if got.Type != "personal-statement" {
 		t.Errorf("expected Type %q, got %q", "personal-statement", got.Type)
 	}
-	if got.Status != models.Draft {
-		t.Errorf("expected the database default status %q, got %q", models.Draft, got.Status)
+	if got.Status != models.NotStarted {
+		t.Errorf("expected the database default status %q, got %q", models.NotStarted, got.Status)
 	}
 	if got.EssayGroupID == nil {
 		t.Fatal("expected EssayGroupID to be populated")

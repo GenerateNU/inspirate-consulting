@@ -22,7 +22,7 @@ type Activity struct {
 	StudentID         uuid.UUID  `json:"student_id"`
 	Action            Action     `json:"action" enum:"added_school,removed_school,essay_status_changed,added_extracurricular,removed_extracurricular,task_past_due"`
 	EssayID           *uuid.UUID `json:"essay_id,omitempty"`
-	EssayStatus       *Status    `json:"essay_status,omitempty" enum:"Submitted,Draft,Review,Archived"`
+	EssayStatus       *Status    `json:"essay_status,omitempty" enum:"not_started,drafting,in_review,completed,archived"`
 	GlobalCollegeID   *int64     `json:"global_college_id,omitempty"`
 	ExtracurricularID *int64     `json:"extracurricular_id,omitempty"`
 	TodoItemID        *uuid.UUID `json:"todo_item_id,omitempty"`
@@ -40,7 +40,7 @@ type GetActivitiesOutput struct {
 type CreateActivityBody struct {
 	Action            Action     `json:"action" enum:"added_school,removed_school,essay_status_changed,added_extracurricular,removed_extracurricular,task_past_due"`
 	EssayID           *uuid.UUID `json:"essay_id,omitempty" required:"false"`
-	EssayStatus       *Status    `json:"essay_status,omitempty" required:"false" enum:"Submitted,Draft,Review,Archived"`
+	EssayStatus       *Status    `json:"essay_status,omitempty" required:"false" enum:"not_started,drafting,in_review,completed,archived"`
 	GlobalCollegeID   *int64     `json:"global_college_id,omitempty" required:"false"`
 	ExtracurricularID *int64     `json:"extracurricular_id,omitempty" required:"false"`
 	TodoItemID        *uuid.UUID `json:"todo_item_id,omitempty" required:"false"`
