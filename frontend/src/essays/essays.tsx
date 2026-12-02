@@ -38,6 +38,7 @@ import {
 } from "./essay-sections";
 import PageLinks, { type PageLink } from "@/components/page-links";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { reviewResetLabel } from "@/lib/review-reset";
 
 // Temporary links to this page's sub-pages (see the Figma sitemap).
 const pageLinks: PageLink[] = [
@@ -126,6 +127,9 @@ export default function Essay() {
   };
 
   const balance = studentQuery.data?.review_balance;
+  const resetLabel = reviewResetLabel(
+    studentQuery.data?.next_review_replenish_at,
+  );
   const stats = reviewStats(visibleEssays, reviews);
 
   return (
@@ -139,11 +143,6 @@ export default function Essay() {
                 <h1 className="text-3xl font-bold tracking-tight uppercase">
                   My Essay Workspace
                 </h1>
-                {balance != null && (
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Review credits remaining: {balance}
-                  </p>
-                )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <NativeSelect
@@ -201,6 +200,15 @@ export default function Essay() {
                 { label: "Counselor queue", value: stats.open },
                 { label: "Reviewed", value: stats.completed },
                 { label: "Not reviewed", value: stats.notReviewed },
+                ...(balance != null
+                  ? [
+                      {
+                        label: "Review credits",
+                        value: balance,
+                        detail: resetLabel ? `Resets ${resetLabel}` : undefined,
+                      },
+                    ]
+                  : []),
               ]}
             />
           </Card>

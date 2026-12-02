@@ -1,5 +1,12 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useGetStudent, useFetchUser } from "../api/endpoints";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  getGetStudentQueryKey,
+  useGetStudent,
+  useFetchUser,
+  useGrantStudentReviewBalance,
+} from "../api/endpoints";
 import {
   GetTodoItemsSortBy,
   GetTodoItemsSortOrder,
@@ -10,6 +17,9 @@ import { formatDeadline } from "../task/todoShared";
 import { useTodoPages } from "../task/useTodoList";
 import { ErrorMessage } from "@/components/ui/error-message";
 import StudentPageHeader from "./student-page-header";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { reviewResetLabel } from "@/lib/review-reset";
 
 //validate URL before anything is fetched
 export default function CounselorStudentTasks() {
@@ -31,6 +41,51 @@ export default function CounselorStudentTasks() {
     );
   }
   return <CounselorStudentTasksContent studentId={id} />;
+}
+
+function AddReviewCreditsForm({ studentId }: { studentId: string }) {
+  const queryClient = useQueryClient();
+  const [amount, setAmount] = useState("");
+  const grantCredits = useGrantStudentReviewBalance();
+
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    grantCredits.mutate(
+      { id: studentId, data: { amount: Number(amount) } },
+      {
+        onSuccess: () => {
+          setAmount("");
+          void queryClient.invalidateQueries({
+            queryKey: getGetStudentQueryKey(studentId),
+          });
+        },
+      },
+    );
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-2 flex w-full flex-col gap-2">
+      <div className="flex gap-2">
+        <Input
+          aria-label="Review credits to add"
+          placeholder="Credits"
+          type="number"
+          min="1"
+          step="1"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          required
+          className="h-8 text-xs md:text-xs"
+        />
+        <Button type="submit" size="sm" disabled={grantCredits.isPending}>
+          Add credits
+        </Button>
+      </div>
+      {grantCredits.error && (
+        <ErrorMessage error={grantCredits.error} size="xs" />
+      )}
+    </form>
+  );
 }
 
 //only rendered with studentID
@@ -59,6 +114,7 @@ function CounselorStudentTasksContent({ studentId }: { studentId: string }) {
     );
 
   const name = user?.name ?? "Student";
+  const resetLabel = reviewResetLabel(student.next_review_replenish_at);
 
   return (
     // same layout as the counselor's view of a student's college list
@@ -82,8 +138,12 @@ function CounselorStudentTasksContent({ studentId }: { studentId: string }) {
             </li>
             <li>High School: {student.organization ?? "Not set"}</li>
             <li>Major of Interest: {student.student_interest ?? "Not set"}</li>
-            <li>Review Balance: {student.review_balance}</li>
+            <li>
+              Review Balance: {student.review_balance}
+              {resetLabel && ` (resets ${resetLabel})`}
+            </li>
           </ul>
+          <AddReviewCreditsForm studentId={studentId} />
 
           {/* PLACEHOLDER: progress status needs this student's tasks */}
           <p className="mt-2 text-sm font-semibold">Progress Status</p>
