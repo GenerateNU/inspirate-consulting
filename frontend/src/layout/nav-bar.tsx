@@ -55,7 +55,12 @@ const studentLinks: NavItemConfig[] = [
 
 // built around the counselor sitemap
 const counselorLinks: NavItemConfig[] = [
-  { to: "/counselor", label: "Task Dashboard", icon: LayoutDashboard, end: true },
+  {
+    to: "/counselor",
+    label: "Task Dashboard",
+    icon: LayoutDashboard,
+    end: true,
+  },
   { to: "/counselor-college-list", label: "Colleges", icon: School },
   { to: "/pending-reviews", label: "Essays", icon: FileText },
   {
