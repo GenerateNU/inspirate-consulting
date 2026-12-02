@@ -6,14 +6,15 @@ import (
 	"net/http"
 
 	"inspirate-consulting/internal/data"
+	"inspirate-consulting/internal/data/aws/sqsclient"
 	essayreview "inspirate-consulting/internal/handlers/essay_review"
 	"inspirate-consulting/internal/models"
 
 	"github.com/danielgtaylor/huma/v2"
 )
 
-func SetUpEssayReviewRoutes(api huma.API, repository *data.Repository, verifyRole auth.RoleVerifier, authorizer *auth.Authorizer) {
-	essayReviewHandler := essayreview.NewHandler(repository.EssayReview, authorizer)
+func SetUpEssayReviewRoutes(api huma.API, repository *data.Repository, verifyRole auth.RoleVerifier, authorizer *auth.Authorizer, sqsClient *sqsclient.SQSClient) {
+	essayReviewHandler := essayreview.NewHandler(repository.EssayReview, authorizer, repository.User, sqsClient)
 
 	huma.Register(api, huma.Operation{
 		OperationID: "request-essay-review",
@@ -53,7 +54,7 @@ func SetUpEssayReviewRoutes(api huma.API, repository *data.Repository, verifyRol
 		Description: "Mark a review as having been completed by a counselor.",
 		Tags:        []string{"Essay Reviews"},
 	}, func(ctx context.Context, input *models.CompleteEssayReviewInput) (*models.CompleteEssayReviewOutput, error) {
-		completed, err := essayReviewHandler.CompleteEssayReview(ctx, input.ID)
+		completed, err := essayReviewHandler.CompleteEssayReview(ctx, input.ID, input.Body.Feedback)
 		if err != nil {
 			return nil, err
 		}

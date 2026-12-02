@@ -104,7 +104,8 @@ func TestMarkCompleted(t *testing.T) {
 	studentID := createTestStudent(t, db, 5)
 	spend := spendFor(t, repo, db, studentID, createTestEssay(t, db, studentID), 1)
 
-	completed, err := repo.MarkCompleted(ctx, db, spend.ID)
+	feedback := "Nice structure, tighten the conclusion."
+	completed, err := repo.MarkCompleted(ctx, db, spend.ID, &feedback)
 	if err != nil {
 		t.Fatalf("MarkCompleted failed: %v", err)
 	}
@@ -114,6 +115,9 @@ func TestMarkCompleted(t *testing.T) {
 	}
 	if completed.Status == nil || *completed.Status != models.ReviewStatusCompleted {
 		t.Errorf("expected status completed, got %v", completed.Status)
+	}
+	if completed.Feedback == nil || *completed.Feedback != feedback {
+		t.Errorf("expected feedback %q, got %v", feedback, completed.Feedback)
 	}
 	if completed.Subtotal != spend.Subtotal {
 		t.Errorf("completing must not change the amount: got %d, want %d", completed.Subtotal, spend.Subtotal)
@@ -192,7 +196,7 @@ func TestMarkCompletedNotFound(t *testing.T) {
 
 	repo, db := setupTestRepo(t)
 
-	_, err := repo.MarkCompleted(context.Background(), db, uuid.New())
+	_, err := repo.MarkCompleted(context.Background(), db, uuid.New(), nil)
 	if err == nil {
 		t.Fatal("expected an error for an unknown transaction")
 	}

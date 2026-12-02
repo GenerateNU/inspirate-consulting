@@ -25,7 +25,7 @@ func TestHandler_RequestEssayReview(t *testing.T) {
 		sid := uuid.New()
 		ctx := auth.WithStudentID(context.Background(), sid)
 		mockRepo := mocks.NewEssayReviewRepository(t)
-		handler := NewHandler(mockRepo, nil)
+		handler := NewHandler(mockRepo, nil, nil, nil)
 
 		res, err := handler.RequestEssayReview(ctx, models.RequestEssayReviewRequestBody{
 			EssayID: uuid.New(), Amount: 0,
@@ -52,7 +52,7 @@ func TestHandler_RequestEssayReview(t *testing.T) {
 		mockRepo.On("FindOpenReviewForEssay", mock.Anything, mock.Anything, essayID).
 			Return(&openID, nil)
 
-		handler := NewHandler(mockRepo, nil)
+		handler := NewHandler(mockRepo, nil, nil, nil)
 		res, err := handler.RequestEssayReview(ctx, models.RequestEssayReviewRequestBody{
 			EssayID: essayID, Amount: 1,
 		})
@@ -80,7 +80,7 @@ func TestHandler_RequestEssayReview(t *testing.T) {
 		mockRepo.On("FindOpenReviewForEssay", mock.Anything, mock.Anything, essayID).
 			Return(nil, nil)
 
-		handler := NewHandler(mockRepo, nil)
+		handler := NewHandler(mockRepo, nil, nil, nil)
 		res, err := handler.RequestEssayReview(ctx, models.RequestEssayReviewRequestBody{
 			EssayID: essayID, Amount: 5,
 		})
@@ -114,7 +114,7 @@ func TestHandler_RequestEssayReview(t *testing.T) {
 		mockRepo.On("InsertSpend", mock.Anything, mock.Anything, studentID, essayID, 3).
 			Return(expectedEntity, nil)
 
-		handler := NewHandler(mockRepo, nil)
+		handler := NewHandler(mockRepo, nil, nil, nil)
 		res, err := handler.RequestEssayReview(ctx, models.RequestEssayReviewRequestBody{
 			EssayID: essayID, Amount: 3,
 		})
@@ -136,7 +136,7 @@ func TestHandler_RequestEssayReview(t *testing.T) {
 		mockRepo.On("LockStudent", mock.Anything, mock.Anything, studentID).
 			Return(nil, errs.NotFound("student", "id", studentID.String()))
 
-		handler := NewHandler(mockRepo, nil)
+		handler := NewHandler(mockRepo, nil, nil, nil)
 		res, err := handler.RequestEssayReview(ctx, models.RequestEssayReviewRequestBody{
 			EssayID: uuid.New(), Amount: 1,
 		})

@@ -379,6 +379,21 @@ components:
       required:
         - cycle
       type: object
+    CompleteEssayReviewBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - http://localhost:8080/schemas/CompleteEssayReviewBody.json
+          format: uri
+          readOnly: true
+          type: string
+        feedback:
+          description: Optional feedback for the student
+          maxLength: 2000
+          type: string
+      type: object
     Counselor:
       additionalProperties: false
       properties:
@@ -1189,6 +1204,9 @@ components:
           description: Essay under review. Null for an adjustment.
           examples:
             - b2c3d4e5-f6a7-4859-9a0b-1c2d3e4f5a6b
+          type: string
+        feedback:
+          description: Counselor's written feedback, set when the review is completed
           type: string
         id:
           description: Unique identifier for the transaction
@@ -2102,8 +2120,12 @@ components:
         due_date:
           format: date-time
           type: string
+        feedback:
+          type: string
         is_overdue:
           type: boolean
+        kind:
+          type: string
         task_name:
           type: string
         user_email:
@@ -4931,6 +4953,12 @@ paths:
           schema:
             description: ID of the review to mark complete
             type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteEssayReviewBody"
+        required: true
       responses:
         "200":
           content:

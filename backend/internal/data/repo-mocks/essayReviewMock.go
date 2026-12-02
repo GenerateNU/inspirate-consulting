@@ -345,9 +345,9 @@ func (_m *EssayReviewRepository) LockTransaction(ctx context.Context, db dbinter
 	return r0, r1
 }
 
-// MarkCompleted provides a mock function with given fields: ctx, db, id
-func (_m *EssayReviewRepository) MarkCompleted(ctx context.Context, db dbinterface.QueryInterface, id uuid.UUID) (*models.EssayReviewTransaction, error) {
-	ret := _m.Called(ctx, db, id)
+// MarkCompleted provides a mock function with given fields: ctx, db, id, feedback
+func (_m *EssayReviewRepository) MarkCompleted(ctx context.Context, db dbinterface.QueryInterface, id uuid.UUID, feedback *string) (*models.EssayReviewTransaction, error) {
+	ret := _m.Called(ctx, db, id, feedback)
 
 	if len(ret) == 0 {
 		panic("no return value specified for MarkCompleted")
@@ -355,19 +355,19 @@ func (_m *EssayReviewRepository) MarkCompleted(ctx context.Context, db dbinterfa
 
 	var r0 *models.EssayReviewTransaction
 	var r1 error
-	if rf, ok := ret.Get(0).(func(context.Context, dbinterface.QueryInterface, uuid.UUID) (*models.EssayReviewTransaction, error)); ok {
-		return rf(ctx, db, id)
+	if rf, ok := ret.Get(0).(func(context.Context, dbinterface.QueryInterface, uuid.UUID, *string) (*models.EssayReviewTransaction, error)); ok {
+		return rf(ctx, db, id, feedback)
 	}
-	if rf, ok := ret.Get(0).(func(context.Context, dbinterface.QueryInterface, uuid.UUID) *models.EssayReviewTransaction); ok {
-		r0 = rf(ctx, db, id)
+	if rf, ok := ret.Get(0).(func(context.Context, dbinterface.QueryInterface, uuid.UUID, *string) *models.EssayReviewTransaction); ok {
+		r0 = rf(ctx, db, id, feedback)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*models.EssayReviewTransaction)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(context.Context, dbinterface.QueryInterface, uuid.UUID) error); ok {
-		r1 = rf(ctx, db, id)
+	if rf, ok := ret.Get(1).(func(context.Context, dbinterface.QueryInterface, uuid.UUID, *string) error); ok {
+		r1 = rf(ctx, db, id, feedback)
 	} else {
 		r1 = ret.Error(1)
 	}

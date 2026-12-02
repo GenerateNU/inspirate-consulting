@@ -44,6 +44,15 @@ func Handler(ctx context.Context, event events.SQSEvent) error {
 }
 
 func formatEmail(n models.QueueEmailNotificationRequestBody) (string, string) {
+	if n.Kind == models.EmailKindReviewCompleted {
+		subject := "Inspirate Consulting: Your essay review is complete"
+		body := "Your counselor has completed their review of your essay."
+		if n.Feedback != "" {
+			body += "\n\nFeedback:\n" + n.Feedback
+		}
+		return subject, body
+	}
+
 	dueDate := n.DueDate.Format("January 2, 2006")
 
 	if n.IsOverdue {

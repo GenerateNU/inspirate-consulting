@@ -199,7 +199,7 @@ type EssayReviewRepository interface {
 	InsertRefund(ctx context.Context, db dbinterface.QueryInterface, charge *models.EssayReviewTransaction) (*models.EssayReviewTransaction, error)
 	InsertAdjustment(ctx context.Context, db dbinterface.QueryInterface, studentID uuid.UUID, delta int) error
 	LinkRefund(ctx context.Context, db dbinterface.QueryInterface, chargeID, reversalID uuid.UUID) (*models.EssayReviewTransaction, error)
-	MarkCompleted(ctx context.Context, db dbinterface.QueryInterface, id uuid.UUID) (*models.EssayReviewTransaction, error)
+	MarkCompleted(ctx context.Context, db dbinterface.QueryInterface, id uuid.UUID, feedback *string) (*models.EssayReviewTransaction, error)
 }
 
 type ChatMessageRepository interface {

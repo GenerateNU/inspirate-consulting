@@ -204,7 +204,7 @@ func setupProtectedHumaRoutes(api huma.API, repo *data.Repository, sqsClient *sq
 	SetUpPfpRoutes(api, repo, verifyRole)
 	SetUpMediaRoutes(api, repo, verifyRole)
 	SetUpMediaAccessRoutes(api, repo, verifyRole, authorizer)
-	SetUpEssayReviewRoutes(api, repo, verifyRole, authorizer)
+	SetUpEssayReviewRoutes(api, repo, verifyRole, authorizer, sqsClient)
 	SetUpStudentRoutes(api, repo, verifyRole, authorizer)
 	SetUpChatMessageRoutes(api, repo)
 	SetUpNotificationPreferencesRoutes(api, repo)

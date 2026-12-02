@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"testing"
@@ -168,14 +169,18 @@ func TestRoute_CompleteEssayReview(t *testing.T) {
 		mockRepo.On("LockTransaction", mock.Anything, mock.Anything, id).Return(
 			&models.EssayReviewTransaction{ID: id, StudentID: studentID, EssayID: &essayID,
 				EntryType: models.ReviewEntrySpend, Status: &openStatus}, nil)
-		mockRepo.On("MarkCompleted", mock.Anything, mock.Anything, id).Return(
+		mockRepo.On("MarkCompleted", mock.Anything, mock.Anything, id, (*string)(nil)).Return(
 			&models.EssayReviewTransaction{ID: id, StudentID: studentID, EssayID: &essayID,
 				EntryType: models.ReviewEntrySpend, Status: &completedStatus, CompletedAt: &completedAt}, nil)
+		// best-effort notification: failing the lookup here just logs
+		mockRepo.On("DB").Return(nil)
+		mockRepo.On("LockStudent", mock.Anything, mock.Anything, studentID).
+			Return(nil, errors.New("lookup failed"))
 
 		app, err := setupTestAppWithEssayReview(mockRepo)
 		require.NoError(t, err)
 
-		resp, body := doJSON(t, app, http.MethodPost, "/reviews/"+id.String()+"/complete", nil)
+		resp, body := doJSON(t, app, http.MethodPost, "/reviews/"+id.String()+"/complete", map[string]any{})
 
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 
@@ -184,6 +189,42 @@ func TestRoute_CompleteEssayReview(t *testing.T) {
 		require.NotNil(t, out.Status)
 		assert.Equal(t, models.ReviewStatusCompleted, *out.Status)
 		assert.NotNil(t, out.CompletedAt)
+	})
+
+	t.Run("success with feedback", func(t *testing.T) {
+		t.Parallel()
+
+		id, studentID, essayID := uuid.New(), uuid.New(), uuid.New()
+		openStatus := models.ReviewStatusOpen
+		completedStatus := models.ReviewStatusCompleted
+		completedAt := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+		feedback := "Strong opening, work on the ending."
+
+		mockRepo := mocks.NewEssayReviewRepository(t)
+		expectTx(mockRepo)
+		mockRepo.On("LockTransaction", mock.Anything, mock.Anything, id).Return(
+			&models.EssayReviewTransaction{ID: id, StudentID: studentID, EssayID: &essayID,
+				EntryType: models.ReviewEntrySpend, Status: &openStatus}, nil)
+		mockRepo.On("MarkCompleted", mock.Anything, mock.Anything, id, &feedback).Return(
+			&models.EssayReviewTransaction{ID: id, StudentID: studentID, EssayID: &essayID,
+				EntryType: models.ReviewEntrySpend, Status: &completedStatus, CompletedAt: &completedAt,
+				Feedback: &feedback}, nil)
+		mockRepo.On("DB").Return(nil)
+		mockRepo.On("LockStudent", mock.Anything, mock.Anything, studentID).
+			Return(nil, errors.New("lookup failed"))
+
+		app, err := setupTestAppWithEssayReview(mockRepo)
+		require.NoError(t, err)
+
+		resp, body := doJSON(t, app, http.MethodPost, "/reviews/"+id.String()+"/complete",
+			map[string]any{"feedback": feedback})
+
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+		var out models.EssayReviewTransaction
+		require.NoError(t, json.Unmarshal(body, &out))
+		require.NotNil(t, out.Feedback)
+		assert.Equal(t, feedback, *out.Feedback)
 	})
 
 	t.Run("already completed returns conflict", func(t *testing.T) {
@@ -200,7 +241,7 @@ func TestRoute_CompleteEssayReview(t *testing.T) {
 		app, err := setupTestAppWithEssayReview(mockRepo)
 		require.NoError(t, err)
 
-		resp, body := doJSON(t, app, http.MethodPost, "/reviews/"+id.String()+"/complete", nil)
+		resp, body := doJSON(t, app, http.MethodPost, "/reviews/"+id.String()+"/complete", map[string]any{})
 
 		assert.Equal(t, http.StatusConflict, resp.StatusCode)
 		assert.Contains(t, string(body), "already been completed")
@@ -214,7 +255,7 @@ func TestRoute_CompleteEssayReview(t *testing.T) {
 		app, err := setupTestAppWithEssayReview(mockRepo)
 		require.NoError(t, err)
 
-		resp, _ := doJSON(t, app, http.MethodPost, "/reviews/not-a-uuid/complete", nil)
+		resp, _ := doJSON(t, app, http.MethodPost, "/reviews/not-a-uuid/complete", map[string]any{})
 
 		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
 	})

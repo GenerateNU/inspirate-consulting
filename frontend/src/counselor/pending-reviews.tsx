@@ -46,7 +46,7 @@ export default function PendingReviews() {
     completeReview.reset();
 
     completeReview.mutate(
-      { id: review.transaction_id },
+      { id: review.transaction_id, data: {} },
       { onSuccess: () => refetch() },
     );
   };
