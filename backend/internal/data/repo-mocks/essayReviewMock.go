@@ -147,6 +147,36 @@ func (_m *EssayReviewRepository) FindOpenReviewForEssay(ctx context.Context, db 
 	return r0, r1
 }
 
+// FindStaleOpenReviews provides a mock function with given fields: ctx, staleDays
+func (_m *EssayReviewRepository) FindStaleOpenReviews(ctx context.Context, staleDays int) ([]uuid.UUID, error) {
+	ret := _m.Called(ctx, staleDays)
+
+	if len(ret) == 0 {
+		panic("no return value specified for FindStaleOpenReviews")
+	}
+
+	var r0 []uuid.UUID
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, int) ([]uuid.UUID, error)); ok {
+		return rf(ctx, staleDays)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, int) []uuid.UUID); ok {
+		r0 = rf(ctx, staleDays)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]uuid.UUID)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, int) error); ok {
+		r1 = rf(ctx, staleDays)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
 // InsertAdjustment provides a mock function with given fields: ctx, db, studentID, delta
 func (_m *EssayReviewRepository) InsertAdjustment(ctx context.Context, db dbinterface.QueryInterface, studentID uuid.UUID, delta int) error {
 	ret := _m.Called(ctx, db, studentID, delta)

@@ -26,7 +26,7 @@ func (h *Handler) RefundEssayReview(ctx context.Context, id uuid.UUID) (*models.
 			return err
 		}
 
-		if err := refundable(charge); err != nil {
+		if err := Refundable(charge); err != nil {
 			return err
 		}
 
@@ -59,7 +59,10 @@ func (h *Handler) RefundEssayReview(ctx context.Context, id uuid.UUID) (*models.
 	return result, nil
 }
 
-func refundable(charge *models.EssayReviewTransaction) error {
+// Refundable reports whether charge is still eligible to be refunded: it
+// must be an open spend, not already completed or refunded. Shared between
+// the HTTP refund endpoint and the batch stale-review refund job.
+func Refundable(charge *models.EssayReviewTransaction) error {
 	if charge.Status == nil {
 		return errs.BadRequest(fmt.Sprintf(
 			"only a spend can be refunded, this entry_type is %s", charge.EntryType,

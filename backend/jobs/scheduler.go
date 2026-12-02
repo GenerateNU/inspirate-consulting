@@ -9,14 +9,16 @@ import (
 )
 
 type JobScheduler struct {
-	cron *cron.Cron
-	repo *data.Repository
+	cron                  *cron.Cron
+	repo                  *data.Repository
+	staleReviewRefundDays int
 }
 
-func NewJobScheduler(repo *data.Repository) *JobScheduler {
+func NewJobScheduler(repo *data.Repository, staleReviewRefundDays int) *JobScheduler {
 	return &JobScheduler{
-		cron: cron.New(),
-		repo: repo,
+		cron:                  cron.New(),
+		repo:                  repo,
+		staleReviewRefundDays: staleReviewRefundDays,
 	}
 }
 
@@ -41,6 +43,15 @@ func (j *JobScheduler) Start() {
 
 	if err != nil {
 		slog.Error("failed to register review replenish job", "error", err)
+	}
+
+	_, err = j.cron.AddFunc("0 9 * * *", func() {
+		log.Println("Running Refund Stale Reviews Job...")
+		j.RefundStaleReviewsJob(j.staleReviewRefundDays)
+	})
+
+	if err != nil {
+		slog.Error("refund stale reviews job failed to schedule")
 	}
 }
 
