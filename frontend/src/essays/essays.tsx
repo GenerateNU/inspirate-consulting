@@ -26,7 +26,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import ChoiceChips from "../college/utils/components/choice-chips";
 import {
   EnrichedEssaySections,
   StatGrid,
@@ -34,7 +33,7 @@ import {
   useColleges,
   useReviewStatuses,
 } from "./essay-sections";
-import { useEssayPrompts } from "./use-essay-prompts";
+import { useEssayPrompts, type PromptMap } from "./use-essay-prompts";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { reviewResetLabel } from "@/lib/review-reset";
 
@@ -44,8 +43,10 @@ export default function Essay() {
   const queryClient = useQueryClient();
 
   const [targetFilter, setTargetFilter] = useState("all");
-  const [showEssayForm, setShowEssayForm] = useState(false);
-  const [showGroupForm, setShowGroupForm] = useState(false);
+  // only one create form can be open at a time
+  const [activeForm, setActiveForm] = useState<"essay" | "section" | null>(
+    null,
+  );
 
   const essaysQuery = useGetEssaysFromStudent(studentId, undefined, {
     query: { enabled: !!studentId },
@@ -145,25 +146,29 @@ export default function Essay() {
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   variant="secondary"
-                  onClick={() => setShowGroupForm((s) => !s)}
+                  disabled={activeForm !== null}
+                  onClick={() => setActiveForm("section")}
                 >
                   <FolderPlus className="size-4" aria-hidden />
                   New section
                 </Button>
-                <Button onClick={() => setShowEssayForm((s) => !s)}>
+                <Button
+                  disabled={activeForm !== null}
+                  onClick={() => setActiveForm("essay")}
+                >
                   <FilePlus className="size-4" aria-hidden />
                   Add new essay
                 </Button>
               </div>
             </div>
 
-            {showGroupForm && (
+            {activeForm === "section" && (
               <NewGroupForm
                 studentId={studentId}
-                onDone={() => setShowGroupForm(false)}
+                onDone={() => setActiveForm(null)}
               />
             )}
-            {showEssayForm && (
+            {activeForm === "essay" && (
               <NewEssayForm
                 studentId={studentId}
                 groups={groups}
@@ -171,16 +176,10 @@ export default function Essay() {
                   id,
                   name: collegeNames[id],
                 }))}
-                onDone={() => setShowEssayForm(false)}
+                prompts={prompts}
+                onDone={() => setActiveForm(null)}
               />
             )}
-
-            <ChoiceChips
-              label="Filter by school"
-              options={filterOptions}
-              value={targetFilter}
-              onChange={(value) => setTargetFilter(value ?? "all")}
-            />
 
             <StatGrid
               stats={[
@@ -200,6 +199,24 @@ export default function Essay() {
               ]}
             />
           </Card>
+
+          <div className="flex items-center gap-3">
+            <Label htmlFor="essay-filter" className="shrink-0">
+              Filter by school
+            </Label>
+            <NativeSelect
+              id="essay-filter"
+              className="w-fit"
+              value={targetFilter}
+              onChange={(e) => setTargetFilter(e.target.value)}
+            >
+              {filterOptions.map((option) => (
+                <NativeSelectOption key={option.value} value={option.value}>
+                  {option.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
 
           <ErrorMessage variant="banner" error={error} />
 
@@ -237,11 +254,13 @@ function NewEssayForm({
   studentId,
   groups,
   colleges,
+  prompts,
   onDone,
 }: {
   studentId: string;
   groups: { id: string; name: string }[];
   colleges: { id: number; name: string }[];
+  prompts: PromptMap;
   onDone: () => void;
 }) {
   const queryClient = useQueryClient();
@@ -250,9 +269,16 @@ function NewEssayForm({
   const [link, setLink] = useState("");
   const [groupId, setGroupId] = useState("");
   const [collegeId, setCollegeId] = useState("");
+  const [promptId, setPromptId] = useState("");
   // an essay always needs a section to live in - either a folder or a
   // target college, which gets its own section automatically
   const [needsSection, setNeedsSection] = useState(false);
+
+  // general prompts when no college is picked, that college's prompts once one is
+  const matchingPrompts = Object.values(prompts).filter(
+    (p) =>
+      (p.global_college_id ?? null) === (collegeId ? Number(collegeId) : null),
+  );
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -267,6 +293,7 @@ function NewEssayForm({
           link_to_content: link.trim(),
           college_id: collegeId ? Number(collegeId) : null,
           essay_group_id: groupId || undefined,
+          prompt_id: promptId || undefined,
         },
       },
       {
@@ -290,6 +317,7 @@ function NewEssayForm({
         <Input
           id="essay-name"
           required
+          maxLength={100}
           placeholder="Personal Statement"
           value={type}
           onChange={(e) => setType(e.target.value)}
@@ -334,6 +362,7 @@ function NewEssayForm({
           onChange={(e) => {
             setCollegeId(e.target.value);
             setNeedsSection(false);
+            setPromptId("");
           }}
         >
           <NativeSelectOption value="">None</NativeSelectOption>
@@ -344,18 +373,34 @@ function NewEssayForm({
           ))}
         </NativeSelect>
       </div>
-      {needsSection && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-2">
-          Pick a section or a target college for this essay.
-        </p>
-      )}
+      <div className="flex flex-col gap-2 sm:col-span-2">
+        <Label htmlFor="essay-prompt">Prompt (optional)</Label>
+        <NativeSelect
+          id="essay-prompt"
+          className="w-full"
+          value={promptId}
+          onChange={(e) => setPromptId(e.target.value)}
+        >
+          <NativeSelectOption value="">None</NativeSelectOption>
+          {matchingPrompts.map((p) => (
+            <NativeSelectOption key={p.id} value={p.id}>
+              {p.name}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </div>
       <ErrorMessage
-        error={create.error}
-        prefix="Couldn't create"
+        message={
+          needsSection
+            ? "Pick a section or a target college for this essay."
+            : undefined
+        }
+        error={!needsSection ? create.error : undefined}
+        prefix={needsSection ? undefined : "Couldn't create"}
         className="sm:col-span-2"
       />
       <div className="flex justify-end gap-2 sm:col-span-2">
-        <Button variant="ghost" onClick={onDone}>
+        <Button type="button" variant="ghost" onClick={onDone}>
           Cancel
         </Button>
         <Button type="submit" disabled={create.isPending}>
@@ -409,6 +454,7 @@ function NewGroupForm({
         <Input
           id="section-name"
           required
+          maxLength={100}
           placeholder="Common App Essays"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -428,7 +474,7 @@ function NewGroupForm({
         className="sm:col-span-2"
       />
       <div className="flex justify-end gap-2 sm:col-span-2">
-        <Button variant="ghost" onClick={onDone}>
+        <Button type="button" variant="ghost" onClick={onDone}>
           Cancel
         </Button>
         <Button type="submit" disabled={create.isPending}>

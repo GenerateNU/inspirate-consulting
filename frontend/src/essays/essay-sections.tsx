@@ -40,6 +40,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -486,6 +487,8 @@ function RequestReviewControl({
   onRequestReview: (essay: Essays) => void;
   requesting: boolean;
 }) {
+  const [confirming, setConfirming] = useState(false);
+
   if (isReviewOpen(review)) {
     return (
       <Button variant="secondary" disabled>
@@ -502,10 +505,26 @@ function RequestReviewControl({
         variant="secondary"
         disabled={requesting || balance === 0}
         title={balance === 0 ? "No review credits left" : ""}
-        onClick={() => onRequestReview(essay)}
+        onClick={() => setConfirming(true)}
       >
         Request Review{balance != null && ` (${balance})`}
       </Button>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title="Request a review?"
+        description={
+          balance != null
+            ? `You have ${balance} review credit${balance === 1 ? "" : "s"} remaining. This will use 1.`
+            : "This will use one of your review credits."
+        }
+        confirmLabel="Request Review"
+        variant="default"
+        onConfirm={() => {
+          onRequestReview(essay);
+          setConfirming(false);
+        }}
+      />
     </div>
   );
 }
