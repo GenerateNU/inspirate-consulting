@@ -48,6 +48,13 @@ type ListEssayPromptsOutput struct {
 	Body []EssayPrompt
 }
 
+// no path or query params - lists every prompt not scoped to a college
+type ListGeneralEssayPromptsInput struct{}
+
+type ListGeneralEssayPromptsOutput struct {
+	Body []EssayPrompt
+}
+
 // to represent the input needed to partially update a prompt - only provided
 // fields are changed
 type UpdateEssayPromptBody struct {

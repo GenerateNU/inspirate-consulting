@@ -108,6 +108,7 @@ var routeTable = []routeAccess{
 	{http.MethodGet, "/colleges/{id}", anyRole, nil},
 	{http.MethodGet, "/colleges", anyRole, nil},
 	{http.MethodGet, "/colleges/{id}/prompts", anyRole, nil},
+	{http.MethodGet, "/prompts/general", anyRole, nil},
 	{http.MethodPost, "/colleges/{id}/prompts", guarded, []string{roleCounselor}},
 	{http.MethodPatch, "/prompts/{id}", guarded, []string{roleCounselor}},
 	{http.MethodDelete, "/prompts/{id}", guarded, []string{roleCounselor}},

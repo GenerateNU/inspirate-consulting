@@ -29,6 +29,25 @@ func insertCollege(t *testing.T, db *pgxpool.Pool) int64 {
 	return id
 }
 
+// CreateEssayPrompt always takes a concrete college id, so a general prompt
+// (global_college_id NULL) has to be inserted directly for tests.
+func insertGeneralEssayPrompt(t *testing.T, db *pgxpool.Pool, name string) uuid.UUID {
+	t.Helper()
+
+	var id uuid.UUID
+	err := db.QueryRow(
+		context.Background(),
+		`INSERT INTO public.essay_prompts (global_college_id, name, prompt, limit_amount, limit_unit)
+		 VALUES (NULL, $1, $2, $3, $4) RETURNING id`,
+		name, "Tell us about yourself", 650, "words",
+	).Scan(&id)
+	if err != nil {
+		t.Fatalf("setup insertGeneralEssayPrompt(%q) failed: %v", name, err)
+	}
+
+	return id
+}
+
 func TestCreateEssayPrompt(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test in short mode")

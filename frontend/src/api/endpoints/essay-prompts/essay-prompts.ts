@@ -287,7 +287,118 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       > => {
       return useMutation(getCreateEssayPromptMutationOptions(options), queryClient);
     }
-    export const getDeleteEssayPromptUrl = (id: string,) => {
+    export const getListGeneralEssayPromptsUrl = () => {
+
+
+
+
+  return `/api/prompts/general`
+}
+
+/**
+ * List essay prompts that aren't scoped to a college, e.g. the Common App personal statement.
+ */
+export const listGeneralEssayPrompts = async ( options?: RequestInit): Promise<EssayPrompt[] | null> => {
+
+  const res = await fetch(getListGeneralEssayPromptsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: EssayPrompt[] | null, status?: number} = new globalThis.Error();
+    const data : EssayPrompt[] | null = body ? JSON.parse(body) : {}
+    err.info = data;
+    err.status = res.status;
+    throw err;
+  }
+  const data: EssayPrompt[] | null = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getListGeneralEssayPromptsQueryKey = () => {
+    return [
+    `/api/prompts/general`
+    ] as const;
+    }
+
+
+export const getListGeneralEssayPromptsQueryOptions = <TData = Awaited<ReturnType<typeof listGeneralEssayPrompts>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listGeneralEssayPrompts>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListGeneralEssayPromptsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listGeneralEssayPrompts>>> = ({ signal }) => listGeneralEssayPrompts({ signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listGeneralEssayPrompts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListGeneralEssayPromptsQueryResult = NonNullable<Awaited<ReturnType<typeof listGeneralEssayPrompts>>>
+export type ListGeneralEssayPromptsQueryError = globalThis.Error & { info?: ErrorModel; status?: number }
+
+
+export function useListGeneralEssayPrompts<TData = Awaited<ReturnType<typeof listGeneralEssayPrompts>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listGeneralEssayPrompts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listGeneralEssayPrompts>>,
+          TError,
+          Awaited<ReturnType<typeof listGeneralEssayPrompts>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListGeneralEssayPrompts<TData = Awaited<ReturnType<typeof listGeneralEssayPrompts>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listGeneralEssayPrompts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listGeneralEssayPrompts>>,
+          TError,
+          Awaited<ReturnType<typeof listGeneralEssayPrompts>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListGeneralEssayPrompts<TData = Awaited<ReturnType<typeof listGeneralEssayPrompts>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listGeneralEssayPrompts>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListGeneralEssayPrompts<TData = Awaited<ReturnType<typeof listGeneralEssayPrompts>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listGeneralEssayPrompts>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListGeneralEssayPromptsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getDeleteEssayPromptUrl = (id: string,) => {
 
 
 

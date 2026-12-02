@@ -33,6 +33,21 @@ func SetUpEssayPromptRoutes(api huma.API, repository *data.Repository, verifyRol
 		return &models.ListEssayPromptsOutput{Body: prompts}, nil
 	})
 
+	// Register GET /prompts/general handler - prompts not scoped to any college (e.g. Common App).
+	huma.Register(api, huma.Operation{
+		OperationID: "list-general-essay-prompts",
+		Method:      http.MethodGet,
+		Path:        "/prompts/general",
+		Description: "List essay prompts that aren't scoped to a college, e.g. the Common App personal statement.",
+		Tags:        []string{"Essay Prompts"},
+	}, func(ctx context.Context, input *models.ListGeneralEssayPromptsInput) (*models.ListGeneralEssayPromptsOutput, error) {
+		prompts, err := essayPromptHandler.ListGeneralEssayPrompts(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return &models.ListGeneralEssayPromptsOutput{Body: prompts}, nil
+	})
+
 	// Register POST /colleges/{id}/prompts handler.
 	huma.Register(api, huma.Operation{
 		OperationID: "create-essay-prompt",

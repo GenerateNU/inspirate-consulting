@@ -95,6 +95,36 @@ func (_m *EssayPromptRepository) ListEssayPromptsByCollege(ctx context.Context, 
 	return r0, r1
 }
 
+// ListGeneralEssayPrompts provides a mock function with given fields: ctx
+func (_m *EssayPromptRepository) ListGeneralEssayPrompts(ctx context.Context) ([]models.EssayPrompt, error) {
+	ret := _m.Called(ctx)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListGeneralEssayPrompts")
+	}
+
+	var r0 []models.EssayPrompt
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context) ([]models.EssayPrompt, error)); ok {
+		return rf(ctx)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context) []models.EssayPrompt); ok {
+		r0 = rf(ctx)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]models.EssayPrompt)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context) error); ok {
+		r1 = rf(ctx)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
 // UpdateEssayPrompt provides a mock function with given fields: ctx, id, body
 func (_m *EssayPromptRepository) UpdateEssayPrompt(ctx context.Context, id uuid.UUID, body models.UpdateEssayPromptBody) (*models.EssayPrompt, error) {
 	ret := _m.Called(ctx, id, body)

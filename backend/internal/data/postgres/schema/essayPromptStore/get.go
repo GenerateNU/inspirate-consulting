@@ -29,3 +29,25 @@ func (r *EssayPromptRepository) ListEssayPromptsByCollege(ctx context.Context, g
 
 	return prompts, nil
 }
+
+// ListGeneralEssayPrompts lists prompts that aren't scoped to a college, e.g.
+// the Common App personal statement.
+func (r *EssayPromptRepository) ListGeneralEssayPrompts(ctx context.Context) ([]models.EssayPrompt, error) {
+	selectQuery, err := schema.ReadSQLBaseScript("list_general_essay_prompts.sql", SqlEssayPromptFiles)
+	if err != nil {
+		return nil, errs.InternalServerError("Failed to read base query: ", err.Error())
+	}
+
+	rows, err := r.db.Query(ctx, selectQuery)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	prompts, err := pgx.CollectRows(rows, pgx.RowToStructByPos[models.EssayPrompt])
+	if err != nil {
+		return nil, err
+	}
+
+	return prompts, nil
+}
