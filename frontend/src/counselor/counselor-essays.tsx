@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { cn } from "cn";
 import { Search } from "lucide-react";
 
-import { errorMessage } from "../api/client";
 import { useListCounselorEssays } from "../api/endpoints";
 import type { CounselorEssayListItem } from "../api/models";
 import { Button } from "@/components/ui/button";
@@ -13,24 +13,8 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
-import Tag, { type TagTone } from "../college/utils/components/tag";
-import { formatDate } from "../college/utils/shared";
-
-const statusTone: Record<string, TagTone> = {
-  not_started: "grey",
-  drafting: "yellow",
-  in_review: "blue",
-  completed: "green",
-  archived: "grey",
-};
-
-const statusLabel: Record<string, string> = {
-  not_started: "Not Started",
-  drafting: "Drafting",
-  in_review: "Needs Review",
-  completed: "Completed",
-  archived: "Archived",
-};
+import { errorMessage } from "../api/client";
+import StudentEssaysPanel from "./student-essays-panel";
 
 // debounces typing into the search box before it hits the query
 function useDebouncedValue(value: string, delayMs: number) {
@@ -51,13 +35,21 @@ function StudentSection({
   studentName: string;
   rows: CounselorEssayListItem[];
 }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const needsReview = rows.filter((r) => r.status === "in_review").length;
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} asChild>
-      <Card className="gap-0 overflow-hidden py-0">
-        <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between bg-muted px-6 py-4 text-left hover:bg-accent">
+      <Card className="relative gap-0 overflow-hidden py-0">
+        {/* collapsed: one red bar flags the whole student; expanded: the bar
+            moves down to the specific essay card(s) that need review */}
+        {!open && needsReview > 0 && (
+          <div
+            aria-hidden="true"
+            className="absolute top-0 bottom-0 left-0 w-1.5 bg-destructive"
+          />
+        )}
+        <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between bg-muted py-4 pr-6 pl-7 text-left hover:bg-accent">
           <div className="flex flex-col gap-0.5">
             <Link
               to={`/counselor/students/${studentId}/essays`}
@@ -72,27 +64,8 @@ function StudentSection({
             </span>
           </div>
         </CollapsibleTrigger>
-        <CollapsibleContent className="flex flex-col gap-3 p-6">
-          {rows.map((row) => (
-            <div
-              key={row.essay_id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-cream bg-white p-4"
-            >
-              <div className="flex min-w-0 flex-col gap-1">
-                <span className="font-medium text-charcoal">
-                  {row.prompt_name ?? row.essay_name ?? "Untitled essay"}
-                </span>
-                {row.due_date && (
-                  <span className="text-xs text-dark-greyish-brown">
-                    Due {formatDate(row.due_date)}
-                  </span>
-                )}
-              </div>
-              <Tag tone={statusTone[row.status] ?? "grey"}>
-                {statusLabel[row.status] ?? row.status}
-              </Tag>
-            </div>
-          ))}
+        <CollapsibleContent className="flex flex-col gap-6 p-6">
+          <StudentEssaysPanel studentId={studentId} enabled={open} />
         </CollapsibleContent>
       </Card>
     </Collapsible>
@@ -104,6 +77,7 @@ function StudentSection({
 export default function CounselorEssays() {
   const [searchInput, setSearchInput] = useState("");
   const query = useDebouncedValue(searchInput, 300);
+  const [needsReviewOnly, setNeedsReviewOnly] = useState(false);
 
   const [cursor, setCursor] = useState<string | undefined>(undefined);
   const [rows, setRows] = useState<CounselorEssayListItem[]>([]);
@@ -131,8 +105,12 @@ export default function CounselorEssays() {
     // run once per page actually loaded
   }, [essaysQuery.data]);
 
+  const visibleRows = needsReviewOnly
+    ? rows.filter((r) => r.status === "in_review")
+    : rows;
+
   const sections: { studentId: string; studentName: string; rows: CounselorEssayListItem[] }[] = [];
-  for (const row of rows) {
+  for (const row of visibleRows) {
     const existing = sections.find((s) => s.studentId === row.student_id);
     if (existing) {
       existing.rows.push(row);
@@ -158,6 +136,20 @@ export default function CounselorEssays() {
               className="pl-9"
             />
           </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={needsReviewOnly}
+            onClick={() => setNeedsReviewOnly((v) => !v)}
+            className={cn(
+              "w-fit rounded-full border px-3 py-1 text-xs font-semibold tracking-wide uppercase transition-colors",
+              needsReviewOnly
+                ? "border-dark-green bg-dark-green text-white"
+                : "border-greyish-brown bg-white text-dark-greyish-brown hover:bg-off-white",
+            )}
+          >
+            Only essays needing review
+          </button>
         </div>
 
         {essaysQuery.error && (
