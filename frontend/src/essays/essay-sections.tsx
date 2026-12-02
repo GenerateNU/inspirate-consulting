@@ -531,7 +531,10 @@ function EnrichedEssayCard({
     >
       <div
         aria-hidden="true"
-        className="absolute top-[-1px] bottom-[-1px] left-[-1px] w-1.5 bg-blue"
+        className={cn(
+          "absolute top-[-1px] bottom-[-1px] left-[-1px] w-1.5",
+          isReviewOpen(review) ? "bg-destructive" : "bg-blue",
+        )}
       />
       <div
         className={cn(
@@ -646,21 +649,34 @@ export function EnrichedEssaySections({
     />
   );
 
+  // when the student hasn't made any folders, there's just one synthetic
+  // "Other essays" bucket - skip that wrapper so colleges are the top-level
+  // sections instead of being nested a level deeper inside it
+  const flatten = sections.length === 1 && sections[0].id === "ungrouped";
+
   return (
     <div className="flex flex-col gap-6">
-      {sections.map((section) => (
-        <Section
-          key={section.id}
-          title={section.name}
-          count={section.essays.length}
-        >
-          <SectionBody
-            essays={section.essays}
-            applicationTypes={applicationTypes}
-            renderCard={renderCard}
-          />
-        </Section>
-      ))}
+      {flatten ? (
+        <SectionBody
+          essays={sections[0].essays}
+          applicationTypes={applicationTypes}
+          renderCard={renderCard}
+        />
+      ) : (
+        sections.map((section) => (
+          <Section
+            key={section.id}
+            title={section.name}
+            count={section.essays.length}
+          >
+            <SectionBody
+              essays={section.essays}
+              applicationTypes={applicationTypes}
+              renderCard={renderCard}
+            />
+          </Section>
+        ))
+      )}
     </div>
   );
 }
