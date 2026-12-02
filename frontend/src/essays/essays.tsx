@@ -222,6 +222,9 @@ export default function Essay() {
               balance={balance}
               onRequestReview={handleRequestReview}
               requesting={requestReview.isPending}
+              showEmptyFolders={
+                targetFilter === "all" || targetFilter === "general"
+              }
             />
           )}
         </div>
@@ -247,9 +250,16 @@ function NewEssayForm({
   const [link, setLink] = useState("");
   const [groupId, setGroupId] = useState("");
   const [collegeId, setCollegeId] = useState("");
+  // an essay always needs a section to live in - either a folder or a
+  // target college, which gets its own section automatically
+  const [needsSection, setNeedsSection] = useState(false);
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!groupId && !collegeId) {
+      setNeedsSection(true);
+      return;
+    }
     create.mutate(
       {
         data: {
@@ -302,7 +312,10 @@ function NewEssayForm({
           id="essay-section"
           className="w-full"
           value={groupId}
-          onChange={(e) => setGroupId(e.target.value)}
+          onChange={(e) => {
+            setGroupId(e.target.value);
+            setNeedsSection(false);
+          }}
         >
           <NativeSelectOption value="">None</NativeSelectOption>
           {groups.map((g) => (
@@ -318,7 +331,10 @@ function NewEssayForm({
           id="essay-college"
           className="w-full"
           value={collegeId}
-          onChange={(e) => setCollegeId(e.target.value)}
+          onChange={(e) => {
+            setCollegeId(e.target.value);
+            setNeedsSection(false);
+          }}
         >
           <NativeSelectOption value="">None</NativeSelectOption>
           {colleges.map((c) => (
@@ -328,6 +344,11 @@ function NewEssayForm({
           ))}
         </NativeSelect>
       </div>
+      {needsSection && (
+        <p role="alert" className="text-sm text-destructive sm:col-span-2">
+          Pick a section or a target college for this essay.
+        </p>
+      )}
       <ErrorMessage
         error={create.error}
         prefix="Couldn't create"

@@ -151,31 +151,49 @@ export function useCollegeNames(collegeIds: number[]) {
   );
 }
 
-function CollegeHeading({
+// a college's essays are their own collapsible block, same as a folder
+function CollegeSection({
   collegeId,
   applicationType,
+  essays,
+  renderCard,
 }: {
   collegeId: number;
   applicationType?: string;
+  essays: Essays[];
+  renderCard: (essay: Essays) => ReactNode;
 }) {
   const { data: college } = useGetGlobalCollege(collegeId);
   const cycle = applicationType
     ? findCycle(college, applicationType)
     : undefined;
+  const [open, setOpen] = useState(true);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted px-4 py-3">
-      <h3 className="flex items-center gap-2 text-lg font-medium">
-        <GraduationCap className="size-5" aria-hidden />
-        {college?.school_name ?? `College #${collegeId}`}
-      </h3>
-      <div className="flex items-center gap-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-        {applicationType && (
-          <Badge variant="outline">{cycleLabel(applicationType)}</Badge>
-        )}
-        {cycle && <span>Due: {cycleDateLabel(cycle)}</span>}
+    <Collapsible open={open} onOpenChange={setOpen} asChild>
+      <div className="overflow-hidden rounded-md border border-cream">
+        <CollapsibleTrigger className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 bg-muted px-4 py-3 text-left hover:bg-accent">
+          <h3 className="flex items-center gap-2 text-lg font-medium">
+            <GraduationCap className="size-5" aria-hidden />
+            {college?.school_name ?? `College #${collegeId}`}
+          </h3>
+          <div className="flex items-center gap-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            {applicationType && (
+              <Badge variant="outline">{cycleLabel(applicationType)}</Badge>
+            )}
+            {cycle && <span>Due: {cycleDateLabel(cycle)}</span>}
+            {open ? (
+              <ChevronUp className="size-5" aria-hidden />
+            ) : (
+              <ChevronDown className="size-5" aria-hidden />
+            )}
+          </div>
+        </CollapsibleTrigger>
+        <CollapsibleContent className="flex flex-col gap-3 p-4">
+          <TodoAndCompleted essays={essays} renderCard={renderCard} />
+        </CollapsibleContent>
       </div>
-    </div>
+    </Collapsible>
   );
 }
 
@@ -268,6 +286,12 @@ function TodoAndCompleted({
     (e) => e.status === UpdateStatusBodyStatus.completed,
   );
 
+  if (essays.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">No essays available.</p>
+    );
+  }
+
   return (
     <>
       {todo.length > 0 && (
@@ -290,46 +314,14 @@ function TodoAndCompleted({
   );
 }
 
-// essays without a college come first, then one block per target college
-function SectionBody({
-  essays,
-  applicationTypes,
-  renderCard,
-}: {
-  essays: Essays[];
-  applicationTypes?: Record<number, string>;
-  renderCard: (essay: Essays) => ReactNode;
-}) {
-  const general = essays.filter((e) => e.college_id == null);
-  const byCollege = new Map<number, Essays[]>();
-  for (const essay of essays) {
-    if (essay.college_id == null) continue;
-    byCollege.set(essay.college_id, [
-      ...(byCollege.get(essay.college_id) ?? []),
-      essay,
-    ]);
-  }
-
-  return (
-    <>
-      {general.length > 0 && (
-        <TodoAndCompleted essays={general} renderCard={renderCard} />
-      )}
-      {[...byCollege].map(([collegeId, collegeEssays]) => (
-        <div key={collegeId} className="flex flex-col gap-3">
-          <CollegeHeading
-            collegeId={collegeId}
-            applicationType={applicationTypes?.[collegeId]}
-          />
-          <TodoAndCompleted essays={collegeEssays} renderCard={renderCard} />
-        </div>
-      ))}
-    </>
-  );
-}
-
 // groups essays by student-created folder, "Other essays" for the rest
-function groupByEssayGroup(essays: Essays[], groups: EssayGroups[]) {
+function groupByEssayGroup(
+  essays: Essays[],
+  groups: EssayGroups[],
+  // a folder stays visible even with no essays yet - but not when a filter
+  // has narrowed the page down to essays the folder doesn't have any of
+  showEmpty: boolean,
+) {
   const groupIds = new Set(groups.map((g) => g.id));
   const sections = groups
     .map((group) => ({
@@ -337,7 +329,7 @@ function groupByEssayGroup(essays: Essays[], groups: EssayGroups[]) {
       name: group.name,
       essays: essays.filter((e) => e.essay_group_id === group.id),
     }))
-    .filter((section) => section.essays.length > 0);
+    .filter((section) => showEmpty || section.essays.length > 0);
 
   const ungrouped = essays.filter(
     (e) => !e.essay_group_id || !groupIds.has(e.essay_group_id),
@@ -361,8 +353,6 @@ export function EssaySections({
   renderBadges: (essay: Essays) => ReactNode;
   renderActions: (essay: Essays) => ReactNode;
 }) {
-  const sections = groupByEssayGroup(essays, groups);
-
   const renderCard = (essay: Essays) => (
     <EssayCard
       key={essay.id}
@@ -372,20 +362,48 @@ export function EssaySections({
     />
   );
 
+  // a college is always its own top-level section, never nested inside a
+  // folder - folders only group the essays that aren't tied to a college
+  const generalEssays = essays.filter((e) => e.college_id == null);
+  const byCollege = new Map<number, Essays[]>();
+  for (const essay of essays) {
+    if (essay.college_id == null) continue;
+    byCollege.set(essay.college_id, [
+      ...(byCollege.get(essay.college_id) ?? []),
+      essay,
+    ]);
+  }
+
+  const folderSections = groupByEssayGroup(generalEssays, groups, true);
+  const flattenFolders =
+    folderSections.length === 1 && folderSections[0].id === "ungrouped";
+
   return (
     <div className="flex flex-col gap-6">
-      {sections.map((section) => (
-        <Section
-          key={section.id}
-          title={section.name}
-          count={section.essays.length}
-        >
-          <SectionBody
-            essays={section.essays}
-            applicationTypes={applicationTypes}
-            renderCard={renderCard}
-          />
-        </Section>
+      {flattenFolders ? (
+        <TodoAndCompleted
+          essays={folderSections[0].essays}
+          renderCard={renderCard}
+        />
+      ) : (
+        folderSections.map((section) => (
+          <Section
+            key={section.id}
+            title={section.name}
+            count={section.essays.length}
+          >
+            <TodoAndCompleted essays={section.essays} renderCard={renderCard} />
+          </Section>
+        ))
+      )}
+      {[...byCollege].map(([collegeId, collegeEssays]) => (
+        <CollegeSection
+          key={collegeId}
+          collegeId={collegeId}
+          applicationType={applicationTypes?.[collegeId]}
+          essays={collegeEssays}
+          renderCard={renderCard}
+        />
       ))}
     </div>
   );
@@ -533,7 +551,11 @@ function EnrichedEssayCard({
         aria-hidden="true"
         className={cn(
           "absolute top-[-1px] bottom-[-1px] left-[-1px] w-1.5",
-          isReviewOpen(review) ? "bg-destructive" : "bg-blue",
+          // red for either signal that this essay needs attention: a
+          // pending review request, or the status being set to Needs Review
+          isReviewOpen(review) || essay.status === UpdateStatusBodyStatus.in_review
+            ? "bg-destructive"
+            : "bg-blue",
         )}
       />
       <div
@@ -623,6 +645,9 @@ export function EnrichedEssaySections({
   balance,
   onRequestReview,
   requesting,
+  // only when nothing is being filtered out does it make sense to show a
+  // folder that doesn't have anything in it right now
+  showEmptyFolders = true,
 }: {
   essays: Essays[];
   groups: EssayGroups[];
@@ -633,9 +658,8 @@ export function EnrichedEssaySections({
   balance: number | undefined;
   onRequestReview: (essay: Essays) => void;
   requesting: boolean;
+  showEmptyFolders?: boolean;
 }) {
-  const sections = groupByEssayGroup(essays, groups);
-
   const renderCard = (essay: Essays) => (
     <EnrichedEssayCard
       key={essay.id}
@@ -649,34 +673,55 @@ export function EnrichedEssaySections({
     />
   );
 
-  // when the student hasn't made any folders, there's just one synthetic
-  // "Other essays" bucket - skip that wrapper so colleges are the top-level
-  // sections instead of being nested a level deeper inside it
-  const flatten = sections.length === 1 && sections[0].id === "ungrouped";
+  // a college is always its own top-level section, never nested inside a
+  // folder - folders only group the essays that aren't tied to a college
+  const generalEssays = essays.filter((e) => e.college_id == null);
+  const byCollege = new Map<number, Essays[]>();
+  for (const essay of essays) {
+    if (essay.college_id == null) continue;
+    byCollege.set(essay.college_id, [
+      ...(byCollege.get(essay.college_id) ?? []),
+      essay,
+    ]);
+  }
+
+  const folderSections = groupByEssayGroup(
+    generalEssays,
+    groups,
+    showEmptyFolders,
+  );
+  // skip the wrapper when it's just the one synthetic "Other essays" bucket -
+  // no point in a folder around everything when there are no real folders
+  const flattenFolders =
+    folderSections.length === 1 && folderSections[0].id === "ungrouped";
 
   return (
     <div className="flex flex-col gap-6">
-      {flatten ? (
-        <SectionBody
-          essays={sections[0].essays}
-          applicationTypes={applicationTypes}
+      {flattenFolders ? (
+        <TodoAndCompleted
+          essays={folderSections[0].essays}
           renderCard={renderCard}
         />
       ) : (
-        sections.map((section) => (
+        folderSections.map((section) => (
           <Section
             key={section.id}
             title={section.name}
             count={section.essays.length}
           >
-            <SectionBody
-              essays={section.essays}
-              applicationTypes={applicationTypes}
-              renderCard={renderCard}
-            />
+            <TodoAndCompleted essays={section.essays} renderCard={renderCard} />
           </Section>
         ))
       )}
+      {[...byCollege].map(([collegeId, collegeEssays]) => (
+        <CollegeSection
+          key={collegeId}
+          collegeId={collegeId}
+          applicationType={applicationTypes?.[collegeId]}
+          essays={collegeEssays}
+          renderCard={renderCard}
+        />
+      ))}
     </div>
   );
 }
