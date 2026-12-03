@@ -177,6 +177,30 @@ export const ListChatsResponse = /*#__PURE__*/ zod.array(ListChatsResponseItem)
 
 
 /**
+ * Search the people the current user can message, or get suggestions when q is omitted. Counselors can message anyone; students can only message counselors.
+ */
+export const listChatContactsQueryQMax = 200;
+
+export const listChatContactsQueryLimitDefault = 20;
+export const listChatContactsQueryLimitMax = 50;
+
+
+
+export const ListChatContactsQueryParams = /*#__PURE__*/ zod.object({
+  "q": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.maxLength(listChatContactsQueryQMax))).check(/*#__PURE__*/ zod.describe('Name to search for; omit to get suggestions')),
+  "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(1)).check(/*#__PURE__*/ zod.lte(listChatContactsQueryLimitMax)), listChatContactsQueryLimitDefault)
+})
+
+export const ListChatContactsResponseItem = /*#__PURE__*/ zod.object({
+  "name": /*#__PURE__*/ zod.string(),
+  "pfp_key": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "role": /*#__PURE__*/ zod.enum(['student', 'counselor']),
+  "user_id": /*#__PURE__*/ zod.string()
+})
+export const ListChatContactsResponse = /*#__PURE__*/ zod.array(ListChatContactsResponseItem)
+
+
+/**
  * Get a page of messages between the current user and another user, newest first.
  */
 export const ListChatMessagesParams = /*#__PURE__*/ zod.object({
@@ -1298,7 +1322,7 @@ export const RecordMediaProgressResponse = /*#__PURE__*/ zod.object({
 
 
 /**
- * Send a message from the current user to another user.
+ * Send a message from the current user to another user. Students can only message counselors.
  */
 
 

@@ -1,4 +1,4 @@
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate, useLocation, useParams } from "react-router-dom";
 import { useFetchUser, useListChats } from "../api/endpoints";
 import { CurrentUserRole } from "../api/models";
 import { useAuthContext } from "../contexts/use-auth-context";
@@ -26,13 +26,21 @@ export default function Chats() {
   const chats = chatsQuery.data ?? [];
   const selected = chats.find((c) => c.other_user_id === userId);
 
-  // A brand-new conversation isn't in the chat list yet, so look the name up.
+  // A brand-new conversation isn't in the chat list yet: use the name passed
+  // by the new-chat search, or look it up when the URL was opened directly.
+  const pickedName = (useLocation().state as { name?: string } | null)?.name;
   const userQuery = useFetchUser(userId ?? "", {
     query: {
-      enabled: !!userId && !isAssistant && !chatsQuery.isLoading && !selected,
+      enabled:
+        !!userId &&
+        !isAssistant &&
+        !chatsQuery.isLoading &&
+        !selected &&
+        !pickedName,
     },
   });
-  const otherUserName = selected?.other_user_name ?? userQuery.data?.name ?? "";
+  const otherUserName =
+    selected?.other_user_name ?? pickedName ?? userQuery.data?.name ?? "";
 
   if (isAssistant && !showAssistant) return <Navigate to="/chats" replace />;
 
