@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { FilePlus, FolderPlus } from "lucide-react";
 
 import {
+  getGetEssayGroupsFromStudentQueryKey,
   getGetEssayReviewStatusQueryKey,
   getGetEssayStatusSummaryQueryKey,
   getGetEssaysFromStudentQueryKey,
@@ -442,7 +443,7 @@ function NewGroupForm({
       {
         onSuccess: () => {
           void queryClient.invalidateQueries({
-            queryKey: getGetEssaysFromStudentQueryKey(studentId),
+            queryKey: getGetEssayGroupsFromStudentQueryKey(studentId),
           });
           onDone();
         },
