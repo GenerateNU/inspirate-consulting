@@ -82,19 +82,6 @@ export const isReviewOpen = (review?: EssayReviewStatus) =>
 export const isReviewCompleted = (review?: EssayReviewStatus) =>
   review?.status === "completed";
 
-export function reviewStats(essays: Essays[], reviews: ReviewMap) {
-  const open = essays.filter((e) => isReviewOpen(reviews[e.id])).length;
-  const completed = essays.filter((e) =>
-    isReviewCompleted(reviews[e.id]),
-  ).length;
-  return {
-    total: essays.length,
-    open,
-    completed,
-    notReviewed: essays.length - open - completed,
-  };
-}
-
 export function StatGrid({
   stats,
 }: {
@@ -207,30 +194,6 @@ export function RequestedAt({ review }: { review: EssayReviewStatus }) {
   );
 }
 
-function EssayCard({
-  essay,
-  badges,
-  actions,
-}: {
-  essay: Essays;
-  badges: ReactNode;
-  actions: ReactNode;
-}) {
-  return (
-    <li>
-      <Card className="flex-col gap-4 p-5 shadow-none sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">{badges}</div>
-          <h4 className="mt-2 text-lg font-medium">{essay.type}</h4>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          {actions}
-        </div>
-      </Card>
-    </li>
-  );
-}
-
 function Section({
   title,
   count,
@@ -339,75 +302,6 @@ function groupByEssayGroup(
     sections.push({ id: "ungrouped", name: "Other essays", essays: ungrouped });
   }
   return sections;
-}
-
-export function EssaySections({
-  essays,
-  groups,
-  applicationTypes,
-  renderBadges,
-  renderActions,
-}: {
-  essays: Essays[];
-  groups: EssayGroups[];
-  applicationTypes?: Record<number, string>;
-  renderBadges: (essay: Essays) => ReactNode;
-  renderActions: (essay: Essays) => ReactNode;
-}) {
-  const renderCard = (essay: Essays) => (
-    <EssayCard
-      key={essay.id}
-      essay={essay}
-      badges={renderBadges(essay)}
-      actions={renderActions(essay)}
-    />
-  );
-
-  // a college is always its own top-level section, never nested inside a
-  // folder - folders only group the essays that aren't tied to a college
-  const generalEssays = essays.filter((e) => e.college_id == null);
-  const byCollege = new Map<number, Essays[]>();
-  for (const essay of essays) {
-    if (essay.college_id == null) continue;
-    byCollege.set(essay.college_id, [
-      ...(byCollege.get(essay.college_id) ?? []),
-      essay,
-    ]);
-  }
-
-  const folderSections = groupByEssayGroup(generalEssays, groups, true);
-  const flattenFolders =
-    folderSections.length === 1 && folderSections[0].id === "ungrouped";
-
-  return (
-    <div className="flex flex-col gap-6">
-      {flattenFolders ? (
-        <TodoAndCompleted
-          essays={folderSections[0].essays}
-          renderCard={renderCard}
-        />
-      ) : (
-        folderSections.map((section) => (
-          <Section
-            key={section.id}
-            title={section.name}
-            count={section.essays.length}
-          >
-            <TodoAndCompleted essays={section.essays} renderCard={renderCard} />
-          </Section>
-        ))
-      )}
-      {[...byCollege].map(([collegeId, collegeEssays]) => (
-        <CollegeSection
-          key={collegeId}
-          collegeId={collegeId}
-          applicationType={applicationTypes?.[collegeId]}
-          essays={collegeEssays}
-          renderCard={renderCard}
-        />
-      ))}
-    </div>
-  );
 }
 
 // no "archive" option here - archived essays don't show up on this page at all
@@ -547,6 +441,7 @@ function EnrichedEssayCard({
   balance,
   onRequestReview,
   requesting,
+  renderReviewAction,
 }: {
   essay: Essays;
   prompt: EssayPrompt | undefined;
@@ -555,6 +450,12 @@ function EnrichedEssayCard({
   balance: number | undefined;
   onRequestReview: (essay: Essays) => void;
   requesting: boolean;
+  // overrides the default request-review control, e.g. the counselor's
+  // per-student view shows "Mark review complete" instead
+  renderReviewAction?: (
+    essay: Essays,
+    review: EssayReviewStatus | undefined,
+  ) => ReactNode;
 }) {
   const title = prompt?.name ?? essay.name ?? essay.type;
   const deadline = essayDeadlineLabel(prompt, college);
@@ -652,13 +553,17 @@ function EnrichedEssayCard({
 
       <div className="flex shrink-0 flex-wrap items-center gap-2 self-start">
         {isReviewOpen(review) && <RequestedAt review={review!} />}
-        <RequestReviewControl
-          essay={essay}
-          review={review}
-          balance={balance}
-          onRequestReview={onRequestReview}
-          requesting={requesting}
-        />
+        {renderReviewAction ? (
+          renderReviewAction(essay, review)
+        ) : (
+          <RequestReviewControl
+            essay={essay}
+            review={review}
+            balance={balance}
+            onRequestReview={onRequestReview}
+            requesting={requesting}
+          />
+        )}
       </div>
     </li>
   );
@@ -675,6 +580,7 @@ export function EnrichedEssaySections({
   balance,
   onRequestReview,
   requesting,
+  renderReviewAction,
   // only when nothing is being filtered out does it make sense to show a
   // folder that doesn't have anything in it right now
   showEmptyFolders = true,
@@ -688,6 +594,10 @@ export function EnrichedEssaySections({
   balance: number | undefined;
   onRequestReview: (essay: Essays) => void;
   requesting: boolean;
+  renderReviewAction?: (
+    essay: Essays,
+    review: EssayReviewStatus | undefined,
+  ) => ReactNode;
   showEmptyFolders?: boolean;
 }) {
   const renderCard = (essay: Essays) => (
@@ -702,6 +612,7 @@ export function EnrichedEssaySections({
       balance={balance}
       onRequestReview={onRequestReview}
       requesting={requesting}
+      renderReviewAction={renderReviewAction}
     />
   );
 

@@ -62,7 +62,7 @@ const counselorLinks: NavItemConfig[] = [
     end: true,
   },
   { to: "/counselor-college-list", label: "Colleges", icon: School },
-  { to: "/pending-reviews", label: "Essays", icon: FileText },
+  { to: "/counselor-essays", label: "Essays", icon: FileText },
   {
     to: "/counselor-students",
     label: "Extracurriculars",

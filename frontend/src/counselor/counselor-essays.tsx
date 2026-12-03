@@ -1,0 +1,203 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { cn } from "cn";
+import { ChevronDown, ChevronUp, Search } from "lucide-react";
+
+import { useListCounselorEssays } from "../api/endpoints";
+import type { CounselorEssayListItem } from "../api/models";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { Input } from "@/components/ui/input";
+import { errorMessage } from "../api/client";
+import StudentEssaysPanel from "./student-essays-panel";
+
+// debounces typing into the search box before it hits the query
+function useDebouncedValue(value: string, delayMs: number) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delayMs);
+    return () => clearTimeout(timer);
+  }, [value, delayMs]);
+  return debounced;
+}
+
+function StudentSection({
+  studentId,
+  studentName,
+  rows,
+}: {
+  studentId: string;
+  studentName: string;
+  rows: CounselorEssayListItem[];
+}) {
+  const [open, setOpen] = useState(false);
+  const needsReview = rows.filter((r) => r.status === "in_review").length;
+
+  return (
+    <Collapsible open={open} onOpenChange={setOpen} asChild>
+      <Card className="relative gap-0 overflow-hidden py-0">
+        {/* collapsed: one red bar flags the whole student; expanded: the bar
+            moves down to the specific essay card(s) that need review */}
+        {!open && needsReview > 0 && (
+          <div
+            aria-hidden="true"
+            className="absolute top-0 bottom-0 left-0 w-1.5 bg-destructive"
+          />
+        )}
+        <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between bg-muted py-4 pr-6 pl-7 text-left hover:bg-accent">
+          <div className="flex flex-col gap-0.5">
+            <Link
+              to={`/counselor/students/${studentId}/essays`}
+              className="text-lg font-medium hover:underline"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {studentName}
+            </Link>
+            <span className="text-xs text-muted-foreground">
+              {rows.length} {rows.length === 1 ? "essay" : "essays"}
+              {needsReview > 0 && ` · ${needsReview} needing review`}
+            </span>
+          </div>
+          {open ? (
+            <ChevronUp className="size-5 shrink-0" aria-hidden />
+          ) : (
+            <ChevronDown className="size-5 shrink-0" aria-hidden />
+          )}
+        </CollapsibleTrigger>
+        <CollapsibleContent className="flex flex-col gap-6 p-6">
+          <StudentEssaysPanel studentId={studentId} enabled={open} />
+        </CollapsibleContent>
+      </Card>
+    </Collapsible>
+  );
+}
+
+// no college sub-grouping here - the list endpoint doesn't return college_id,
+// and the per-student drill-in already groups by college
+export default function CounselorEssays() {
+  const [searchInput, setSearchInput] = useState("");
+  const query = useDebouncedValue(searchInput, 300);
+  const [needsReviewOnly, setNeedsReviewOnly] = useState(false);
+
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
+  const [rows, setRows] = useState<CounselorEssayListItem[]>([]);
+
+  const essaysQuery = useListCounselorEssays({
+    q: query || undefined,
+    cursor,
+    limit: 50,
+  });
+
+  // reset pagination whenever the search term changes
+  useEffect(() => {
+    setCursor(undefined);
+    setRows([]);
+  }, [query]);
+
+  useEffect(() => {
+    if (!essaysQuery.data) return;
+    setRows((current) =>
+      cursor == null
+        ? (essaysQuery.data.essays ?? [])
+        : [...current, ...(essaysQuery.data.essays ?? [])],
+    );
+    // intentionally keyed on the response, not `cursor` - this only needs to
+    // run once per page actually loaded
+  }, [essaysQuery.data]);
+
+  const visibleRows = needsReviewOnly
+    ? rows.filter((r) => r.status === "in_review")
+    : rows;
+
+  const sections: {
+    studentId: string;
+    studentName: string;
+    rows: CounselorEssayListItem[];
+  }[] = [];
+  for (const row of visibleRows) {
+    const existing = sections.find((s) => s.studentId === row.student_id);
+    if (existing) {
+      existing.rows.push(row);
+    } else {
+      sections.push({
+        studentId: row.student_id,
+        studentName: row.student_name,
+        rows: [row],
+      });
+    }
+  }
+
+  return (
+    <div className="flex-1 bg-muted/40 px-4 py-8">
+      <div className="mx-auto flex max-w-5xl flex-col gap-6">
+        <div className="flex flex-col gap-4">
+          <h1 className="text-3xl font-bold tracking-tight">Essays</h1>
+          <div className="relative">
+            <Search
+              className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              placeholder="Search students, essays, prompt"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={needsReviewOnly}
+            onClick={() => setNeedsReviewOnly((v) => !v)}
+            className={cn(
+              "w-fit rounded-full border px-3 py-1 text-xs font-semibold tracking-wide uppercase transition-colors",
+              needsReviewOnly
+                ? "border-dark-green bg-dark-green text-white"
+                : "border-greyish-brown bg-white text-dark-greyish-brown hover:bg-off-white",
+            )}
+          >
+            Only essays needing review
+          </button>
+        </div>
+
+        {essaysQuery.error && (
+          <p
+            role="alert"
+            className="rounded-md bg-destructive/10 p-4 text-destructive"
+          >
+            {errorMessage(essaysQuery.error)}
+          </p>
+        )}
+
+        {essaysQuery.isLoading && rows.length === 0 ? (
+          <p>Loading...</p>
+        ) : sections.length === 0 ? (
+          <Card className="p-8 text-center text-muted-foreground">
+            No essays match this search.
+          </Card>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {sections.map((section) => (
+              <StudentSection key={section.studentId} {...section} />
+            ))}
+            {essaysQuery.data?.next_cursor && (
+              <Button
+                variant="secondary"
+                className="self-center"
+                disabled={essaysQuery.isFetching}
+                onClick={() => setCursor(essaysQuery.data!.next_cursor!)}
+              >
+                {essaysQuery.isFetching ? "Loading..." : "Load more"}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
