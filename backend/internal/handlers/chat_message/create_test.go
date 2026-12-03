@@ -30,8 +30,9 @@ func TestHandler_CreateChatMessage(t *testing.T) {
 
 	senderID := uuid.New()
 	recipientID := uuid.New()
-	// counselors can message anyone, so these cases skip the recipient role lookup
+	// counselors can message anyone, so most cases skip the recipient role lookup
 	ctx := auth.WithCounselorID(auth.WithUserID(context.Background(), senderID), uuid.New())
+	studentCtx := auth.WithStudentID(auth.WithUserID(context.Background(), senderID), uuid.New())
 	body := models.CreateChatMessageRequestBody{RecipientID: recipientID, Message: "Hi there"}
 
 	t.Run("success", func(t *testing.T) {
@@ -79,6 +80,58 @@ func TestHandler_CreateChatMessage(t *testing.T) {
 
 		assert.Nil(t, res)
 		assert.EqualError(t, err, "database error")
+	})
+
+	t.Run("student can message a counselor", func(t *testing.T) {
+		t.Parallel()
+
+		expected := &models.ChatMessage{ID: uuid.New(), SenderID: senderID, RecipientID: recipientID, Message: "Hi there"}
+		mockRepo := mocks.NewChatMessageRepository(t)
+		mockRepo.On("GetUserRole", studentCtx, recipientID).Return(models.CounselorRole, nil)
+		mockRepo.On("CreateChatMessage", studentCtx, senderID, body).Return(expected, nil)
+
+		res, err := NewHandler(mockRepo).CreateChatMessage(studentCtx, body)
+
+		require.NoError(t, err)
+		assert.Equal(t, expected, res)
+	})
+
+	t.Run("student cannot message a student", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewChatMessageRepository(t)
+		mockRepo.On("GetUserRole", studentCtx, recipientID).Return(models.StudentRole, nil)
+
+		res, err := NewHandler(mockRepo).CreateChatMessage(studentCtx, body)
+
+		assert.Nil(t, res)
+		assertHTTPStatus(t, err, http.StatusForbidden)
+	})
+
+	t.Run("student role wins over a counselor profile", func(t *testing.T) {
+		t.Parallel()
+
+		//nolint:staticcheck // auth reads the role from this plain string key
+		roleCtx := context.WithValue(ctx, "Role", string(models.StudentRole))
+		mockRepo := mocks.NewChatMessageRepository(t)
+		mockRepo.On("GetUserRole", roleCtx, recipientID).Return(models.StudentRole, nil)
+
+		res, err := NewHandler(mockRepo).CreateChatMessage(roleCtx, body)
+
+		assert.Nil(t, res)
+		assertHTTPStatus(t, err, http.StatusForbidden)
+	})
+
+	t.Run("role lookup error is returned", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewChatMessageRepository(t)
+		mockRepo.On("GetUserRole", studentCtx, recipientID).Return(models.Role(""), errs.NotFound("user", "id", recipientID))
+
+		res, err := NewHandler(mockRepo).CreateChatMessage(studentCtx, body)
+
+		assert.Nil(t, res)
+		assertHTTPStatus(t, err, http.StatusNotFound)
 	})
 
 	t.Run("missing user is unauthorized", func(t *testing.T) {
