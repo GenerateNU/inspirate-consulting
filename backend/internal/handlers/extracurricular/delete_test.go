@@ -21,7 +21,7 @@ func TestHandler_DeleteExtracurricular(t *testing.T) {
 	t.Parallel()
 
 	ownerID := uuid.New()
-	const id int64 = 21
+	id := int64(21)
 	existing := &models.ExtracurricularDetail{
 		Extracurricular: models.Extracurricular{ID: id, StudentID: ownerID.String(), Name: "Debate"},
 	}
@@ -33,7 +33,29 @@ func TestHandler_DeleteExtracurricular(t *testing.T) {
 		mockRepo.On("GetExtracurricular", mock.Anything, id).Return(existing, nil)
 		mockRepo.On("DeleteExtracurricular", mock.Anything, id, ownerID.String()).Return(nil)
 
-		err := NewHandler(mockRepo, realAuthorizer(), noopActivityRepo(t)).DeleteExtracurricular(studentRoleCtx(ownerID), id)
+		mockActivityRepo := mocks.NewActivityRepository(t)
+		mockActivityRepo.On("CreateActivity", mock.Anything, ownerID, models.CreateActivityBody{
+			Action:            models.ActionRemovedExtracurricular,
+			ExtracurricularID: &id,
+		}).Return(nil)
+
+		err := NewHandler(mockRepo, realAuthorizer(), mockActivityRepo).DeleteExtracurricular(studentRoleCtx(ownerID), id)
+
+		assert.NoError(t, err)
+	})
+
+	t.Run("activity logging error is swallowed", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewExtracurricularRepository(t)
+		mockRepo.On("GetExtracurricular", mock.Anything, id).Return(existing, nil)
+		mockRepo.On("DeleteExtracurricular", mock.Anything, id, ownerID.String()).Return(nil)
+
+		mockActivityRepo := mocks.NewActivityRepository(t)
+		mockActivityRepo.On("CreateActivity", mock.Anything, ownerID, mock.Anything).
+			Return(errors.New("activity write failed"))
+
+		err := NewHandler(mockRepo, realAuthorizer(), mockActivityRepo).DeleteExtracurricular(studentRoleCtx(ownerID), id)
 
 		assert.NoError(t, err)
 	})

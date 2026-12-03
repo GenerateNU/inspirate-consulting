@@ -122,7 +122,39 @@ func TestHandler_UpdateStatus(t *testing.T) {
 		mockRepo.On("GetEssayStudentID", mock.Anything, essayID).Return(studentID, nil)
 		mockRepo.On("UpdateStatus", mock.Anything, essayID, models.Completed).Return(updatedEssay, nil)
 
-		handler := NewHandler(mockRepo, realAuthorizer(), nil, noopActivityRepo(t))
+		mockActivityRepo := mocks.NewActivityRepository(t)
+		mockActivityRepo.On("CreateActivity", mock.Anything, studentID, models.CreateActivityBody{
+			Action:      models.ActionEssayStatusChanged,
+			EssayID:     &essayID,
+			EssayStatus: &updatedEssay.Status,
+		}).Return(nil)
+
+		handler := NewHandler(mockRepo, realAuthorizer(), nil, mockActivityRepo)
+		res, err := handler.UpdateStatus(studentRoleCtx(studentID), input)
+
+		assert.NoError(t, err)
+		assert.Equal(t, &models.UpdateStatusOutput{
+			Body: models.EssayBody{Essay: updatedEssay},
+		}, res)
+	})
+
+	t.Run("activity logging error is swallowed", func(t *testing.T) {
+		t.Parallel()
+
+		updatedEssay := &models.Essays{
+			ID:     essayID,
+			Status: models.Completed,
+		}
+
+		mockRepo := mocks.NewEssayRepository(t)
+		mockRepo.On("GetEssayStudentID", mock.Anything, essayID).Return(studentID, nil)
+		mockRepo.On("UpdateStatus", mock.Anything, essayID, models.Completed).Return(updatedEssay, nil)
+
+		mockActivityRepo := mocks.NewActivityRepository(t)
+		mockActivityRepo.On("CreateActivity", mock.Anything, studentID, mock.Anything).
+			Return(errors.New("activity write failed"))
+
+		handler := NewHandler(mockRepo, realAuthorizer(), nil, mockActivityRepo)
 		res, err := handler.UpdateStatus(studentRoleCtx(studentID), input)
 
 		assert.NoError(t, err)

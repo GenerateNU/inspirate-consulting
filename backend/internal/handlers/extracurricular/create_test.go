@@ -64,7 +64,29 @@ func TestHandler_CreateExtracurricular(t *testing.T) {
 		mockRepo := mocks.NewExtracurricularRepository(t)
 		mockRepo.On("CreateExtracurricular", mock.Anything, studentID.String(), userID.String(), *input).Return(expected, nil)
 
-		res, err := NewHandler(mockRepo, nil, noopActivityRepo(t)).CreateExtracurricular(studentCtx(studentID, userID), input)
+		mockActivityRepo := mocks.NewActivityRepository(t)
+		mockActivityRepo.On("CreateActivity", mock.Anything, studentID, models.CreateActivityBody{
+			Action:            models.ActionAddedExtracurricular,
+			ExtracurricularID: &expected.Body.ID,
+		}).Return(nil)
+
+		res, err := NewHandler(mockRepo, nil, mockActivityRepo).CreateExtracurricular(studentCtx(studentID, userID), input)
+
+		require.NoError(t, err)
+		assert.Equal(t, expected, res)
+	})
+
+	t.Run("activity logging error is swallowed", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewExtracurricularRepository(t)
+		mockRepo.On("CreateExtracurricular", mock.Anything, studentID.String(), userID.String(), *input).Return(expected, nil)
+
+		mockActivityRepo := mocks.NewActivityRepository(t)
+		mockActivityRepo.On("CreateActivity", mock.Anything, studentID, mock.Anything).
+			Return(errors.New("activity write failed"))
+
+		res, err := NewHandler(mockRepo, nil, mockActivityRepo).CreateExtracurricular(studentCtx(studentID, userID), input)
 
 		require.NoError(t, err)
 		assert.Equal(t, expected, res)
