@@ -7,6 +7,7 @@ import {
 } from "../../api/endpoints";
 import StudentPageHeader from "../../counselor/student-page-header";
 import ApplicationCard from "../student/application-card";
+import { SchoolCardListSkeleton } from "../utils/components/school-card";
 import { sortApplications } from "../utils/sort-applications";
 import { ErrorMessage } from "@/components/ui/error-message";
 
@@ -33,7 +34,7 @@ export default function StudentCollegeList() {
 
   let body;
   if (applicationsQuery.isLoading || collegesQuery.isLoading) {
-    body = <p className="font-host text-sm">Loading...</p>;
+    body = <SchoolCardListSkeleton label="Loading this student's schools" />;
   } else if (applicationsQuery.error) {
     body = (
       <ErrorMessage

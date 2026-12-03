@@ -3,6 +3,7 @@ import { useGetExtracurricular } from "../api/endpoints";
 import { useStudentProfile } from "../counselor/hooks/use-student-profile";
 import { activityPageClass } from "./ActivityForm";
 import ActivityView from "./ActivityView";
+import { ActivityViewSkeleton } from "./ActivitySkeleton";
 import { ErrorMessage } from "@/components/ui/error-message";
 
 // a counselor's read-only view of one of their student's extracurriculars
@@ -14,8 +15,11 @@ export default function CounselorViewExtracurricular() {
     query: { enabled: Number.isInteger(numericId) },
   });
   const listPath = `/counselor/students/${studentId}/extracurriculars`;
+  const backLabel = name ? `${name}'s Extracurriculars` : "Extracurriculars";
 
-  if (isLoading) return <p className={activityPageClass}>Loading...</p>;
+  if (isLoading) {
+    return <ActivityViewSkeleton backTo={listPath} backLabel={backLabel} />;
+  }
   // check it's this student's
   if (error || !data || data.student_id !== studentId) {
     const loadFailed = !!error && error.status !== 404;
@@ -41,11 +45,5 @@ export default function CounselorViewExtracurricular() {
     );
   }
 
-  return (
-    <ActivityView
-      item={data}
-      backTo={listPath}
-      backLabel={name ? `${name}'s Extracurriculars` : "Extracurriculars"}
-    />
-  );
+  return <ActivityView item={data} backTo={listPath} backLabel={backLabel} />;
 }

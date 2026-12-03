@@ -27,6 +27,7 @@ import { useCollegeSearch } from "../utils/use-college-search";
 import { categoryOptions, interestOptions } from "./application-labels";
 import type { NewSchool } from "./use-my-college-list";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { RowListSkeleton } from "@/components/loading-skeletons";
 
 // what the student has picked on one search result
 interface Selection {
@@ -227,7 +228,14 @@ export default function AddSchoolModal({
 
   let results;
   if (search.isLoading || (search.searching && search.searchLoading)) {
-    results = <p className="py-6 text-center font-host text-sm">Loading...</p>;
+    results = (
+      <RowListSkeleton
+        label="Loading schools"
+        count={4}
+        rowClassName="h-14 rounded-md"
+        className="gap-2.5 px-5 py-2"
+      />
+    );
   } else if (search.error || (search.searching && search.searchError)) {
     results = (
       <ErrorMessage

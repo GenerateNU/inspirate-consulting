@@ -9,6 +9,7 @@ import {
 import type { ExtracurricularDetail } from "../api/models";
 import ActivityForm, { activityPageClass } from "./ActivityForm";
 import type { CreateNotice } from "./CreateExtracurricular";
+import { ActivityFormSkeleton } from "./ActivitySkeleton";
 import {
   AchievementsSection,
   NotesSection,
@@ -29,7 +30,14 @@ export default function EditExtracurricular() {
     query: { enabled: Number.isInteger(numericId) },
   });
 
-  if (isLoading) return <p className={activityPageClass}>Loading...</p>;
+  if (isLoading) {
+    return (
+      <ActivityFormSkeleton
+        backTo="/extracurriculars"
+        backLabel="Extracurriculars"
+      />
+    );
+  }
   if (error || !data) {
     const loadFailed = !!error && error.status !== 404;
     return (

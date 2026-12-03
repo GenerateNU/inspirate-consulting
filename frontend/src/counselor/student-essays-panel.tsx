@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { AccentCardListSkeleton } from "@/components/loading-skeletons";
 import ChoiceChips from "../college/utils/components/choice-chips";
 import {
   EnrichedEssaySections,
@@ -220,7 +221,12 @@ export default function StudentEssaysPanel({
       )}
 
       {essaysQuery.isLoading || groupsQuery.isLoading ? (
-        <p>Loading...</p>
+        <AccentCardListSkeleton
+          label="Loading essays"
+          accentClassName="bg-blue"
+          minHeightClassName="min-h-[168px]"
+          count={2}
+        />
       ) : essays.length === 0 ? (
         <Card className="p-8 text-center text-muted-foreground">
           This student has no essays yet.

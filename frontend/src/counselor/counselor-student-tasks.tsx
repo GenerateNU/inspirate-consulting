@@ -16,6 +16,12 @@ import { graduationYearLabel } from "../lib/graduation-year";
 import { formatDeadline } from "../task/todoShared";
 import { useTodoPages } from "../task/useTodoList";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  InlineSkeleton,
+  RowListSkeleton,
+  skeletonTint,
+} from "@/components/loading-skeletons";
 import StudentPageHeader from "./student-page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -99,7 +105,9 @@ function CounselorStudentTasksContent({ studentId }: { studentId: string }) {
   const userQuery = useFetchUser(userId, { query: { enabled: userId !== "" } });
   const user = userQuery.data;
 
-  if (studentQuery.isLoading || userQuery.isLoading) return <p>Loading...</p>;
+  if (studentQuery.isLoading || userQuery.isLoading) {
+    return <CounselorStudentTasksSkeleton studentId={studentId} />;
+  }
   if (studentQuery.error || !student)
     return (
       <div className="p-10">
@@ -187,7 +195,7 @@ function StudentTaskRows({ studentId }: { studentId: string }) {
       "",
     );
 
-  if (isLoading) return <p className="text-sm">Loading tasks...</p>;
+  if (isLoading) return <TaskRowsSkeleton />;
   if (error)
     return (
       <ErrorMessage
@@ -198,7 +206,11 @@ function StudentTaskRows({ studentId }: { studentId: string }) {
       />
     );
   if (items.length === 0)
-    return <p className="text-sm text-gray-500">No tasks assigned yet.</p>;
+    return (
+      <p className="font-host text-sm text-dark-greyish-brown">
+        No tasks assigned yet. Choose Assign Task to give this student one.
+      </p>
+    );
 
   return (
     <div className="flex flex-col gap-2">
@@ -239,6 +251,45 @@ function StudentTaskRows({ studentId }: { studentId: string }) {
           {isLoadingMore ? "Loading..." : "Load more"}
         </button>
       )}
+    </div>
+  );
+}
+
+function TaskRowsSkeleton() {
+  return (
+    <RowListSkeleton
+      label="Loading tasks"
+      count={4}
+      rowClassName="h-[60px] rounded-lg"
+    />
+  );
+}
+
+// page frame with the header, profile card and task rows as placeholders
+function CounselorStudentTasksSkeleton({ studentId }: { studentId: string }) {
+  return (
+    <div className="flex min-h-full w-full flex-col gap-5 bg-off-white py-12 pr-20 pl-[58px] max-lg:px-6">
+      <StudentPageHeader
+        title={<InlineSkeleton className="h-8 w-56" />}
+        backTo={`/counselor/students/${studentId}`}
+      />
+      <div
+        role="status"
+        aria-label="Loading student"
+        className="flex gap-8 pl-[57px] max-lg:pl-0"
+      >
+        <div className="flex w-56 flex-col items-center gap-3 bg-white p-4">
+          <Skeleton className={`size-20 rounded-full ${skeletonTint}`} />
+          <Skeleton className={`h-4 w-28 ${skeletonTint}`} />
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className={`h-3 w-full ${skeletonTint}`} />
+          ))}
+        </div>
+        <div className="flex flex-1 flex-col gap-4">
+          <Skeleton className={`h-9 w-36 self-end rounded ${skeletonTint}`} />
+          <TaskRowsSkeleton />
+        </div>
+      </div>
     </div>
   );
 }

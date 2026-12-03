@@ -14,6 +14,7 @@ import type { TodoItem, UpdateTodoItemLinkBody } from "../api/models";
 import { dueDateToDeadline } from "./assign-task-form";
 import TaskForm, { type TaskFormValues } from "./task-form";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { FormSkeleton } from "@/components/loading-skeletons";
 
 const PAGE_SIZE = 100;
 
@@ -120,8 +121,21 @@ export default function EditTaskForm() {
     },
   });
 
-  if (taskQuery.isLoading)
-    return <p className="p-12 font-host text-sm">Loading task...</p>;
+  if (taskQuery.isLoading) {
+    // same frame as TaskForm so the page doesn't jump when the task arrives
+    return (
+      <div className="flex min-h-full w-full flex-col items-center bg-off-white px-12 py-10 max-lg:px-6">
+        <div className="flex w-full max-w-164 flex-col gap-6">
+          <h1 className="font-jakarta text-2xl leading-[normal] font-semibold text-charcoal">
+            Edit Task
+          </h1>
+          <div className="rounded-lg border border-cream bg-white p-6 shadow-card">
+            <FormSkeleton label="Loading task" />
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (taskQuery.error || !task) {
     return (
       <div className="p-12">

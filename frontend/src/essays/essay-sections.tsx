@@ -35,6 +35,7 @@ import essayFileIcon from "@/assets/college/essay-file.svg";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { InlineSkeleton } from "@/components/loading-skeletons";
 import {
   Collapsible,
   CollapsibleContent,
@@ -84,6 +85,7 @@ export const isReviewCompleted = (review?: EssayReviewStatus) =>
 
 export function StatGrid({
   stats,
+  loading = false,
 }: {
   stats: {
     label: string;
@@ -91,6 +93,7 @@ export function StatGrid({
     highlight?: boolean;
     detail?: string;
   }[];
+  loading?: boolean;
 }) {
   return (
     <dl
@@ -109,7 +112,9 @@ export function StatGrid({
           >
             {label}
           </dt>
-          <dd className="text-3xl font-semibold">{value}</dd>
+          <dd className="text-3xl font-semibold">
+            {loading ? <InlineSkeleton className="h-9" /> : value}
+          </dd>
           {detail && (
             <dd className="text-xs text-muted-foreground">{detail}</dd>
           )}

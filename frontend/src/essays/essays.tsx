@@ -35,6 +35,7 @@ import {
 } from "./essay-sections";
 import { useEssayPrompts, type PromptMap } from "./use-essay-prompts";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { AccentCardListSkeleton } from "@/components/loading-skeletons";
 import { reviewResetLabel } from "@/lib/review-reset";
 
 export default function Essay() {
@@ -182,6 +183,7 @@ export default function Essay() {
             )}
 
             <StatGrid
+              loading={summaryQuery.isLoading}
               stats={[
                 { label: "Not Started", value: summary?.not_started ?? 0 },
                 { label: "In Drafting", value: summary?.drafting ?? 0 },
@@ -221,7 +223,11 @@ export default function Essay() {
           <ErrorMessage variant="banner" error={error} />
 
           {essaysQuery.isLoading || groupsQuery.isLoading ? (
-            <p>Loading...</p>
+            <AccentCardListSkeleton
+              label="Loading essays"
+              accentClassName="bg-blue"
+              minHeightClassName="min-h-[168px]"
+            />
           ) : visibleEssays.length === 0 ? (
             <Card className="p-8 text-center text-muted-foreground">
               {essays.length === 0

@@ -7,6 +7,7 @@ import { Check, Minus, Plus } from "lucide-react";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // how each student year is shown in the Grade Cohort column
 const gradeLabel = (graduationYear: number | null) => {
@@ -20,6 +21,7 @@ export function ClaimStudentTable({
   students,
   counselorID,
   error,
+  isLoading,
   hasMore,
   isLoadingMore,
   onLoadMore,
@@ -28,6 +30,7 @@ export function ClaimStudentTable({
   students: StudentListItem[];
   counselorID: string;
   error: unknown;
+  isLoading: boolean;
   hasMore: boolean;
   isLoadingMore: boolean;
   onLoadMore: () => void;
@@ -180,7 +183,18 @@ export function ClaimStudentTable({
         prefix="Couldn't unclaim student"
         className="px-4 pt-3"
       />
+      {!hasSearch && (
+        <p className="p-4 font-inter text-sm text-[#45464c]">
+          Search by name to find students to claim.
+        </p>
+      )}
+      {hasSearch && isLoading && <StudentRowsSkeleton />}
       {hasSearch && studentRows}
+      {hasSearch && !isLoading && !error && students.length === 0 && (
+        <p className="p-4 font-inter text-sm text-[#45464c]">
+          No students match &ldquo;{input.trim()}&rdquo;.
+        </p>
+      )}
       {hasSearch && (
         <ErrorMessage
           variant="banner"
@@ -189,11 +203,7 @@ export function ClaimStudentTable({
           className="m-4 w-auto"
         />
       )}
-      {hasSearch && isLoadingMore ? (
-        <p className="p-4 font-inter text-sm text-[#45464c]">
-          Loading more students…
-        </p>
-      ) : null}
+      {hasSearch && isLoadingMore && <StudentRowsSkeleton count={2} />}
       <div ref={bottomRef} />
       <ConfirmDialog
         open={unclaimTarget !== null}
@@ -207,6 +217,35 @@ export function ClaimStudentTable({
         pending={isUnclaiming}
         onConfirm={() => unclaimTarget && unclaimStudent(unclaimTarget)}
       />
+    </div>
+  );
+}
+
+// rows on the table's 12-column grid, in the table's own cool grey
+function StudentRowsSkeleton({ count = 4 }: { count?: number }) {
+  const bar = "rounded-none bg-[#eaeef4]";
+  return (
+    <div role="status" aria-label="Loading students">
+      {Array.from({ length: count }, (_, i) => (
+        <div
+          key={i}
+          className="grid grid-cols-12 items-center border-b border-[#c6c6cd] px-4 pt-4 pb-[17px]"
+        >
+          <div className="col-span-1">
+            <Skeleton className={`size-4 ${bar}`} />
+          </div>
+          <div className="col-span-4">
+            <Skeleton className={`h-5 w-40 ${bar}`} />
+          </div>
+          <div className="col-span-2">
+            <Skeleton className={`h-4 w-12 ${bar}`} />
+          </div>
+          <div className="col-span-3" />
+          <div className="col-span-2 flex justify-end">
+            <Skeleton className={`h-9 w-32 ${bar}`} />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

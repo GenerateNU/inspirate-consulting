@@ -9,6 +9,7 @@ import {
 import type { Extracurricular } from "../api/models";
 import { Button } from "@/components/ui/button";
 import ExtracurricularCard from "./ExtracurricularCard";
+import { AccentCardListSkeleton } from "@/components/loading-skeletons";
 import { ErrorMessage } from "@/components/ui/error-message";
 
 export default function Extracurriculars() {
@@ -50,7 +51,13 @@ export default function Extracurriculars() {
         </Button>
       </div>
 
-      {isLoading && <p>Loading...</p>}
+      {isLoading && (
+        <AccentCardListSkeleton
+          label="Loading your extracurriculars"
+          accentClassName="bg-tan"
+          minHeightClassName="min-h-[136px]"
+        />
+      )}
       <ErrorMessage
         variant="banner"
         title="Couldn't load your extracurriculars"
@@ -59,7 +66,7 @@ export default function Extracurriculars() {
       />
       <ErrorMessage error={deleteError} prefix="Couldn't delete" />
       {!isLoading && !error && list.length === 0 && (
-        <p>
+        <p className="font-host text-sm text-dark-greyish-brown">
           No extracurriculars yet.{" "}
           <Link to="/extracurriculars/new" className="underline">
             Add your first one

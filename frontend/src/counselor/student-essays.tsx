@@ -28,6 +28,7 @@ export default function StudentEssays() {
       />
       <div className="flex w-full flex-col gap-6 pl-[57px] max-lg:pl-0">
         <StatGrid
+          loading={summaryQuery.isLoading}
           stats={[
             { label: "Not Started", value: summary?.not_started ?? 0 },
             { label: "In Drafting", value: summary?.drafting ?? 0 },

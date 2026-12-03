@@ -3,6 +3,7 @@ import { useListExtracurriculars } from "../api/endpoints";
 import { useStudentProfile } from "../counselor/hooks/use-student-profile";
 import StudentPageHeader from "../counselor/student-page-header";
 import ExtracurricularCard from "./ExtracurricularCard";
+import { AccentCardListSkeleton } from "@/components/loading-skeletons";
 import { ErrorMessage } from "@/components/ui/error-message";
 
 // a counselor's read-only list of one assigned student's extracurriculars
@@ -17,7 +18,13 @@ export default function CounselorExtracurriculars() {
 
   let body;
   if (isLoading) {
-    body = <p className="font-host text-sm">Loading...</p>;
+    body = (
+      <AccentCardListSkeleton
+        label="Loading this student's extracurriculars"
+        accentClassName="bg-tan"
+        minHeightClassName="min-h-[136px]"
+      />
+    );
   } else if (error) {
     body = (
       <ErrorMessage

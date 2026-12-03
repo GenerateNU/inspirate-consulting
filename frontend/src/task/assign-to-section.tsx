@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { tagClassName } from "../college/utils/components/tag";
 import { toggleListItem } from "./toggle-list-items";
 import { checkboxClassName, fieldLabelClassName } from "./task-form-styles";
+import { RowListSkeleton } from "@/components/loading-skeletons";
 
 export interface AssignToValue {
   all: boolean;
@@ -133,8 +134,12 @@ function StudentSearch({
             className="flex max-h-36 flex-col overflow-y-auto p-2"
           >
             {studentsLoading && (
-              <li className="px-3 py-2 font-host text-xs text-warm-grey-dark">
-                Loading students...
+              <li>
+                <RowListSkeleton
+                  label="Loading students"
+                  rowClassName="h-7"
+                  className="p-1"
+                />
               </li>
             )}
             {!studentsLoading && matches.length === 0 && (
