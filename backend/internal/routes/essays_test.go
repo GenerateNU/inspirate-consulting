@@ -37,6 +37,7 @@ func setupEssayTestAppWithGroups(mockEssay data.EssayRepository, mockEssayGroup 
 	repo := &data.Repository{
 		Essay:      mockEssay,
 		EssayGroup: mockEssayGroup,
+		Activity:   noopActivityRepo(),
 	}
 	app, _, err := SetupApp(cfg, repo, nil, nil)
 	return app, err

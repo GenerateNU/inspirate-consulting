@@ -51,7 +51,7 @@ func TestHandler_GetEssaysFromStudent(t *testing.T) {
 		mockRepo.On("GetEssaysFromStudent", mock.Anything, studentID, models.GetEssaysFromStudentFilter{}).Return(storedEssays, nil)
 
 		// Execute handler
-		handler := NewHandler(mockRepo, nil, nil)
+		handler := NewHandler(mockRepo, nil, nil, noopActivityRepo(t))
 		res, err := handler.GetEssaysFromStudent(ctx, input)
 
 		// Verify result
@@ -67,7 +67,7 @@ func TestHandler_GetEssaysFromStudent(t *testing.T) {
 		mockRepo.On("GetEssaysFromStudent", mock.Anything, studentID, models.GetEssaysFromStudentFilter{}).Return(nil, errors.New("database error"))
 
 		// Execute handler
-		handler := NewHandler(mockRepo, nil, nil)
+		handler := NewHandler(mockRepo, nil, nil, noopActivityRepo(t))
 		res, err := handler.GetEssaysFromStudent(ctx, input)
 
 		// Verify error propagation
@@ -92,7 +92,7 @@ func TestHandler_GetEssayStatusSummary(t *testing.T) {
 		mockRepo := mocks.NewEssayRepository(t)
 		mockRepo.On("GetEssayStatusSummary", mock.Anything, studentID).Return(summary, nil)
 
-		handler := NewHandler(mockRepo, realAuthorizer(), nil)
+		handler := NewHandler(mockRepo, realAuthorizer(), nil, noopActivityRepo(t))
 		res, err := handler.GetEssayStatusSummary(studentRoleCtx(studentID), input)
 
 		assert.NoError(t, err)
@@ -104,7 +104,7 @@ func TestHandler_GetEssayStatusSummary(t *testing.T) {
 
 		mockRepo := mocks.NewEssayRepository(t)
 
-		handler := NewHandler(mockRepo, realAuthorizer(), nil)
+		handler := NewHandler(mockRepo, realAuthorizer(), nil, noopActivityRepo(t))
 		res, err := handler.GetEssayStatusSummary(studentRoleCtx(uuid.New()), input)
 
 		assert.Nil(t, res)
@@ -120,7 +120,7 @@ func TestHandler_GetEssayStatusSummary(t *testing.T) {
 		mockRepo := mocks.NewEssayRepository(t)
 		mockRepo.On("GetEssayStatusSummary", mock.Anything, studentID).Return(nil, errors.New("database error"))
 
-		handler := NewHandler(mockRepo, realAuthorizer(), nil)
+		handler := NewHandler(mockRepo, realAuthorizer(), nil, noopActivityRepo(t))
 		res, err := handler.GetEssayStatusSummary(studentRoleCtx(studentID), input)
 
 		assert.Error(t, err)
