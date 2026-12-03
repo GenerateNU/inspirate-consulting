@@ -183,6 +183,7 @@ mocks:
 	@go run github.com/vektra/mockery/v2@v2.53.7 --name=EssayReviewRepository --dir=internal/data --output=internal/data/repo-mocks --outpkg=mocks --filename=essayReviewMock.go
 	@go run github.com/vektra/mockery/v2@v2.53.7 --name=CounselorRepository --dir=internal/data --output=internal/data/repo-mocks --outpkg=mocks --filename=counselorMock.go
 	@go run github.com/vektra/mockery/v2@v2.53.7 --name=EssayPromptRepository --dir=internal/data --output=internal/data/repo-mocks --outpkg=mocks --filename=essayPromptMock.go
+	@go run github.com/vektra/mockery/v2@v2.53.7 --name=PersonalCollegeApplicationRepository --dir=internal/data --output=internal/data/repo-mocks --outpkg=mocks --filename=personalCollegeApplicationMock.go
 	@echo "$(GREEN)Mocks generated in internal/data/repo-mocks/$(NC)"
 
 # ------------------------

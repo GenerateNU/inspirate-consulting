@@ -39,7 +39,7 @@ func TestHandler_UpdateEssayDetails(t *testing.T) {
 		mockRepo.On("GetEssayStudentID", mock.Anything, essayID).Return(studentID, nil)
 		mockRepo.On("UpdateEssayDetails", mock.Anything, essayID, input.Body).Return(updatedEssay, nil)
 
-		handler := NewHandler(mockRepo, realAuthorizer(), nil)
+		handler := NewHandler(mockRepo, realAuthorizer(), nil, noopActivityRepo(t))
 		res, err := handler.UpdateEssayDetails(studentRoleCtx(studentID), input)
 
 		assert.NoError(t, err)
@@ -54,7 +54,7 @@ func TestHandler_UpdateEssayDetails(t *testing.T) {
 		mockRepo := mocks.NewEssayRepository(t)
 		mockRepo.On("GetEssayStudentID", mock.Anything, essayID).Return(uuid.New(), nil)
 
-		handler := NewHandler(mockRepo, realAuthorizer(), nil)
+		handler := NewHandler(mockRepo, realAuthorizer(), nil, noopActivityRepo(t))
 		res, err := handler.UpdateEssayDetails(studentRoleCtx(studentID), input)
 
 		assert.Nil(t, res)
@@ -71,7 +71,7 @@ func TestHandler_UpdateEssayDetails(t *testing.T) {
 		mockRepo.On("GetEssayStudentID", mock.Anything, essayID).
 			Return(uuid.Nil, errs.NotFound("essay", "id", essayID.String()))
 
-		handler := NewHandler(mockRepo, nil, nil)
+		handler := NewHandler(mockRepo, nil, nil, noopActivityRepo(t))
 		res, err := handler.UpdateEssayDetails(context.Background(), input)
 
 		assert.Nil(t, res)
@@ -88,7 +88,7 @@ func TestHandler_UpdateEssayDetails(t *testing.T) {
 		mockRepo.On("UpdateEssayDetails", mock.Anything, essayID, input.Body).
 			Return(nil, errors.New("db error"))
 
-		handler := NewHandler(mockRepo, realAuthorizer(), nil)
+		handler := NewHandler(mockRepo, realAuthorizer(), nil, noopActivityRepo(t))
 		res, err := handler.UpdateEssayDetails(studentRoleCtx(studentID), input)
 
 		assert.Nil(t, res)
@@ -122,7 +122,7 @@ func TestHandler_UpdateStatus(t *testing.T) {
 		mockRepo.On("GetEssayStudentID", mock.Anything, essayID).Return(studentID, nil)
 		mockRepo.On("UpdateStatus", mock.Anything, essayID, models.Completed).Return(updatedEssay, nil)
 
-		handler := NewHandler(mockRepo, realAuthorizer(), nil)
+		handler := NewHandler(mockRepo, realAuthorizer(), nil, noopActivityRepo(t))
 		res, err := handler.UpdateStatus(studentRoleCtx(studentID), input)
 
 		assert.NoError(t, err)
@@ -137,7 +137,7 @@ func TestHandler_UpdateStatus(t *testing.T) {
 		mockRepo := mocks.NewEssayRepository(t)
 		mockRepo.On("GetEssayStudentID", mock.Anything, essayID).Return(uuid.New(), nil)
 
-		handler := NewHandler(mockRepo, realAuthorizer(), nil)
+		handler := NewHandler(mockRepo, realAuthorizer(), nil, noopActivityRepo(t))
 		res, err := handler.UpdateStatus(studentRoleCtx(studentID), input)
 
 		assert.Nil(t, res)
@@ -154,7 +154,7 @@ func TestHandler_UpdateStatus(t *testing.T) {
 		mockRepo.On("GetEssayStudentID", mock.Anything, essayID).
 			Return(uuid.Nil, errs.NotFound("essay", "id", essayID.String()))
 
-		handler := NewHandler(mockRepo, nil, nil)
+		handler := NewHandler(mockRepo, nil, nil, noopActivityRepo(t))
 		res, err := handler.UpdateStatus(context.Background(), input)
 
 		assert.Nil(t, res)
@@ -172,7 +172,7 @@ func TestHandler_UpdateStatus(t *testing.T) {
 		mockRepo.On("UpdateStatus", mock.Anything, essayID, models.Completed).
 			Return((*models.Essays)(nil), errors.New("database error"))
 
-		handler := NewHandler(mockRepo, nil, nil)
+		handler := NewHandler(mockRepo, nil, nil, noopActivityRepo(t))
 		res, err := handler.UpdateStatus(context.Background(), input)
 
 		assert.Nil(t, res)

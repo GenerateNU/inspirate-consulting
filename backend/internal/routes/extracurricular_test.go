@@ -23,7 +23,7 @@ import (
 // setupExtracurricularTestApp creates a Fiber app in test mode with a mocked extracurricular repository.
 func setupExtracurricularTestApp(mockRepo data.ExtracurricularRepository) (*fiber.App, error) {
 	cfg := config.Config{TestMode: true}
-	repo := &data.Repository{Extracurricular: mockRepo}
+	repo := &data.Repository{Extracurricular: mockRepo, Activity: noopActivityRepo()}
 	app, _, err := SetupApp(cfg, repo, nil, nil)
 	return app, err
 }

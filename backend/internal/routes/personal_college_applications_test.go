@@ -36,6 +36,7 @@ func setupTestAppWithPersonalCollegeApplication(
 	repo := &data.Repository{
 		PersonalCollegeApplication: mockPersonalRepo,
 		GlobalCollege:              mockGlobalCollegeRepo,
+		Activity:                   noopActivityRepo(),
 	}
 	app, _, err := SetupApp(cfg, repo, nil, nil)
 	return app, err
@@ -402,7 +403,7 @@ func TestRoute_DeletePersonalCollegeApplication(t *testing.T) {
 		t.Parallel()
 
 		mockPCARepo := mocks.NewPersonalCollegeApplicationRepository(t)
-		mockPCARepo.On("DeletePersonalCollegeApplication", mock.Anything, studentID, int64(42)).Return(nil)
+		mockPCARepo.On("DeletePersonalCollegeApplication", mock.Anything, studentID, int64(42)).Return(int64(7), nil)
 
 		app, err := setupTestAppWithPersonalCollegeApplication(mockPCARepo, nil)
 		require.NoError(t, err)

@@ -51,7 +51,7 @@ func TestHandler_CreatePersonalCollegeApplication(t *testing.T) {
 		mockPersonalRepo.On("CreatePersonalCollegeApplication", mock.Anything, studentID, input).
 			Return(expectedApplication, nil)
 
-		handler := NewHandler(mockPersonalRepo, mockGlobalCollegeRepo, nil)
+		handler := NewHandler(mockPersonalRepo, mockGlobalCollegeRepo, nil, noopActivityRepo(t))
 		res, err := handler.CreatePersonalCollegeApplication(ctx, input)
 
 		assert.NoError(t, err)
@@ -79,7 +79,7 @@ func TestHandler_CreatePersonalCollegeApplication(t *testing.T) {
 		mockPersonalRepo := mocks.NewPersonalCollegeApplicationRepository(t)
 		// CreatePersonalCollegeApplication is not called if the requested deadline is invalid
 
-		handler := NewHandler(mockPersonalRepo, mockGlobalCollegeRepo, nil)
+		handler := NewHandler(mockPersonalRepo, mockGlobalCollegeRepo, nil, noopActivityRepo(t))
 		res, err := handler.CreatePersonalCollegeApplication(ctx, input)
 
 		assert.Error(t, err)
@@ -101,7 +101,7 @@ func TestHandler_CreatePersonalCollegeApplication(t *testing.T) {
 
 		mockPersonalRepo := mocks.NewPersonalCollegeApplicationRepository(t)
 
-		handler := NewHandler(mockPersonalRepo, mockGlobalCollegeRepo, nil)
+		handler := NewHandler(mockPersonalRepo, mockGlobalCollegeRepo, nil, noopActivityRepo(t))
 		res, err := handler.CreatePersonalCollegeApplication(ctx, input)
 
 		assert.Error(t, err)
@@ -123,7 +123,7 @@ func TestHandler_CreatePersonalCollegeApplication(t *testing.T) {
 
 		mockPersonalRepo := mocks.NewPersonalCollegeApplicationRepository(t)
 
-		handler := NewHandler(mockPersonalRepo, mockGlobalCollegeRepo, nil)
+		handler := NewHandler(mockPersonalRepo, mockGlobalCollegeRepo, nil, noopActivityRepo(t))
 		res, err := handler.CreatePersonalCollegeApplication(ctx, input)
 
 		assert.Error(t, err)
@@ -148,7 +148,7 @@ func TestHandler_CreatePersonalCollegeApplication(t *testing.T) {
 		mockPersonalRepo.On("CreatePersonalCollegeApplication", mock.Anything, studentID, input).
 			Return(nil, errors.New("database error"))
 
-		handler := NewHandler(mockPersonalRepo, mockGlobalCollegeRepo, nil)
+		handler := NewHandler(mockPersonalRepo, mockGlobalCollegeRepo, nil, noopActivityRepo(t))
 		res, err := handler.CreatePersonalCollegeApplication(ctx, input)
 
 		assert.Error(t, err)
@@ -172,7 +172,7 @@ func TestHandler_CreatePersonalCollegeApplication(t *testing.T) {
 		mockPersonalRepo := mocks.NewPersonalCollegeApplicationRepository(t)
 		// CreatePersonalCollegeApplication is not called without a student id
 
-		handler := NewHandler(mockPersonalRepo, mockGlobalCollegeRepo, nil)
+		handler := NewHandler(mockPersonalRepo, mockGlobalCollegeRepo, nil, noopActivityRepo(t))
 		res, err := handler.CreatePersonalCollegeApplication(context.Background(), input)
 
 		assert.ErrorIs(t, err, auth.ErrNoStudentID)
