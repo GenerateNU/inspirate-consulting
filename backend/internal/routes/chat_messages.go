@@ -19,7 +19,7 @@ func SetUpChatMessageRoutes(api huma.API, repository *data.Repository) {
 		OperationID: "create-chat-message",
 		Method:      http.MethodPost,
 		Path:        "/messages",
-		Description: "Send a message from the current user to another user.",
+		Description: "Send a message from the current user to another user. Students can only message counselors.",
 		Tags:        []string{"Chat"},
 	}, func(ctx context.Context, input *models.CreateChatMessageInput) (*models.CreateChatMessageOutput, error) {
 		created, err := chatMessageHandler.CreateChatMessage(ctx, input.Body)
@@ -42,6 +42,21 @@ func SetUpChatMessageRoutes(api huma.API, repository *data.Repository) {
 			return nil, err
 		}
 		return &models.ListChatsOutput{Body: chats}, nil
+	})
+
+	// Register GET /chats/contacts handler.
+	huma.Register(api, huma.Operation{
+		OperationID: "list-chat-contacts",
+		Method:      http.MethodGet,
+		Path:        "/chats/contacts",
+		Description: "Search the people the current user can message, or get suggestions when q is omitted. Counselors can message anyone; students can only message counselors.",
+		Tags:        []string{"Chat"},
+	}, func(ctx context.Context, input *models.ListChatContactsInput) (*models.ListChatContactsOutput, error) {
+		contacts, err := chatMessageHandler.ListChatContacts(ctx, input)
+		if err != nil {
+			return nil, err
+		}
+		return &models.ListChatContactsOutput{Body: contacts}, nil
 	})
 
 	// Register GET /chats/{user_id}/messages handler.

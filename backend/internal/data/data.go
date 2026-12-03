@@ -223,6 +223,8 @@ type ChatMessageRepository interface {
 	EditChatMessage(ctx context.Context, id uuid.UUID, senderID uuid.UUID, message string) (*models.ChatMessage, error)
 	UpdateChatMessageReadAt(ctx context.Context, id uuid.UUID, recipientID uuid.UUID, readAt *time.Time) (*models.ChatMessage, error)
 	MarkChatRead(ctx context.Context, userID uuid.UUID, otherUserID uuid.UUID) error
+	GetUserRole(ctx context.Context, userID uuid.UUID) (models.Role, error)
+	ListChatContacts(ctx context.Context, params models.ListChatContactsParams) ([]models.ChatContact, error)
 }
 
 type NotificationPreferencesRepository interface {

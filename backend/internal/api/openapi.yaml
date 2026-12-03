@@ -235,6 +235,28 @@ components:
         - assignment_id
         - items
       type: object
+    ChatContact:
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        pfp_key:
+          type:
+            - string
+            - "null"
+        role:
+          enum:
+            - student
+            - counselor
+          type: string
+        user_id:
+          type: string
+      required:
+        - user_id
+        - name
+        - pfp_key
+        - role
+      type: object
     ChatMessage:
       additionalProperties: false
       properties:
@@ -3778,6 +3800,47 @@ paths:
           description: Error
       tags:
         - Chat
+  /chats/contacts:
+    get:
+      description: Search the people the current user can message, or get suggestions when q is omitted. Counselors can message anyone; students can only message counselors.
+      operationId: list-chat-contacts
+      parameters:
+        - description: Name to search for; omit to get suggestions
+          explode: false
+          in: query
+          name: q
+          schema:
+            description: Name to search for; omit to get suggestions
+            maxLength: 200
+            type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 20
+            format: int64
+            maximum: 50
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/ChatContact"
+                type:
+                  - array
+                  - "null"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - Chat
   /chats/{user_id}/messages:
     get:
       description: Get a page of messages between the current user and another user, newest first.
@@ -5204,7 +5267,7 @@ paths:
         - Media Access
   /messages:
     post:
-      description: Send a message from the current user to another user.
+      description: Send a message from the current user to another user. Students can only message counselors.
       operationId: create-chat-message
       requestBody:
         content:
