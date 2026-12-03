@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import locationPinIcon from "@/assets/college/location-pin.svg";
 import schoolIcon from "@/assets/college/school.svg";
+import { AccentCardListSkeleton } from "@/components/loading-skeletons";
 
 interface SchoolCardProps {
   name: string;
@@ -88,5 +89,18 @@ export default function SchoolCard({
 
       {action}
     </li>
+  );
+}
+
+// SchoolCard-shaped placeholders while a list of schools loads
+export function SchoolCardListSkeleton({ label }: { label: string }) {
+  return (
+    <AccentCardListSkeleton
+      label={label}
+      accentClassName="bg-mint"
+      minHeightClassName="min-h-[168px]"
+      cardClassName="shadow-card"
+      className="gap-5"
+    />
   );
 }

@@ -13,6 +13,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { errorMessage } from "../api/client";
 import StudentEssaysPanel from "./student-essays-panel";
 
@@ -74,6 +75,26 @@ function StudentSection({
         </CollapsibleContent>
       </Card>
     </Collapsible>
+  );
+}
+
+// collapsed StudentSection headers while the first page loads
+function StudentSectionsSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading essays"
+      className="flex flex-col gap-4"
+    >
+      {[0, 1, 2].map((i) => (
+        <Card key={i} className="gap-0 overflow-hidden py-0">
+          <div className="flex flex-col gap-2 bg-muted py-4 pr-6 pl-7">
+            <Skeleton className="h-6 w-44 bg-white/70" />
+            <Skeleton className="h-3 w-28 bg-white/70" />
+          </div>
+        </Card>
+      ))}
+    </div>
   );
 }
 
@@ -175,7 +196,7 @@ export default function CounselorEssays() {
         )}
 
         {essaysQuery.isLoading && rows.length === 0 ? (
-          <p>Loading...</p>
+          <StudentSectionsSkeleton />
         ) : sections.length === 0 ? (
           <Card className="p-8 text-center text-muted-foreground">
             No essays match this search.

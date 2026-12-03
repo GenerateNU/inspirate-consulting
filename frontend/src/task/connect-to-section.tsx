@@ -18,6 +18,7 @@ import {
   type LinkOption,
   type TaskLinkType,
 } from "./use-task-link-options";
+import { RowListSkeleton } from "@/components/loading-skeletons";
 
 export interface ConnectToValue {
   type: TaskLinkType | null;
@@ -230,7 +231,15 @@ export default function ConnectToSection({
     (value.type !== "essay" || individual);
 
   const renderOptions = () => {
-    if (options.isLoading) return <EmptyNote>Loading...</EmptyNote>;
+    if (options.isLoading) {
+      return (
+        <RowListSkeleton
+          label="Loading options"
+          rowClassName="h-7"
+          className="p-1"
+        />
+      );
+    }
 
     if (value.type === "essay") {
       return options.essayGroups.length === 0 ? (

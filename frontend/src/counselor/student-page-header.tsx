@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 
 import arrowLeftIcon from "@/assets/college/arrow-left.svg";
 
 interface StudentPageHeaderProps {
-  title: string;
+  title: ReactNode;
   backTo: string;
 }
 

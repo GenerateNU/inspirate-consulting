@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import AddSchoolModal from "./add-school-modal";
 import ApplicationCard from "./application-card";
+import { SchoolCardListSkeleton } from "../utils/components/school-card";
 import RemoveSchoolDialog from "./remove-school-dialog";
 import { sortOptions, type SortKey } from "../utils/sort-applications";
 import { useMyCollegeList } from "./use-my-college-list";
@@ -54,7 +55,7 @@ export default function MyCollegeList() {
   if (list.isLoading) {
     return (
       <MyListShell>
-        <p className="font-host text-sm">Loading...</p>
+        <SchoolCardListSkeleton label="Loading your list" />
       </MyListShell>
     );
   }

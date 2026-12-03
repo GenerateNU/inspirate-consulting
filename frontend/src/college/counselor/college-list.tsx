@@ -12,7 +12,9 @@ import { Search } from "lucide-react";
 import trashIcon from "@/assets/college/trash.svg";
 import { Input } from "@/components/ui/input";
 import RemoveSchoolDialog from "../student/remove-school-dialog";
-import SchoolCard from "../utils/components/school-card";
+import SchoolCard, {
+  SchoolCardListSkeleton,
+} from "../utils/components/school-card";
 import Tag from "../utils/components/tag";
 import { cycleLabel } from "../utils/shared";
 import { useCollegeSearch } from "../utils/use-college-search";
@@ -69,7 +71,7 @@ export default function CounselorCollegeList() {
 
   let body;
   if (search.isLoading || (search.searching && search.searchLoading)) {
-    body = <p className="font-host text-sm">Loading...</p>;
+    body = <SchoolCardListSkeleton label="Loading colleges" />;
   } else if (search.error || (search.searching && search.searchError)) {
     body = (
       <ErrorMessage
