@@ -4554,7 +4554,7 @@ paths:
         - Essay Reviews
   /essays/{essay_id}/status:
     patch:
-      description: updates the status of a students essay
+      description: updates the status of a students essay. Completing it also completes the student's tasks linked to it; moving a completed essay back to not_started, drafting or in_review reopens them
       operationId: update-essay-status
       parameters:
         - description: Essay to update

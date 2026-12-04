@@ -39,6 +39,7 @@ import {
   useReviewStatuses,
 } from "../essays/essay-sections";
 import { useEssayPrompts } from "../essays/use-essay-prompts";
+import { invalidateTaskQueries } from "@/task/invalidate-task-queries";
 
 // "Mark review complete" opens this to optionally leave written feedback -
 // shown to the student on their Essays page once submitted
@@ -208,6 +209,8 @@ export default function StudentEssaysPanel({
           void queryClient.invalidateQueries({
             queryKey: getGetEssayStatusSummaryQueryKey(studentId),
           });
+          // completing the essay also completes its tasks
+          void invalidateTaskQueries(queryClient);
           setCompletingEssay(null);
         },
       },

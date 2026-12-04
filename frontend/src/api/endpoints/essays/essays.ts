@@ -582,7 +582,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 }
 
 /**
- * updates the status of a students essay
+ * updates the status of a students essay. Completing it also completes the student's tasks linked to it; moving a completed essay back to not_started, drafting or in_review reopens them
  */
 export const updateEssayStatus = async (essayId: string,
     updateStatusBody: NonReadonly<UpdateStatusBody>, options?: RequestInit): Promise<EssayBody> => {

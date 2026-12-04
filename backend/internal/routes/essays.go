@@ -57,7 +57,7 @@ func SetUpEssayRoutes(api huma.API, repository *data.Repository, verifyRole auth
 		Middlewares: huma.Middlewares{verifyRole(api, models.StudentRole, models.CounselorRole)},
 		Method:      http.MethodPatch,
 		Path:        "/essays/{essay_id}/status",
-		Description: "updates the status of a students essay",
+		Description: "updates the status of a students essay. Completing it also completes the student's tasks linked to it; moving a completed essay back to not_started, drafting or in_review reopens them",
 		Tags:        []string{"Essays"},
 	}, func(ctx context.Context, input *models.UpdateStatusInput) (*models.UpdateStatusOutput, error) {
 		return essayHandler.UpdateStatus(ctx, input)
