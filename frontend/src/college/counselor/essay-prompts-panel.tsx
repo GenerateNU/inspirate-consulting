@@ -162,8 +162,8 @@ export default function EssayPromptsPanel({
       <ConfirmDialog
         open={pendingDelete != null}
         onOpenChange={(open) => !open && setPendingDelete(null)}
-        title={`Delete ${pendingDelete?.name}?`}
-        description="This can't be undone."
+        title="Are you sure you want to delete this prompt?"
+        description={`${pendingDelete?.name ?? "This prompt"} will be deleted. Once deleted, this cannot be recovered.`}
         confirmLabel="Delete Prompt"
         pendingLabel="Deleting..."
         pending={deletePrompt.isPending}

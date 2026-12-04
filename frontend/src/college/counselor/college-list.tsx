@@ -11,7 +11,7 @@ import type { GlobalCollege } from "../../api/models";
 import { Search } from "lucide-react";
 import trashIcon from "@/assets/college/trash.svg";
 import { Input } from "@/components/ui/input";
-import RemoveSchoolDialog from "../student/remove-school-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import SchoolCard, {
   SchoolCardListSkeleton,
 } from "../utils/components/school-card";
@@ -174,17 +174,24 @@ export default function CounselorCollegeList() {
       </div>
       <div className="flex w-full flex-col pl-[57px] max-lg:pl-0">{body}</div>
 
-      <RemoveSchoolDialog
-        collegeName={pendingDelete?.school_name ?? null}
+      <ConfirmDialog
+        open={pendingDelete != null}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+        title={`Are you sure you want to delete ${
+          pendingDelete?.school_name ?? "this college"
+        }?`}
         description="It will be removed from the college list. A school that's on a student's list or has essays can't be deleted."
-        blockedMessage={
+        error={deleteCollege.error}
+        errorPrefix="Couldn't delete"
+        errorMessage={
           deleteBlocked
             ? `${pendingDelete?.school_name} is on a student's list or has essays, so it can't be deleted. It can be deleted once no student has it on their list.`
             : null
         }
-        removing={deleteCollege.isPending}
-        error={deleteCollege.error}
-        onCancel={() => setPendingDelete(null)}
+        confirmDisabled={deleteBlocked}
+        confirmLabel="Delete College"
+        pendingLabel="Deleting..."
+        pending={deleteCollege.isPending}
         onConfirm={confirmDelete}
       />
     </div>

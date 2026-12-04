@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { compressPfp, pfpAccept, uploadPfp } from "@/profile/pfp-file";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const secondaryButton =
   "rounded-lg border border-greyish-brown bg-white px-4 py-2 font-host text-xs leading-[normal] text-charcoal outline-none hover:bg-black/5 focus-visible:ring-[3px] focus-visible:ring-dark-green/30 disabled:cursor-not-allowed disabled:opacity-50";
@@ -67,6 +68,7 @@ function ProfilePictureDialog({
   const [previewURL, setPreviewURL] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [selectError, setSelectError] = useState("");
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
 
   useEffect(() => {
     if (!image) {
@@ -93,6 +95,7 @@ function ProfilePictureDialog({
     mutation: {
       onSuccess: async () => {
         await refreshCurrentUser();
+        setConfirmingRemove(false);
         close();
       },
     },
@@ -207,11 +210,7 @@ function ProfilePictureDialog({
           }}
         />
 
-        <ErrorMessage
-          message={selectError}
-          error={save.error ?? remove.error}
-          size="xs"
-        />
+        <ErrorMessage message={selectError} error={save.error} size="xs" />
 
         <div className="flex items-center justify-between gap-2">
           {user.pfp_url ? (
@@ -223,7 +222,8 @@ function ProfilePictureDialog({
                 setImage(null);
                 setSelectError("");
                 save.reset();
-                remove.mutate();
+                remove.reset();
+                setConfirmingRemove(true);
               }}
               className="rounded-lg px-2 py-2 font-host text-xs text-danger outline-none hover:bg-danger/10 focus-visible:ring-[3px] focus-visible:ring-danger/30 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -253,6 +253,18 @@ function ProfilePictureDialog({
             </button>
           </div>
         </div>
+        <ConfirmDialog
+          open={confirmingRemove}
+          onOpenChange={setConfirmingRemove}
+          title="Are you sure you want to remove your profile picture?"
+          description="Your initials will show in its place until you upload a new picture."
+          error={remove.error}
+          errorPrefix="Couldn't remove"
+          confirmLabel="Remove Picture"
+          pendingLabel="Removing..."
+          pending={remove.isPending}
+          onConfirm={() => remove.mutate()}
+        />
       </DialogContent>
     </Dialog>
   );
