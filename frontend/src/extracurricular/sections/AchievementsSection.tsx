@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Pencil, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { cn } from "cn";
 import { edit, longDateLabel, toDateInput } from "../ExtracurricularShared";
 import { byNewest, FormActions, runThen } from "./FormActions";
 import type { AchievementItem, AchievementStore } from "./itemSources";
+import { RequiredLabel } from "./RequiredLabel";
 import { SectionCard } from "./SectionCard";
 import { ErrorMessage } from "@/components/ui/error-message";
 
@@ -72,9 +72,9 @@ export function AchievementsSection({
             : "Edit Your Achievement or Award"}
         </h3>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="ec-achievement-date" className={edit.label}>
+          <RequiredLabel htmlFor="ec-achievement-date" className={edit.label}>
             Date
-          </Label>
+          </RequiredLabel>
           <Input
             id="ec-achievement-date"
             type="date"
@@ -85,9 +85,9 @@ export function AchievementsSection({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="ec-achievement-body" className={edit.label}>
+          <RequiredLabel htmlFor="ec-achievement-body" className={edit.label}>
             Description
-          </Label>
+          </RequiredLabel>
           <Input
             id="ec-achievement-body"
             className={edit.input}
