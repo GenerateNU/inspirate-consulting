@@ -191,7 +191,7 @@ function ProfileDetails({ studentID }: { studentID: string }) {
           intended_major: optional(major),
         },
       },
-      { onSuccess: () => void navigate("/student", { replace: true }) },
+      { onSuccess: () => void navigate("/student-tasks", { replace: true }) },
     );
   };
 

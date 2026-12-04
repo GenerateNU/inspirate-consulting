@@ -5,7 +5,6 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./api/client";
 import "./index.css";
 import App from "./App";
-import Greeting from "./greeting/greeting";
 import Extracurriculars from "./extracurricular/Extracurriculars";
 import CreateExtracurricular from "./extracurricular/CreateExtracurricular";
 import ViewExtracurricular from "./extracurricular/ViewExtracurriculars";
@@ -17,9 +16,6 @@ import CounselorAddCollege from "./college/counselor/add-college.tsx";
 import CounselorStudentCollegeList from "./college/counselor/student-college-list.tsx";
 import MyCollegeList from "./college/student/my-college-list";
 import SchoolDetails from "./college/student/school-details";
-import UploadVideo from "./video/upload-video";
-import VideoList from "./video/videos";
-import Student from "./student/student";
 import Counselor from "./counselor/counselor";
 import CounselorStudents from "./counselor/counselor-students";
 import PendingReviews from "./counselor/pending-reviews";
@@ -59,6 +55,7 @@ import EditProfile from "./profile/edit-profile.tsx";
 import EditProfilePicture from "./profile/edit-profile-picture.tsx";
 import ViewProfile from "./profile/view-profile.tsx";
 import Chats from "./chat/chats.tsx";
+import NotFound from "./not-found/not-found.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -81,7 +78,6 @@ createRoot(document.getElementById("root")!).render(
               />
               <Route element={<Layout />}>
                 <Route path="/" element={<App />} />
-                <Route path="/greeting" element={<Greeting />} />
                 <Route
                   path="/extracurriculars"
                   element={<Extracurriculars />}
@@ -124,9 +120,6 @@ createRoot(document.getElementById("root")!).render(
                   path="/college-applications/:id"
                   element={<SchoolDetails />}
                 />
-                <Route path="/upload-video" element={<UploadVideo />} />
-                <Route path="/videos" element={<VideoList />} />
-                <Route path="/student" element={<Student />} />
                 <Route path="/counselor" element={<Counselor />} />
                 <Route
                   path="/counselor-students"
@@ -209,6 +202,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="/profile/:userId" element={<ViewProfile />} />
                 <Route path="/chats" element={<Chats />} />
                 <Route path="/chats/:userId" element={<Chats />} />
+                <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
           </AuthProvider>
