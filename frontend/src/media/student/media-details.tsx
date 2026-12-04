@@ -2,11 +2,13 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
 import MediaHeader from "../shared/media-header";
 import MediaPageBody from "../shared/media-page-body";
 import MediaPageFrame from "../shared/media-page-frame";
-import { primaryButtonClassName } from "../shared/media-styles";
+import {
+  primaryButtonClassName,
+  secondaryButtonClassName,
+} from "../shared/media-styles";
 import SavedVideoPlayer from "../shared/saved-video-player";
 import DescriptionCard from "./description-card";
 import { useStudentModule } from "./hooks/use-student-module";
@@ -24,6 +26,7 @@ export default function StudentMediaDetails() {
     error,
     refetch,
     markComplete,
+    markIncomplete,
     marking,
     markError,
   } = useStudentModule(id);
@@ -73,28 +76,39 @@ export default function StudentMediaDetails() {
         onBack={back}
         badge={<StatusBadge status={status} />}
         action={
-          <Button
-            type="button"
-            disabled={completed || marking}
-            onClick={markComplete}
-            className={cn(
-              primaryButtonClassName,
-              // the hi-fi's done state: tan and greyed out, not the faded green
-              completed &&
-                "border border-greyish-brown bg-cream text-warm-grey disabled:opacity-100",
-            )}
-          >
-            {completed
-              ? "Marked as Complete"
-              : marking
-                ? "Saving..."
-                : "Mark as Complete"}
-          </Button>
+          completed ? (
+            // the badge already says Completed; this lets the student undo it
+            <Button
+              type="button"
+              variant="outline"
+              disabled={marking}
+              onClick={markIncomplete}
+              className={secondaryButtonClassName}
+            >
+              {marking ? "Saving..." : "Mark as Incomplete"}
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              disabled={marking}
+              onClick={markComplete}
+              className={primaryButtonClassName}
+            >
+              {marking ? "Saving..." : "Mark as Complete"}
+            </Button>
+          )
         }
       />
 
       <MediaPageBody>
-        <ErrorMessage error={markError} prefix="Couldn't mark as complete" />
+        <ErrorMessage
+          error={markError}
+          prefix={
+            completed
+              ? "Couldn't mark as incomplete"
+              : "Couldn't mark as complete"
+          }
+        />
         <SavedVideoPlayer
           s3Key={module.s3_key}
           youtubeId={module.youtube_video_id}
