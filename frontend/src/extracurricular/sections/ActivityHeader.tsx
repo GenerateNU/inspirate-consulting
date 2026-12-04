@@ -29,13 +29,21 @@ export function ActivityHeader({
   actions,
 }: ActivityHeaderProps) {
   return (
-    <div className="flex w-full min-w-0 items-center gap-9 max-lg:gap-4">
+    // From md up the back arrow sits in the page's left padding, so the title
+    // lines up with the cards below; on narrow screens it stays in the row.
+    <div className="relative flex w-full min-w-0 items-center gap-4">
       <Link
         to={backTo}
         aria-label={`Back to ${backLabel}`}
-        className="shrink-0 rounded-md hover:bg-black/5 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="shrink-0 rounded-md hover:bg-black/5 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none md:absolute md:top-1/2 md:right-full md:mr-9 md:-translate-y-1/2"
       >
-        <img src={arrowLeftIcon} alt="" width={32} height={32} />
+        <img
+          src={arrowLeftIcon}
+          alt=""
+          width={32}
+          height={32}
+          className="block"
+        />
       </Link>
       <div className="flex min-w-0 flex-1 items-center gap-4">
         <div className="flex min-w-0 items-center gap-6">
