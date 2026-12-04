@@ -35,7 +35,7 @@ export default function Extracurriculars() {
   };
 
   return (
-    <div className="flex min-h-full flex-1 flex-col gap-8 bg-[#fbfaf7] px-6 py-10 font-host-grotesk md:px-[108px] md:py-16">
+    <div className="flex min-h-full flex-1 contain-inline-size flex-col gap-8 bg-[#fbfaf7] px-6 py-10 font-host-grotesk md:px-[108px] md:py-16">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-jakarta text-[30px] font-bold text-charcoal">
           Extracurriculars

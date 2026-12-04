@@ -36,8 +36,10 @@ const FORM_ID = "ec-activity-form";
 export const readyToggleRowClass =
   "flex items-center justify-between gap-4 rounded-xl border border-cream bg-white px-6 py-4";
 
+// contain-inline-size: the page takes the layout's width instead of growing to
+// fit its content, so a very long activity name can't cause sideways scrolling.
 export const activityPageClass =
-  "flex min-h-full flex-1 flex-col gap-4 bg-[#fbfaf7] px-6 py-12 font-host-grotesk md:px-[114px]";
+  "flex min-h-full flex-1 contain-inline-size flex-col gap-4 bg-[#fbfaf7] px-6 py-12 font-host-grotesk md:px-[114px]";
 
 interface ActivityFormProps {
   title: string;
@@ -132,22 +134,24 @@ export default function ActivityForm({
     <div className={activityPageClass}>
       <nav
         aria-label="Breadcrumb"
-        className="flex items-center gap-2 text-xs text-[#303436]"
+        className="flex min-w-0 items-center gap-2 text-xs text-[#303436]"
       >
         <Link
           to="/extracurriculars"
-          className="flex items-center gap-2 hover:underline"
+          className="flex shrink-0 items-center gap-2 hover:underline"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Extracurriculars
         </Link>
-        <ChevronRight className="size-4" aria-hidden="true" />
+        <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
         {breadcrumb.to ? (
-          <Link to={breadcrumb.to} className="hover:underline">
+          <Link to={breadcrumb.to} className="truncate hover:underline">
             {breadcrumb.label}
           </Link>
         ) : (
-          <span aria-current="page">{breadcrumb.label}</span>
+          <span aria-current="page" className="truncate">
+            {breadcrumb.label}
+          </span>
         )}
       </nav>
 

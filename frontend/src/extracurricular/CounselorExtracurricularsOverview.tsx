@@ -153,7 +153,7 @@ export default function CounselorExtracurricularsOverview() {
   }
 
   return (
-    <div className="flex min-h-full w-full flex-col gap-5 bg-off-white py-12 pr-20 pl-[58px] max-lg:px-6">
+    <div className="flex min-h-full w-full contain-inline-size flex-col gap-5 bg-off-white py-12 pr-20 pl-[58px] max-lg:px-6">
       <div className="flex w-full flex-col gap-4 pl-[59px] max-lg:pl-0">
         <h1 className="font-jakarta text-2xl leading-[normal] font-bold text-charcoal">
           Extracurriculars

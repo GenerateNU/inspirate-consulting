@@ -65,14 +65,19 @@ export default function ActivityView({
     <div className={activityPageClass}>
       <nav
         aria-label="Breadcrumb"
-        className="flex items-center gap-2 text-xs text-[#303436]"
+        className="flex min-w-0 items-center gap-2 text-xs text-[#303436]"
       >
-        <Link to={backTo} className="flex items-center gap-2 hover:underline">
+        <Link
+          to={backTo}
+          className="flex shrink-0 items-center gap-2 hover:underline"
+        >
           <ArrowLeft className="size-4" aria-hidden="true" />
           {backLabel}
         </Link>
-        <ChevronRight className="size-4" aria-hidden="true" />
-        <span aria-current="page">{item.name}</span>
+        <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+        <span aria-current="page" className="truncate">
+          {item.name}
+        </span>
       </nav>
 
       <div className="flex min-w-0 items-center gap-4">
@@ -212,7 +217,7 @@ function DetailCard({ icon: Icon, label, children }: DetailCardProps) {
         <dt className="text-xs">{label}</dt>
         <dd
           className={cn(
-            "text-base leading-5 break-words",
+            "text-base leading-5 wrap-anywhere",
             empty && "text-[#5e5c56]",
           )}
         >
