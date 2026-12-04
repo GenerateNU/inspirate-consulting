@@ -5,17 +5,31 @@ export const fieldClass =
 
 interface FormFieldProps {
   label: string;
+  description?: string;
   error?: string;
   children: (id: string) => ReactNode;
 }
 
-export function FormField({ label, error, children }: FormFieldProps) {
+export function FormField({
+  label,
+  description,
+  error,
+  children,
+}: FormFieldProps) {
   const id = useId();
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="font-host text-sm leading-5 text-charcoal">
-        {label}
-      </label>
+      <div className="flex flex-col gap-0.5">
+        <label
+          htmlFor={id}
+          className="font-host text-sm leading-5 text-charcoal"
+        >
+          {label}
+        </label>
+        {description && (
+          <p className="font-host text-xs text-light-black">{description}</p>
+        )}
+      </div>
       {children(id)}
       {error && <p className="font-host text-xs text-danger">{error}</p>}
     </div>
