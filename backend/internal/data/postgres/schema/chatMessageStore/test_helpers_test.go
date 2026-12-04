@@ -66,3 +66,30 @@ func getReadAt(t *testing.T, db *pgxpool.Pool, id uuid.UUID) *time.Time {
 
 // baseTime is a fixed reference point for message timestamps.
 var baseTime = time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
+
+// createTestCounselor inserts a user with a counselor profile and returns the user and counselor ids.
+func createTestCounselor(t *testing.T, db *pgxpool.Pool, name string) (uuid.UUID, uuid.UUID) {
+	t.Helper()
+
+	userID := createTestUser(t, db, name)
+	var counselorID uuid.UUID
+	if err := db.QueryRow(context.Background(),
+		`INSERT INTO public.counselor (user_id) VALUES ($1) RETURNING id`, userID).Scan(&counselorID); err != nil {
+		t.Fatalf("setup createTestCounselor(%q) failed: %v", name, err)
+	}
+	return userID, counselorID
+}
+
+// createTestStudent inserts a user with a student profile assigned to counselorID (nil for none) and returns the user and student ids.
+func createTestStudent(t *testing.T, db *pgxpool.Pool, name string, counselorID *uuid.UUID) (uuid.UUID, uuid.UUID) {
+	t.Helper()
+
+	userID := createTestUser(t, db, name)
+	var studentID uuid.UUID
+	if err := db.QueryRow(context.Background(),
+		`INSERT INTO public.student (user_id, review_balance, counselor_id) VALUES ($1, 0, $2) RETURNING id`,
+		userID, counselorID).Scan(&studentID); err != nil {
+		t.Fatalf("setup createTestStudent(%q) failed: %v", name, err)
+	}
+	return userID, studentID
+}
