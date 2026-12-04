@@ -23,18 +23,15 @@ import {
   edit,
   isCategory,
   isStatus,
-  saveErrorMessage,
   wordCount,
   type ActivityFormValues,
 } from "./ExtracurricularShared";
-import { CategoryIcon, RequiredLabel, SectionCard, Toggle } from "./sections";
+import { CategoryIcon, SectionCard, Toggle } from "./sections";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useLeaveGuard } from "@/profile/use-leave-guard";
 
 const FORM_ID = "ec-activity-form";
-
-// The "Ready For College Application?" row above the Application Information card.
-export const readyToggleRowClass =
-  "flex items-center justify-between gap-4 rounded-xl border border-cream bg-white px-6 py-4";
 
 export const activityPageClass =
   "flex min-h-full flex-1 flex-col gap-4 bg-[#fbfaf7] px-6 py-12 font-host-grotesk md:px-[114px]";
@@ -57,6 +54,10 @@ interface ActivityFormProps {
   // Notes and achievements save on their own, so each page supplies them.
   achievements: ReactNode;
   notes: ReactNode;
+  // Ask before leaving the page while there's unsaved input.
+  warnBeforeLeaving?: boolean;
+  // Unsaved input the page holds outside this form, e.g. draft achievements.
+  hasUnsavedExtras?: boolean;
 }
 
 export default function ActivityForm({
@@ -72,20 +73,22 @@ export default function ActivityForm({
   onSubmit,
   achievements,
   notes,
+  warnBeforeLeaving = false,
+  hasUnsavedExtras = false,
 }: ActivityFormProps) {
   const [values, setValues] = useState(initialValues);
+  const changed =
+    hasUnsavedExtras ||
+    (Object.keys(initialValues) as (keyof ActivityFormValues)[]).some(
+      (key) => values[key] !== initialValues[key],
+    );
+  // Off while saving, so the redirect after a successful save isn't blocked.
+  const leaveGuard = useLeaveGuard(warnBeforeLeaving && changed && !isPending);
   const [formError, setFormError] = useState<string | null>(null);
-  // Required fields left blank on the last submit, so they can be outlined.
-  const [missing, setMissing] = useState<Set<RequiredField>>(new Set());
 
   const update = (patch: Partial<ActivityFormValues>) => {
     setValues((prev) => ({ ...prev, ...patch }));
     setFormError(null);
-    setMissing((prev) => {
-      const next = new Set(prev);
-      for (const key of Object.keys(patch)) next.delete(key as RequiredField);
-      return next.size === prev.size ? prev : next;
-    });
   };
 
   const words = wordCount(values.application_description);
@@ -97,24 +100,6 @@ export default function ActivityForm({
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const blank = REQUIRED_FIELDS.filter(
-      (field) => values[field].trim() === "",
-    );
-    if (blank.length > 0) {
-      setMissing(new Set(blank));
-      setFormError(
-        `Please fill in the required ${blank.length === 1 ? "field" : "fields"}: ${blank
-          .map((field) => FIELD_LABELS[field])
-          .join(", ")}.`,
-      );
-      document.getElementById(FIELD_IDS[blank[0]])?.focus();
-      return;
-    }
-    const rangeError = numberRangeError(values);
-    if (rangeError) {
-      setFormError(rangeError);
-      return;
-    }
     if (endsBeforeStart) {
       setFormError("End date can't be before the start date.");
       return;
@@ -176,8 +161,9 @@ export default function ActivityForm({
       )}
 
       <ErrorMessage
-        // Both are full sentences written for this form, so no "Couldn't save:" lead-in.
-        message={formError ?? (error ? saveErrorMessage(error) : null)}
+        error={error}
+        message={formError}
+        prefix={formError ? undefined : "Couldn't save"}
       />
 
       <div
@@ -191,21 +177,18 @@ export default function ActivityForm({
         <form
           id={FORM_ID}
           onSubmit={handleSubmit}
-          // Validation runs in handleSubmit so every missing field is named at once.
-          noValidate
           className="flex flex-col gap-2"
         >
           <h2 className={edit.cardTitle}>Details</h2>
           <div className="grid gap-x-4 gap-y-6 rounded-xl border border-cream bg-white p-6 md:grid-cols-3">
-            <Field id={FIELD_IDS.name} label={FIELD_LABELS.name} required>
+            <Field id="ec-name" label="Activity / Sport Name">
               <Input
-                id={FIELD_IDS.name}
+                id="ec-name"
                 className={edit.input}
                 placeholder="Activity Name"
                 value={values.name}
                 onChange={(e) => update({ name: e.target.value })}
                 required
-                aria-invalid={missing.has("name") || undefined}
               />
             </Field>
             <Field id="ec-role" label="Position">
@@ -218,20 +201,15 @@ export default function ActivityForm({
                 onChange={(e) => update({ leadership_role: e.target.value })}
               />
             </Field>
-            <Field
-              id={FIELD_IDS.organization}
-              label={FIELD_LABELS.organization}
-              required
-            >
+            <Field id="ec-org" label="Organization">
               <Input
-                id={FIELD_IDS.organization}
+                id="ec-org"
                 className={edit.input}
                 placeholder="Organization"
                 maxLength={100}
                 value={values.organization}
                 onChange={(e) => update({ organization: e.target.value })}
                 required
-                aria-invalid={missing.has("organization") || undefined}
               />
             </Field>
             <Field id="ec-hours" label="Hours Per Week">
@@ -247,10 +225,9 @@ export default function ActivityForm({
                 onChange={(e) => update({ hours_per_week: e.target.value })}
               />
             </Field>
-            <Field id="ec-type" label="Category" required>
+            <Field id="ec-type" label="Category">
               <NativeSelect
                 id="ec-type"
-                required
                 className={cn(edit.input, "pr-10")}
                 value={values.type}
                 onChange={(e) => {
@@ -278,10 +255,9 @@ export default function ActivityForm({
                 onChange={(e) => update({ weeks_per_year: e.target.value })}
               />
             </Field>
-            <Field id="ec-status" label="Status" required>
+            <Field id="ec-status" label="Status">
               <NativeSelect
                 id="ec-status"
-                required
                 className={cn(edit.input, "pr-10")}
                 value={values.status}
                 onChange={(e) => {
@@ -296,19 +272,14 @@ export default function ActivityForm({
                 ))}
               </NativeSelect>
             </Field>
-            <Field
-              id={FIELD_IDS.start_date}
-              label={FIELD_LABELS.start_date}
-              required
-            >
+            <Field id="ec-start" label="Start Date">
               <Input
-                id={FIELD_IDS.start_date}
+                id="ec-start"
                 type="date"
                 className={cn(edit.input, !values.start_date && edit.emptyDate)}
                 value={values.start_date}
                 onChange={(e) => update({ start_date: e.target.value })}
                 required
-                aria-invalid={missing.has("start_date") || undefined}
               />
             </Field>
             <Field id="ec-end" label="End Date (optional)">
@@ -347,125 +318,77 @@ export default function ActivityForm({
         </SectionCard>
       </div>
 
-      <div className={readyToggleRowClass}>
-        <span id="ec-ready-label" className="text-base leading-5 text-charcoal">
-          Ready For College Application?
-        </span>
-        <Toggle
-          labelledBy="ec-ready-label"
-          checked={values.ready_for_application}
-          onChange={(ready_for_application) =>
-            update({ ready_for_application })
-          }
-        />
-      </div>
+      <SectionCard icon={Paperclip} title="Application Information">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="ec-app-description" className={edit.label}>
+            Application description - up to {APPLICATION_WORD_LIMIT} words
+            (Common App)
+          </Label>
+          <Textarea
+            id="ec-app-description"
+            form={FORM_ID}
+            className={cn(edit.input, "min-h-[176px]")}
+            placeholder="Application Description"
+            value={values.application_description}
+            onChange={(e) =>
+              update({ application_description: e.target.value })
+            }
+            aria-invalid={overWordLimit || undefined}
+            aria-describedby="ec-app-word-count"
+          />
+          <p
+            id="ec-app-word-count"
+            className={cn(
+              "text-right text-xs text-[#303436]",
+              overWordLimit && "text-destructive",
+            )}
+          >
+            {words} / {APPLICATION_WORD_LIMIT} words
+          </p>
+        </div>
+        <hr className="border-cream" />
+        <div className="flex items-center justify-between gap-4 px-2 py-1">
+          <span
+            id="ec-ready-label"
+            className="text-base leading-5 text-charcoal"
+          >
+            Ready For College Application?
+          </span>
+          <Toggle
+            labelledBy="ec-ready-label"
+            checked={values.ready_for_application}
+            onChange={(ready_for_application) =>
+              update({ ready_for_application })
+            }
+          />
+        </div>
+      </SectionCard>
 
-      {/* Turning the toggle off only hides the card; the description is kept and still saved. */}
-      {values.ready_for_application && (
-        <SectionCard icon={Paperclip} title="Application Information">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="ec-app-description" className={edit.label}>
-              Application description - up to {APPLICATION_WORD_LIMIT} words
-              (Common App)
-            </Label>
-            <Textarea
-              id="ec-app-description"
-              form={FORM_ID}
-              className={cn(edit.input, "min-h-[176px]")}
-              placeholder="Application Description"
-              value={values.application_description}
-              onChange={(e) =>
-                update({ application_description: e.target.value })
-              }
-              aria-invalid={overWordLimit || undefined}
-              aria-describedby="ec-app-word-count"
-            />
-            <p
-              id="ec-app-word-count"
-              className={cn(
-                "text-right text-xs text-[#303436]",
-                overWordLimit && "text-destructive",
-              )}
-            >
-              {words} / {APPLICATION_WORD_LIMIT} words
-            </p>
-          </div>
-        </SectionCard>
-      )}
+      <ConfirmDialog
+        {...leaveGuard.dialog}
+        title="Exit without saving?"
+        description="Are you sure you want to leave? This extracurricular hasn't been saved, and anything you've entered will be lost."
+        confirmLabel="Exit Without Saving"
+        cancelLabel="Keep Editing"
+      />
     </div>
   );
-}
-
-// Category and Status always have a value, so only the free-text ones are checked.
-const REQUIRED_FIELDS = ["name", "organization", "start_date"] as const;
-type RequiredField = (typeof REQUIRED_FIELDS)[number];
-
-const FIELD_IDS: Record<RequiredField, string> = {
-  name: "ec-name",
-  organization: "ec-org",
-  start_date: "ec-start",
-};
-
-const FIELD_LABELS: Record<RequiredField, string> = {
-  name: "Activity / Sport Name",
-  organization: "Organization",
-  start_date: "Start Date",
-};
-
-// The form is noValidate, so the inputs' min/max aren't enforced by the browser.
-function numberRangeError(values: ActivityFormValues): string | null {
-  const ranges = [
-    {
-      value: values.hours_per_week,
-      label: "Hours Per Week",
-      max: 168,
-      whole: false,
-    },
-    // Stored as a smallint, so the API rejects decimals.
-    {
-      value: values.weeks_per_year,
-      label: "Weeks Per Year",
-      max: 52,
-      whole: true,
-    },
-  ];
-  for (const { value, label, max, whole } of ranges) {
-    if (value === "") continue;
-    const n = Number(value);
-    if (
-      Number.isNaN(n) ||
-      n < 0 ||
-      n > max ||
-      (whole && !Number.isInteger(n))
-    ) {
-      return `${label} must be ${whole ? "a whole number" : "a number"} between 0 and ${max}.`;
-    }
-  }
-  return null;
 }
 
 function Field({
   id,
   label,
-  required = false,
   children,
 }: {
   id: string;
   label: string;
-  required?: boolean;
   children: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-2 [&_[data-slot=native-select-wrapper]]:w-full">
-      {required ? (
-        <RequiredLabel htmlFor={id} className={edit.label}>
-          {label}
-        </RequiredLabel>
-      ) : (
-        <Label htmlFor={id} className={edit.label}>
-          {label}
-        </Label>
-      )}
+      <Label htmlFor={id} className={edit.label}>
+        {label}
+      </Label>
       {children}
     </div>
   );

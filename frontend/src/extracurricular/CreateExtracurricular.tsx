@@ -120,6 +120,8 @@ export default function CreateExtracurricular() {
       isPending={isPending || savingDrafts}
       error={error}
       onSubmit={handleSubmit}
+      warnBeforeLeaving
+      hasUnsavedExtras={achievements.items.length > 0 || notes.items.length > 0}
       achievements={
         <AchievementsSection store={achievements} showDiscardWhenIdle={false} />
       }
