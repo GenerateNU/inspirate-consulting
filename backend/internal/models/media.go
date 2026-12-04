@@ -134,14 +134,15 @@ type ListAccessibleMediaOutput struct {
 type MediaProgressStatus string
 
 const (
-	MediaProgressStarted   MediaProgressStatus = "started"
-	MediaProgressCompleted MediaProgressStatus = "completed"
+	MediaProgressStarted    MediaProgressStatus = "started"
+	MediaProgressCompleted  MediaProgressStatus = "completed"
+	MediaProgressIncomplete MediaProgressStatus = "incomplete"
 )
 
 type RecordMediaProgressInput struct {
 	ID   string `path:"id"`
 	Body struct {
-		Status MediaProgressStatus `json:"status" enum:"started,completed" doc:"started when the student opens the media; completed when they mark it done. Repeating a status keeps the original timestamp"`
+		Status MediaProgressStatus `json:"status" enum:"started,completed,incomplete" doc:"started when the student opens the media; completed when they mark it done; incomplete when they unmark it. Completing or unmarking also completes or reopens the student's tasks linked to the media. Repeating started or completed keeps the original timestamp"`
 	}
 }
 

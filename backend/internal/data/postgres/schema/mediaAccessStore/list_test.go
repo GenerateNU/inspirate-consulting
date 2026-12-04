@@ -170,11 +170,11 @@ func TestListAccessibleMedia_ProgressAndDueDate(t *testing.T) {
 	// another student's todo for the same media, created last, must not count
 	createTestMediaTodo(t, db, otherStudentID, withTodos, latestAssigned.Add(48*time.Hour), false)
 
-	if _, err := repo.RecordMediaProgress(ctx, studentID, withTodos, true); err != nil {
+	if _, err := repo.RecordMediaProgress(ctx, studentID, withTodos, models.MediaProgressCompleted); err != nil {
 		t.Fatalf("setup RecordMediaProgress failed: %v", err)
 	}
 	// the other student's progress must not leak into this student's list
-	if _, err := repo.RecordMediaProgress(ctx, otherStudentID, noTodos, true); err != nil {
+	if _, err := repo.RecordMediaProgress(ctx, otherStudentID, noTodos, models.MediaProgressCompleted); err != nil {
 		t.Fatalf("setup RecordMediaProgress failed: %v", err)
 	}
 

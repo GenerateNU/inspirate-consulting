@@ -281,7 +281,7 @@ func TestRoute_RecordMediaProgress(t *testing.T) {
 		t.Parallel()
 
 		mockRepo := mocks.NewMediaAccessRepository(t)
-		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, false).Return(&models.MediaAccess{
+		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, models.MediaProgressStarted).Return(&models.MediaAccess{
 			ID: uuid.NewString(), StudentID: studentID.String(), MediaID: mediaID, StartedAt: &now,
 		}, nil)
 
@@ -301,7 +301,7 @@ func TestRoute_RecordMediaProgress(t *testing.T) {
 		t.Parallel()
 
 		mockRepo := mocks.NewMediaAccessRepository(t)
-		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, true).Return(&models.MediaAccess{
+		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, models.MediaProgressCompleted).Return(&models.MediaAccess{
 			ID: uuid.NewString(), StudentID: studentID.String(), MediaID: mediaID, StartedAt: &now, CompletedAt: &now,
 		}, nil)
 
@@ -312,11 +312,26 @@ func TestRoute_RecordMediaProgress(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 	})
 
+	t.Run("incomplete", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewMediaAccessRepository(t)
+		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, models.MediaProgressIncomplete).Return(&models.MediaAccess{
+			ID: uuid.NewString(), StudentID: studentID.String(), MediaID: mediaID, StartedAt: &now,
+		}, nil)
+
+		app, err := setupMediaAccessTestApp(mockRepo)
+		require.NoError(t, err)
+
+		resp, _ := doRequest(t, app, http.MethodPost, "/media/"+mediaID+"/progress", map[string]any{"status": "incomplete"}, idHeaders)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+	})
+
 	t.Run("student without access gets 404", func(t *testing.T) {
 		t.Parallel()
 
 		mockRepo := mocks.NewMediaAccessRepository(t)
-		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, false).
+		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, models.MediaProgressStarted).
 			Return(nil, errs.NotFound("media", "id", mediaID))
 
 		app, err := setupMediaAccessTestApp(mockRepo)

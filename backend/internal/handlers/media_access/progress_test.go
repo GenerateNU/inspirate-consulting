@@ -31,7 +31,7 @@ func TestHandler_RecordMediaProgress(t *testing.T) {
 
 		expected := &models.MediaAccess{ID: uuid.NewString(), StudentID: studentID.String(), MediaID: mediaID, StartedAt: &now}
 		mockRepo := mocks.NewMediaAccessRepository(t)
-		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, false).Return(expected, nil)
+		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, models.MediaProgressStarted).Return(expected, nil)
 
 		handler := NewHandler(mockRepo, nil)
 		res, err := handler.RecordMediaProgress(ctx, mediaID, models.MediaProgressStarted)
@@ -45,10 +45,24 @@ func TestHandler_RecordMediaProgress(t *testing.T) {
 
 		expected := &models.MediaAccess{ID: uuid.NewString(), StudentID: studentID.String(), MediaID: mediaID, StartedAt: &now, CompletedAt: &now}
 		mockRepo := mocks.NewMediaAccessRepository(t)
-		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, true).Return(expected, nil)
+		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, models.MediaProgressCompleted).Return(expected, nil)
 
 		handler := NewHandler(mockRepo, nil)
 		res, err := handler.RecordMediaProgress(ctx, mediaID, models.MediaProgressCompleted)
+
+		assert.NoError(t, err)
+		assert.Equal(t, expected, res)
+	})
+
+	t.Run("incomplete clears completion", func(t *testing.T) {
+		t.Parallel()
+
+		expected := &models.MediaAccess{ID: uuid.NewString(), StudentID: studentID.String(), MediaID: mediaID, StartedAt: &now}
+		mockRepo := mocks.NewMediaAccessRepository(t)
+		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, models.MediaProgressIncomplete).Return(expected, nil)
+
+		handler := NewHandler(mockRepo, nil)
+		res, err := handler.RecordMediaProgress(ctx, mediaID, models.MediaProgressIncomplete)
 
 		assert.NoError(t, err)
 		assert.Equal(t, expected, res)
@@ -61,7 +75,7 @@ func TestHandler_RecordMediaProgress(t *testing.T) {
 		// so a student can't record progress on someone else's access row
 		otherStudentID := uuid.New()
 		mockRepo := mocks.NewMediaAccessRepository(t)
-		mockRepo.On("RecordMediaProgress", mock.Anything, otherStudentID.String(), mediaID, false).
+		mockRepo.On("RecordMediaProgress", mock.Anything, otherStudentID.String(), mediaID, models.MediaProgressStarted).
 			Return(&models.MediaAccess{StudentID: otherStudentID.String()}, nil)
 
 		handler := NewHandler(mockRepo, nil)
@@ -103,7 +117,7 @@ func TestHandler_RecordMediaProgress(t *testing.T) {
 		t.Parallel()
 
 		mockRepo := mocks.NewMediaAccessRepository(t)
-		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, false).
+		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, models.MediaProgressStarted).
 			Return(nil, errs.NotFound("media", "id", mediaID))
 
 		handler := NewHandler(mockRepo, nil)
@@ -119,7 +133,7 @@ func TestHandler_RecordMediaProgress(t *testing.T) {
 		t.Parallel()
 
 		mockRepo := mocks.NewMediaAccessRepository(t)
-		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, true).
+		mockRepo.On("RecordMediaProgress", mock.Anything, studentID.String(), mediaID, models.MediaProgressCompleted).
 			Return(nil, errors.New("database error"))
 
 		handler := NewHandler(mockRepo, nil)

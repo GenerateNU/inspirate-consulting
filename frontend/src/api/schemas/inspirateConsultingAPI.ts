@@ -1303,14 +1303,14 @@ export const UpdateMediaResponse = /*#__PURE__*/ zod.object({
 
 
 /**
- * Mark media as started (student opened it) or completed (student marked it done). Idempotent
+ * Mark media as started (student opened it), completed (student marked it done) or incomplete (student unmarked it). Completing or unmarking also completes or reopens the student's tasks linked to the media
  */
 export const RecordMediaProgressParams = /*#__PURE__*/ zod.object({
   "id": /*#__PURE__*/ zod.string()
 })
 
 export const RecordMediaProgressBody = /*#__PURE__*/ zod.object({
-  "status": /*#__PURE__*/ zod.enum(['started', 'completed']).check(/*#__PURE__*/ zod.describe('started when the student opens the media; completed when they mark it done. Repeating a status keeps the original timestamp'))
+  "status": /*#__PURE__*/ zod.enum(['started', 'completed', 'incomplete']).check(/*#__PURE__*/ zod.describe('started when the student opens the media; completed when they mark it done; incomplete when they unmark it. Completing or unmarking also completes or reopens the student\'s tasks linked to the media. Repeating started or completed keeps the original timestamp'))
 })
 
 export const RecordMediaProgressResponse = /*#__PURE__*/ zod.object({

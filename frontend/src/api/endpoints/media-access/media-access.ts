@@ -388,7 +388,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 }
 
 /**
- * Mark media as started (student opened it) or completed (student marked it done). Idempotent
+ * Mark media as started (student opened it), completed (student marked it done) or incomplete (student unmarked it). Completing or unmarking also completes or reopens the student's tasks linked to the media
  */
 export const recordMediaProgress = async (id: string,
     recordMediaProgressInputBody: NonReadonly<RecordMediaProgressInputBody>, options?: RequestInit): Promise<MediaAccess> => {

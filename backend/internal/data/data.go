@@ -189,7 +189,7 @@ type MediaAccessRepository interface {
 	ListAccessibleMedia(ctx context.Context, studentID string, query string, threshold float64, limit int, offset int) ([]models.AccessibleMedia, error)
 	HasMediaAccess(ctx context.Context, studentID string, mediaID string) (bool, error)
 	HasS3KeyAccess(ctx context.Context, studentID string, s3Key string) (bool, error)
-	RecordMediaProgress(ctx context.Context, studentID string, mediaID string, completed bool) (*models.MediaAccess, error)
+	RecordMediaProgress(ctx context.Context, studentID string, mediaID string, status models.MediaProgressStatus) (*models.MediaAccess, error)
 	GetMediaAccessStudentID(ctx context.Context, id string) (uuid.UUID, error)
 }
 

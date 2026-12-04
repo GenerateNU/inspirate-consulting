@@ -10,6 +10,6 @@ import type { RecordMediaProgressInputBodyStatus } from './recordMediaProgressIn
 export interface RecordMediaProgressInputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
-  /** started when the student opens the media; completed when they mark it done. Repeating a status keeps the original timestamp */
+  /** started when the student opens the media; completed when they mark it done; incomplete when they unmark it. Completing or unmarking also completes or reopens the student's tasks linked to the media. Repeating started or completed keeps the original timestamp */
   status: RecordMediaProgressInputBodyStatus;
 }
