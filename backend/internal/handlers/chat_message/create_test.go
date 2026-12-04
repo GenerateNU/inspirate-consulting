@@ -30,7 +30,8 @@ func TestHandler_CreateChatMessage(t *testing.T) {
 
 	senderID := uuid.New()
 	recipientID := uuid.New()
-	ctx := auth.WithUserID(context.Background(), senderID)
+	// counselors can message anyone, so these cases skip the recipient role lookup
+	ctx := auth.WithCounselorID(auth.WithUserID(context.Background(), senderID), uuid.New())
 	body := models.CreateChatMessageRequestBody{RecipientID: recipientID, Message: "Hi there"}
 
 	t.Run("success", func(t *testing.T) {

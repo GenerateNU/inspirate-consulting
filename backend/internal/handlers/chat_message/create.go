@@ -19,6 +19,15 @@ func (h *Handler) CreateChatMessage(ctx context.Context, body models.CreateChatM
 	if strings.TrimSpace(body.Message) == "" {
 		return nil, errs.BadRequest("message cannot be blank")
 	}
+	if _, ok := messagingCounselorID(ctx); !ok {
+		role, err := h.ChatMessageRepository.GetUserRole(ctx, body.RecipientID)
+		if err != nil {
+			return nil, err
+		}
+		if role != models.CounselorRole {
+			return nil, errs.Forbidden("students can only message counselors")
+		}
+	}
 
 	return h.ChatMessageRepository.CreateChatMessage(ctx, senderID, body)
 }

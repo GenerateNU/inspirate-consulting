@@ -94,3 +94,29 @@ type MarkChatReadInput struct {
 }
 
 type MarkChatReadOutput struct{}
+
+// Someone the current user is allowed to message.
+type ChatContact struct {
+	UserID uuid.UUID `json:"user_id"`
+	Name   string    `json:"name"`
+	PfpKey *string   `json:"pfp_key"`
+	Role   Role      `json:"role" enum:"student,counselor"`
+}
+
+type ListChatContactsParams struct {
+	UserID      uuid.UUID
+	CounselorID *uuid.UUID
+	StudentID   *uuid.UUID
+	Query       string
+	Threshold   float64
+	Limit       int
+}
+
+type ListChatContactsInput struct {
+	Query string `query:"q" required:"false" maxLength:"200" doc:"Name to search for; omit to get suggestions"`
+	Limit int    `query:"limit" default:"20" minimum:"1" maximum:"50"`
+}
+
+type ListChatContactsOutput struct {
+	Body []ChatContact
+}

@@ -36,7 +36,8 @@ func TestRoute_CreateChatMessage(t *testing.T) {
 
 	userID := uuid.New()
 	recipientID := uuid.New()
-	headers := map[string]string{"X-User-ID": userID.String()}
+	// counselors can message anyone, so these cases never look up the recipient's role
+	headers := map[string]string{"X-User-ID": userID.String(), "X-Counselor-ID": uuid.New().String()}
 	payload := map[string]any{"recipient_id": recipientID, "message": "Hello"}
 
 	t.Run("success", func(t *testing.T) {
