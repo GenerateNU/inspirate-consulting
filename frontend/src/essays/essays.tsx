@@ -257,6 +257,20 @@ export default function Essay() {
   );
 }
 
+// only Google Docs documents, e.g. https://docs.google.com/document/d/<id>/edit
+function isGoogleDocLink(value: string) {
+  try {
+    const url = new URL(value.trim());
+    return (
+      url.protocol === "https:" &&
+      url.hostname === "docs.google.com" &&
+      /^\/document\/(u\/\d+\/)?d\/[\w-]+/.test(url.pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
 function NewEssayForm({
   studentId,
   groups,
@@ -280,6 +294,7 @@ function NewEssayForm({
   // an essay always needs a section to live in - either a folder or a
   // target college, which gets its own section automatically
   const [needsSection, setNeedsSection] = useState(false);
+  const [badLink, setBadLink] = useState(false);
 
   // general prompts when no college is picked, that college's prompts once one is
   const matchingPrompts = Object.values(prompts).filter(
@@ -289,6 +304,10 @@ function NewEssayForm({
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!isGoogleDocLink(link)) {
+      setBadLink(true);
+      return;
+    }
     if (!groupId && !collegeId) {
       setNeedsSection(true);
       return;
@@ -336,9 +355,20 @@ function NewEssayForm({
           id="essay-link"
           required
           type="url"
-          placeholder="https://docs.google.com/..."
+          placeholder="https://docs.google.com/document/d/..."
           value={link}
-          onChange={(e) => setLink(e.target.value)}
+          aria-invalid={badLink || undefined}
+          onChange={(e) => {
+            setLink(e.target.value);
+            setBadLink(false);
+          }}
+        />
+        <ErrorMessage
+          message={
+            badLink
+              ? "Enter a Google Doc link (https://docs.google.com/document/...)."
+              : undefined
+          }
         />
       </div>
       <div className="flex flex-col gap-2">
