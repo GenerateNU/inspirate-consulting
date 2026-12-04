@@ -5,6 +5,8 @@ import type { ApiError } from "../../api/client";
 import type { GlobalCollege } from "../../api/models";
 import arrowLeftIcon from "@/assets/college/arrow-left.svg";
 import { cn } from "@/lib/utils";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useLeaveGuard } from "@/profile/use-leave-guard";
 import { useCollegeFromRoute } from "../utils/use-college-from-route";
 import { cycleDateLabel, cycleLabel } from "../utils/shared";
 import CyclesEditor, { editorCycleOrder } from "./cycles-editor";
@@ -46,20 +48,34 @@ function Panel({
   );
 }
 
-// header row: back arrow, school name, and the page's buttons on the right
-function Header({ title, actions }: { title: ReactNode; actions?: ReactNode }) {
+// header row: back arrow, school name, and the page's buttons on the right.
+// The edit form leaves the arrow out (Discard and Save are the ways out) but
+// keeps its space so the title stays lined up with the form below.
+function Header({
+  title,
+  actions,
+  showBack = true,
+}: {
+  title: ReactNode;
+  actions?: ReactNode;
+  showBack?: boolean;
+}) {
   const navigate = useNavigate();
   return (
     <div className="flex w-full items-start gap-9">
-      <button
-        type="button"
-        data-slot="icon-button"
-        aria-label="Back to colleges"
-        onClick={() => navigate("/counselor-college-list")}
-        className="shrink-0 rounded-md hover:bg-black/5"
-      >
-        <img src={arrowLeftIcon} alt="" width={32} height={32} />
-      </button>
+      {showBack ? (
+        <button
+          type="button"
+          data-slot="icon-button"
+          aria-label="Back to colleges"
+          onClick={() => navigate("/counselor-college-list")}
+          className="shrink-0 rounded-md hover:bg-black/5"
+        >
+          <img src={arrowLeftIcon} alt="" width={32} height={32} />
+        </button>
+      ) : (
+        <span aria-hidden className="size-8 shrink-0 max-lg:hidden" />
+      )}
       <h1 className="min-w-0 flex-1 truncate font-jakarta text-2xl leading-[normal] font-bold text-charcoal">
         {title}
       </h1>
@@ -194,6 +210,8 @@ export function SchoolEditor({
   onDiscard: () => void;
 }) {
   const form = useCollegeEditForm(college, onSaved);
+  // Off while saving, so the redirect after a successful save isn't blocked.
+  const leaveGuard = useLeaveGuard(form.changed && !form.saving);
 
   return (
     <form
@@ -205,13 +223,14 @@ export function SchoolEditor({
     >
       <Header
         title={college?.school_name ?? "Add College"}
+        showBack={false}
         actions={
           <>
             <button
               type="button"
               data-slot="secondary-action"
               disabled={form.saving}
-              onClick={onDiscard}
+              onClick={() => leaveGuard.guard(onDiscard)}
               className={secondaryButtonClassName}
             >
               Discard
@@ -292,6 +311,14 @@ export function SchoolEditor({
           </Panel>
         )}
       </div>
+
+      <ConfirmDialog
+        {...leaveGuard.dialog}
+        title="Discard without saving?"
+        description="Are you sure you want to discard without saving? Your changes to this college will be lost."
+        confirmLabel="Discard Changes"
+        cancelLabel="Keep Editing"
+      />
     </form>
   );
 }
