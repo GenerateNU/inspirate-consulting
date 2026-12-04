@@ -1,18 +1,10 @@
-import { Link } from "react-router-dom";
-import {
-  ArrowLeft,
-  ChevronRight,
-  Goal,
-  Palette,
-  Paperclip,
-  StickyNote,
-  Trophy,
-} from "lucide-react";
+import type { ReactNode } from "react";
+import { Goal, Paperclip, StickyNote, Trophy } from "lucide-react";
 import { cn } from "cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { InlineSkeleton, skeletonTint } from "@/components/loading-skeletons";
 import { activityPageClass } from "./ActivityForm";
-import { CategoryIcon, SectionCard } from "./sections";
+import { ActivityHeader, SectionCard } from "./sections";
 import { edit } from "./ExtracurricularShared";
 
 const bar = (className: string) => cn(skeletonTint, className);
@@ -22,28 +14,17 @@ interface ActivitySkeletonProps {
   backLabel: string;
 }
 
-// breadcrumb and title row shared by the view and edit placeholders
-function ActivityHeaderSkeleton({ backTo, backLabel }: ActivitySkeletonProps) {
+// header row shared by the view and edit placeholders
+function ActivityHeaderSkeleton({
+  actions,
+  ...props
+}: ActivitySkeletonProps & { actions?: ReactNode }) {
   return (
-    <>
-      <nav
-        aria-label="Breadcrumb"
-        className="flex items-center gap-2 text-xs text-[#303436]"
-      >
-        <Link to={backTo} className="flex items-center gap-2 hover:underline">
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          {backLabel}
-        </Link>
-        <ChevronRight className="size-4" aria-hidden="true" />
-        <InlineSkeleton className="h-4 w-24" />
-      </nav>
-      <div className="flex min-w-0 items-center gap-6">
-        <CategoryIcon icon={Palette} />
-        <h1 className={edit.pageTitle}>
-          <InlineSkeleton className="h-9 w-72 max-w-full" />
-        </h1>
-      </div>
-    </>
+    <ActivityHeader
+      {...props}
+      title={<InlineSkeleton className="h-9 w-72 max-w-full" />}
+      actions={actions}
+    />
   );
 }
 
@@ -106,12 +87,10 @@ export function ActivityViewSkeleton(props: ActivitySkeletonProps) {
 export function ActivityFormSkeleton(props: ActivitySkeletonProps) {
   return (
     <div className={activityPageClass}>
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <ActivityHeaderSkeleton {...props} />
-        </div>
-        <Skeleton className={bar("h-10 w-24 self-end rounded-lg")} />
-      </div>
+      <ActivityHeaderSkeleton
+        {...props}
+        actions={<Skeleton className={bar("h-10 w-24 rounded-lg")} />}
+      />
       <div
         role="status"
         aria-label="Loading extracurricular"

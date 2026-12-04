@@ -1,0 +1,50 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { Palette } from "lucide-react";
+
+import arrowLeftIcon from "@/assets/college/arrow-left.svg";
+import { cn } from "cn";
+import { edit } from "../ExtracurricularShared";
+import { CategoryIcon } from "./SectionCard";
+
+interface ActivityHeaderProps {
+  title: ReactNode;
+  backTo: string;
+  // where the back arrow goes, read out as "Back to <backLabel>"
+  backLabel: string;
+  showTitleIcon?: boolean;
+  // shown right after the title, e.g. the Edit pencil
+  titleAction?: ReactNode;
+  // the page's buttons on the right, e.g. Save
+  actions?: ReactNode;
+}
+
+// header row: back arrow, category icon, title, and the page's buttons
+export function ActivityHeader({
+  title,
+  backTo,
+  backLabel,
+  showTitleIcon = true,
+  titleAction,
+  actions,
+}: ActivityHeaderProps) {
+  return (
+    <div className="flex w-full min-w-0 items-center gap-9 max-lg:gap-4">
+      <Link
+        to={backTo}
+        aria-label={`Back to ${backLabel}`}
+        className="shrink-0 rounded-md hover:bg-black/5 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+      >
+        <img src={arrowLeftIcon} alt="" width={32} height={32} />
+      </Link>
+      <div className="flex min-w-0 flex-1 items-center gap-4">
+        <div className="flex min-w-0 items-center gap-6">
+          {showTitleIcon && <CategoryIcon icon={Palette} />}
+          <h1 className={cn(edit.pageTitle, "truncate")}>{title}</h1>
+        </div>
+        {titleAction}
+      </div>
+      {actions}
+    </div>
+  );
+}

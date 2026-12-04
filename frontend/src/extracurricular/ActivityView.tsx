@@ -2,15 +2,12 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowLeft,
   Building2,
   Calendar,
   CalendarCheck,
   CalendarDays,
-  ChevronRight,
   CircleCheck,
   Goal,
-  Palette,
   Paperclip,
   Pencil,
   SquareUser,
@@ -26,7 +23,7 @@ import ApplicationDescriptionEditor from "./ApplicationDescriptionEditor";
 import { activityPageClass, readyToggleRowClass } from "./ActivityForm";
 import {
   AchievementTile,
-  CategoryIcon,
+  ActivityHeader,
   NoteRow,
   SectionCard,
   Toggle,
@@ -81,38 +78,22 @@ export default function ActivityView({
 
   return (
     <div className={activityPageClass}>
-      <nav
-        aria-label="Breadcrumb"
-        className="flex min-w-0 items-center gap-2 text-xs text-[#303436]"
-      >
-        <Link
-          to={backTo}
-          className="flex shrink-0 items-center gap-2 hover:underline"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          {backLabel}
-        </Link>
-        <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
-        <span aria-current="page" className="truncate">
-          {item.name}
-        </span>
-      </nav>
-
-      <div className="flex min-w-0 items-center gap-4">
-        <div className="flex min-w-0 items-center gap-6">
-          <CategoryIcon icon={Palette} />
-          <h1 className={cn(edit.pageTitle, "truncate")}>{item.name}</h1>
-        </div>
-        {editTo && (
-          <Link
-            to={editTo}
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-charcoal hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-            aria-label={`Edit ${item.name}`}
-          >
-            <Pencil className="size-6" aria-hidden="true" />
-          </Link>
-        )}
-      </div>
+      <ActivityHeader
+        title={item.name}
+        backTo={backTo}
+        backLabel={backLabel}
+        titleAction={
+          editTo && (
+            <Link
+              to={editTo}
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-charcoal hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+              aria-label={`Edit ${item.name}`}
+            >
+              <Pencil className="size-6" aria-hidden="true" />
+            </Link>
+          )
+        }
+      />
 
       <h2 className={edit.cardTitle}>Details</h2>
       <dl className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
