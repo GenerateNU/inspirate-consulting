@@ -15,6 +15,25 @@ import { SelectField } from "@/profile/components/select-field";
 import { TextField } from "@/profile/components/text-field";
 import { AuthButton, AuthCard, AuthFooter } from "@/login/auth-card";
 
+// Mirrors the backend's passwordclient.Validate rules, so users see what's
+// wrong instead of a generic 422.
+const PASSWORD_MIN_LENGTH = 8;
+
+const passwordProblem = (password: string): string | undefined => {
+  const missing = [
+    !/\d/.test(password) && "a number",
+    !/\p{Lu}/u.test(password) && "an uppercase letter",
+    !/\p{Ll}/u.test(password) && "a lowercase letter",
+  ].filter(Boolean);
+  const tooShort = password.length < PASSWORD_MIN_LENGTH;
+  if (!tooShort && missing.length === 0) return undefined;
+
+  const problems: string[] = [];
+  if (tooShort) problems.push(`be at least ${PASSWORD_MIN_LENGTH} characters`);
+  if (missing.length > 0) problems.push(`include ${missing.join(", ")}`);
+  return `Password must ${problems.join(" and ")}.`;
+};
+
 // Reached from the onboarding email, from forgot password, or via the
 // auth-context redirect gate once a user logs in with a temp password.
 export default function ClaimAccount() {
@@ -46,6 +65,7 @@ function ActivateAccount({
   const [email, setEmail] = useState<string | null>(null);
   const [tempPassword, setTempPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string>();
   const [error, setError] = useState<unknown>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -57,6 +77,9 @@ function ActivateAccount({
   const handleSubmit = async (event: React.SubmitEvent<HTMLElement>) => {
     event.preventDefault();
     setError(null);
+    const problem = passwordProblem(newPassword);
+    setPasswordError(problem);
+    if (problem) return;
     setIsSubmitting(true);
     try {
       await loginUser({ data: { email: emailValue, password: tempPassword } });
@@ -108,7 +131,11 @@ function ActivateAccount({
             type="password"
             autoComplete="new-password"
             value={newPassword}
-            onChange={setNewPassword}
+            onChange={(value) => {
+              setNewPassword(value);
+              if (passwordError) setPasswordError(passwordProblem(value));
+            }}
+            error={passwordError}
             required
           />
         </div>
