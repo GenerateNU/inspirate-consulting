@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import type { ExtracurricularDetail } from "../api/models";
 import { cn } from "cn";
+import { ErrorMessage } from "@/components/ui/error-message";
 import { activityPageClass, readyToggleRowClass } from "./ActivityForm";
 import {
   AchievementTile,
@@ -49,6 +50,11 @@ interface ActivityViewProps {
   backTo: string;
   backLabel: string;
   editTo?: string;
+  // Makes the "Ready For College Application?" switch clickable; leave out
+  // for a read-only view.
+  onReadyChange?: (ready: boolean) => void;
+  readyPending?: boolean;
+  readyError?: unknown;
 }
 
 export default function ActivityView({
@@ -56,6 +62,9 @@ export default function ActivityView({
   backTo,
   backLabel,
   editTo,
+  onReadyChange,
+  readyPending = false,
+  readyError,
 }: ActivityViewProps) {
   const achievements = byNewest(item.achievements, (a) => a.entry_date);
   const notes = byNewest(item.notes, (n) => n.created_at);
@@ -172,8 +181,11 @@ export default function ActivityView({
         <Toggle
           labelledBy="ec-view-ready-label"
           checked={item.ready_for_application}
+          onChange={onReadyChange}
+          disabled={readyPending}
         />
       </div>
+      <ErrorMessage error={readyError} prefix="Couldn't save" />
 
       {item.ready_for_application && (
         <SectionCard icon={Paperclip} title="Application Information">
