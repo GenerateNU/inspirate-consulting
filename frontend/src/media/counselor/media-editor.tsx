@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import type { Media } from "../../api/models";
@@ -23,8 +23,25 @@ export default function MediaEditor({ media, onSaved }: MediaEditorProps) {
   const navigate = useNavigate();
   const form = useMediaEditForm(media, onSaved);
   const [confirmingExit, setConfirmingExit] = useState(false);
+  const errorRef = useRef<HTMLDivElement>(null);
 
   const exit = () => navigate(-1);
+  const saveLabel = form.saving
+    ? "Saving..."
+    : media
+      ? "Save Module"
+      : "Publish Module";
+
+  // the error shows at the top of the form, so bring it into view when the
+  // bottom button was the one pressed
+  useEffect(() => {
+    if (form.validationError || form.error) {
+      errorRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+    }
+  }, [form.validationError, form.error]);
 
   return (
     <form
@@ -49,19 +66,31 @@ export default function MediaEditor({ media, onSaved }: MediaEditorProps) {
       />
 
       <MediaPageBody>
-        <ErrorMessage
-          message={form.validationError}
-          error={form.error}
-          prefix={
-            form.validationError
-              ? undefined
-              : media
-                ? "Couldn't save"
-                : "Couldn't publish"
-          }
-        />
+        <div ref={errorRef} className="scroll-mt-6 empty:hidden">
+          <ErrorMessage
+            message={form.validationError}
+            error={form.error}
+            prefix={
+              form.validationError
+                ? undefined
+                : media
+                  ? "Couldn't save"
+                  : "Couldn't publish"
+            }
+          />
+        </div>
         <DetailsCard form={form} />
         <VideoCard form={form} />
+        {/* same as the header's button, so a long form doesn't need a scroll back up */}
+        <div className="flex justify-end">
+          <Button
+            type="submit"
+            disabled={form.saving}
+            className={primaryButtonClassName}
+          >
+            {saveLabel}
+          </Button>
+        </div>
       </MediaPageBody>
 
       <ExitDialog
