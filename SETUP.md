@@ -21,6 +21,7 @@ Start Docker before running any Supabase command.
 
 Huma, Fiber, pgx, React, Vite, Orval, and the other code libraries do **not**
 need to be installed globally. The next step downloads the versions used in
+this project.
 
 ## 2. Install Project Dependencies
 
@@ -46,7 +47,7 @@ cd ..
 Create your local environment file:
 
 ```sh
-cp .env.example .env
+cp -n .env.example .env   # does not replace an existing .env
 ```
 
 The backend requires values for:
@@ -57,22 +58,28 @@ The backend requires values for:
 The example file also contains optional application URLs and database settings.
 Never commit `.env`; it contains credentials.
 
-For local development, the next step's `supabase status` command prints the
-database URL and Supabase keys. Use those values to fill in `.env`. A local
-database normally uses port `54322` and `DB_SSLMODE=disable`.
-
-The Go application reads variables from the process environment; it does not
-load `.env` automatically. Before running the backend directly, export the file
-from the repository root:
+For local development, use these values:
 
 ```sh
-set -a
-source .env
-set +a
+DB_HOST=127.0.0.1
+DB_PORT=54322
+DB_USER=postgres
+DB_PASSWORD=postgres
+DB_NAME=postgres
+DB_SSLMODE=disable
+SUPABASE_URL=http://127.0.0.1:54321
 ```
 
-Set `TEST_MODE=true` locally if you need to call protected endpoints without a
-JWT. Do not enable test mode in a deployed environment.
+After starting the database in step 4, run `supabase status -o env` from
+`backend/internal/supabase`. Copy `ANON_KEY` to `SUPABASE_ANON_KEY` and
+`SERVICE_ROLE_KEY` to `SUPABASE_SERVICE_ROLE_KEY`.
+
+The Go application does not load `.env` itself. Step 5 shows how to load it.
+
+Leave `TEST_MODE` unset. Setting it to `true` turns off the normal login checks,
+so anyone who can reach the backend can use protected endpoints. It is only for
+developers testing the API on their own computer. Never use it in a deployed
+environment.
 
 ## 4. Start the Local Database
 
@@ -81,14 +88,19 @@ Supabase runs PostgreSQL and its supporting services in Docker:
 ```sh
 cd backend/internal/supabase
 supabase start
-supabase status
-supabase db reset
+supabase migration up
+supabase status -o env
 cd ../../..
 ```
 
-`supabase db reset` deletes local database data and applies every migration. It
-does not reset the hosted production database. Open Supabase Studio at
+`supabase migration up` applies any new migrations without resetting the
+database. A migration can still change or remove data, so review new migrations
+first if your local data matters. Open Supabase Studio at
 [http://127.0.0.1:54323](http://127.0.0.1:54323) to inspect local tables.
+
+> **Warning:** `supabase db reset` and `make db-reset` erase **all** local data,
+> including login accounts, then rebuild the database from the migrations and
+> seed files. You don't need either one for normal setup.
 
 See the [Supabase guide](backend/internal/supabase/README.md) before creating or
 deploying migrations.
@@ -99,22 +111,22 @@ Use two terminal windows so the backend and frontend can keep running together.
 
 ### Terminal 1: Backend
 
-Load `.env`, enter the Go `main` package, and run it:
+From the repository root, load `.env` and start the backend:
 
 ```sh
-cd backend
 set -a
 source .env
 set +a
-cd backend/cmd
-go run .
+cd backend
+go run ./cmd
 ```
+
+If you have `make`, you can run `make dev` from `backend` instead. It loads the
+settings for you, using `backend/.env` if it exists and the root `.env` if not.
 
 The API listens on [http://localhost:8080](http://localhost:8080) by default.
 Huma's interactive API documentation is available at
 [http://localhost:8080/docs](http://localhost:8080/docs).
-
-You can also run the backend from the `backend` directory with `go run ./cmd`.
 
 ### Terminal 2: Frontend
 
@@ -128,6 +140,11 @@ Vite prints the frontend URL, normally
 
 Stop either development server with `Ctrl+C`. Stop local Supabase from its
 directory with `supabase stop`.
+
+### Create Accounts to Log In With
+
+To create a local counselor and student, follow the instructions at the top of
+[`create-local-users.sh`](backend/scripts/create-local-users.sh).
 
 ## Useful Commands
 
@@ -161,11 +178,13 @@ already be running and `DB_HOST` must be reachable from the backend container.
 ## Common Problems
 
 - **The backend reports a missing environment variable:** load `.env` in the
-	same terminal before `go run .`.
+	same terminal before `go run ./cmd`, as shown in step 5.
 - **The backend cannot connect to PostgreSQL:** make sure Docker is running,
 	check `supabase status`, and compare its values with `.env`.
-- **No tables appear in Studio:** run `supabase db reset`, check the command for
-	migration errors, and refresh Studio.
+- **No tables appear in Studio:** run `supabase migration up` from
+	`backend/internal/supabase`, check the output for errors, and refresh Studio.
+	As a last resort, `supabase db reset` rebuilds the database but erases all
+	local data.
 - **Supabase rejects keys in `config.toml`:** update the Supabase CLI. Older CLI
 	versions may not understand a config generated by a newer version.
 - **A port is already in use:** stop the process using ports `8080`, `5173`, or
