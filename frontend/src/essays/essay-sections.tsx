@@ -179,7 +179,7 @@ function EssaySection({
   return (
     <Collapsible open={open} onOpenChange={setOpen} asChild>
       <div className="overflow-hidden rounded-md border border-cream">
-        <CollapsibleTrigger className="relative flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 bg-muted py-3 pr-4 pl-5 text-left hover:bg-accent">
+        <CollapsibleTrigger className="relative flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 bg-lightest-green py-3 pr-4 pl-5 text-left hover:bg-accent">
           {flagged && (
             <span
               aria-hidden="true"

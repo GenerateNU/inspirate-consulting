@@ -149,7 +149,7 @@ export default function Essay() {
 
   return (
     <>
-      <div className="flex-1 bg-muted/40 px-4 py-8">
+      <div className="flex-1 bg-off-white px-4 py-8">
         <div className="mx-auto flex max-w-5xl flex-col gap-6">
           <Card className="gap-6 p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
