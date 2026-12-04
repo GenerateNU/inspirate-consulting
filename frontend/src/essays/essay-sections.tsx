@@ -1,29 +1,60 @@
 import { useState, type ReactNode } from "react";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { cn } from "cn";
 import {
   ChevronDown,
   ChevronUp,
   Clock,
+  ExternalLink,
   Folder,
   FolderOpen,
   GraduationCap,
 } from "lucide-react";
 
 import type { ApiError } from "../api/client";
-import { cycleDateLabel, cycleLabel, findCycle } from "../college/utils/shared";
+import {
+  getGetEssayReviewStatusQueryOptions,
+  getGetEssayStatusSummaryQueryKey,
+  getGetEssaysFromStudentQueryKey,
+  getGetGlobalCollegeQueryOptions,
+  useGetGlobalCollege,
+  useUpdateEssayStatus,
+} from "../api/endpoints";
+import {
+  UpdateStatusBodyStatus,
+  type EssayGroups,
+  type EssayReviewStatus,
+  type EssayPrompt,
+  type GlobalCollege,
+  type Essays,
+} from "../api/models";
+import calendarIcon from "@/assets/college/calendar.svg";
+import chatCircleIcon from "@/assets/college/chat-circle.svg";
+import chevronDownIcon from "@/assets/college/chevron-down.svg";
+import essayFileIcon from "@/assets/college/essay-file.svg";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { InlineSkeleton } from "@/components/loading-skeletons";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
-  getGetEssayReviewStatusQueryOptions,
-  getGetGlobalCollegeQueryOptions,
-  useGetGlobalCollege,
-} from "../api/endpoints";
-import type { EssayGroups, EssayReviewStatus, Essays } from "../api/models";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Progress } from "@/components/ui/progress";
+import Tag, { type TagTone } from "../college/utils/components/tag";
+import { cycleDateLabel, cycleLabel, findCycle } from "../college/utils/shared";
+import { celebrateCompletion } from "./celebrate";
+import { essayDeadlineLabel } from "./essay-deadline";
+import type { PromptMap } from "./use-essay-prompts";
 
 export type ReviewMap = Record<string, EssayReviewStatus | undefined>;
 
@@ -52,21 +83,9 @@ export const isReviewOpen = (review?: EssayReviewStatus) =>
 export const isReviewCompleted = (review?: EssayReviewStatus) =>
   review?.status === "completed";
 
-export function reviewStats(essays: Essays[], reviews: ReviewMap) {
-  const open = essays.filter((e) => isReviewOpen(reviews[e.id])).length;
-  const completed = essays.filter((e) =>
-    isReviewCompleted(reviews[e.id]),
-  ).length;
-  return {
-    total: essays.length,
-    open,
-    completed,
-    notReviewed: essays.length - open - completed,
-  };
-}
-
 export function StatGrid({
   stats,
+  loading = false,
 }: {
   stats: {
     label: string;
@@ -74,6 +93,7 @@ export function StatGrid({
     highlight?: boolean;
     detail?: string;
   }[];
+  loading?: boolean;
 }) {
   return (
     <dl
@@ -92,7 +112,9 @@ export function StatGrid({
           >
             {label}
           </dt>
-          <dd className="text-3xl font-semibold">{value}</dd>
+          <dd className="text-3xl font-semibold">
+            {loading ? <InlineSkeleton className="h-9" /> : value}
+          </dd>
           {detail && (
             <dd className="text-xs text-muted-foreground">{detail}</dd>
           )}
@@ -102,43 +124,69 @@ export function StatGrid({
   );
 }
 
-export function useCollegeNames(collegeIds: number[]) {
+// Full college records (needed for cycle-based deadline resolution), keyed by id.
+export function useColleges(collegeIds: number[]) {
   const results = useQueries({
     queries: collegeIds.map((id) => getGetGlobalCollegeQueryOptions(id)),
   });
+  const colleges: Record<number, GlobalCollege> = {};
+  collegeIds.forEach((id, i) => {
+    const college = results[i]?.data;
+    if (college) colleges[id] = college;
+  });
+  return colleges;
+}
+
+export function useCollegeNames(collegeIds: number[]) {
+  const colleges = useColleges(collegeIds);
   return Object.fromEntries(
-    collegeIds.map((id, i) => [
-      id,
-      results[i]?.data?.school_name ?? `College #${id}`,
-    ]),
+    collegeIds.map((id) => [id, colleges[id]?.school_name ?? `College #${id}`]),
   );
 }
 
-function CollegeHeading({
+// a college's essays are their own collapsible block, same as a folder
+function CollegeSection({
   collegeId,
   applicationType,
+  essays,
+  renderCard,
 }: {
   collegeId: number;
   applicationType?: string;
+  essays: Essays[];
+  renderCard: (essay: Essays) => ReactNode;
 }) {
   const { data: college } = useGetGlobalCollege(collegeId);
   const cycle = applicationType
     ? findCycle(college, applicationType)
     : undefined;
+  const [open, setOpen] = useState(true);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted px-4 py-3">
-      <h3 className="flex items-center gap-2 text-lg font-medium">
-        <GraduationCap className="size-5" aria-hidden />
-        {college?.school_name ?? `College #${collegeId}`}
-      </h3>
-      <div className="flex items-center gap-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-        {applicationType && (
-          <Badge variant="outline">{cycleLabel(applicationType)}</Badge>
-        )}
-        {cycle && <span>Due: {cycleDateLabel(cycle)}</span>}
+    <Collapsible open={open} onOpenChange={setOpen} asChild>
+      <div className="overflow-hidden rounded-md border border-cream">
+        <CollapsibleTrigger className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 bg-muted px-4 py-3 text-left hover:bg-accent">
+          <h3 className="flex items-center gap-2 text-lg font-medium">
+            <GraduationCap className="size-5" aria-hidden />
+            {college?.school_name ?? `College #${collegeId}`}
+          </h3>
+          <div className="flex items-center gap-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            {applicationType && (
+              <Badge variant="outline">{cycleLabel(applicationType)}</Badge>
+            )}
+            {cycle && <span>Due: {cycleDateLabel(cycle)}</span>}
+            {open ? (
+              <ChevronUp className="size-5" aria-hidden />
+            ) : (
+              <ChevronDown className="size-5" aria-hidden />
+            )}
+          </div>
+        </CollapsibleTrigger>
+        <CollapsibleContent className="flex flex-col gap-3 p-4">
+          <TodoAndCompleted essays={essays} renderCard={renderCard} />
+        </CollapsibleContent>
       </div>
-    </div>
+    </Collapsible>
   );
 }
 
@@ -148,30 +196,6 @@ export function RequestedAt({ review }: { review: EssayReviewStatus }) {
       <Clock className="size-3.5" aria-hidden />
       Requested {new Date(review.requested_at).toLocaleString()}
     </span>
-  );
-}
-
-function EssayCard({
-  essay,
-  badges,
-  actions,
-}: {
-  essay: Essays;
-  badges: ReactNode;
-  actions: ReactNode;
-}) {
-  return (
-    <li>
-      <Card className="flex-col gap-4 p-5 shadow-none sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">{badges}</div>
-          <h4 className="mt-2 text-lg font-medium">{essay.type}</h4>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          {actions}
-        </div>
-      </Card>
-    </li>
   );
 }
 
@@ -215,17 +239,391 @@ function Section({
   );
 }
 
-// Essays without a college come first, then one block per target college
-function SectionBody({
+// splits a list of essays into a "To Do" block and a "Completed" block,
+// each only rendered when it has something in it
+function TodoAndCompleted({
   essays,
-  applicationTypes,
   renderCard,
 }: {
   essays: Essays[];
-  applicationTypes?: Record<number, string>;
   renderCard: (essay: Essays) => ReactNode;
 }) {
-  const general = essays.filter((e) => e.college_id == null);
+  const todo = essays.filter(
+    (e) => e.status !== UpdateStatusBodyStatus.completed,
+  );
+  const completed = essays.filter(
+    (e) => e.status === UpdateStatusBodyStatus.completed,
+  );
+
+  if (essays.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">No essays available.</p>
+    );
+  }
+
+  return (
+    <>
+      {todo.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            To Do
+          </span>
+          <ul className="flex flex-col gap-3">{todo.map(renderCard)}</ul>
+        </div>
+      )}
+      {completed.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            Completed
+          </span>
+          <ul className="flex flex-col gap-3">{completed.map(renderCard)}</ul>
+        </div>
+      )}
+    </>
+  );
+}
+
+// groups essays by student-created folder, "Other essays" for the rest
+function groupByEssayGroup(
+  essays: Essays[],
+  groups: EssayGroups[],
+  // a folder stays visible even with no essays yet - but not when a filter
+  // has narrowed the page down to essays the folder doesn't have any of
+  showEmpty: boolean,
+) {
+  const groupIds = new Set(groups.map((g) => g.id));
+  const sections = groups
+    .map((group) => ({
+      id: group.id,
+      name: group.name,
+      essays: essays.filter((e) => e.essay_group_id === group.id),
+    }))
+    .filter((section) => showEmpty || section.essays.length > 0);
+
+  const ungrouped = essays.filter(
+    (e) => !e.essay_group_id || !groupIds.has(e.essay_group_id),
+  );
+  if (ungrouped.length > 0) {
+    sections.push({ id: "ungrouped", name: "Other essays", essays: ungrouped });
+  }
+  return sections;
+}
+
+// no "archive" option here - archived essays don't show up on this page at all
+const statusOptions: { value: string; label: string; tone: TagTone }[] = [
+  {
+    value: UpdateStatusBodyStatus.not_started,
+    label: "Not Started",
+    tone: "grey",
+  },
+  { value: UpdateStatusBodyStatus.drafting, label: "Drafting", tone: "yellow" },
+  {
+    value: UpdateStatusBodyStatus.in_review,
+    label: "Needs Review",
+    tone: "blue",
+  },
+  {
+    value: UpdateStatusBodyStatus.completed,
+    label: "Completed",
+    tone: "green",
+  },
+];
+
+const statusTone = (status: string): TagTone =>
+  statusOptions.find((o) => o.value === status)?.tone ?? "grey";
+
+const statusLabel = (status: string): string =>
+  statusOptions.find((o) => o.value === status)?.label ?? status;
+
+function StatusDropdown({ essay }: { essay: Essays }) {
+  const update = useUpdateEssayStatus();
+  const queryClient = useQueryClient();
+
+  const onChange = (status: string) => {
+    update.mutate(
+      { essayId: essay.id, data: { status: status as UpdateStatusBodyStatus } },
+      {
+        onSuccess: () => {
+          void queryClient.invalidateQueries({
+            queryKey: getGetEssaysFromStudentQueryKey(essay.student_id),
+          });
+          void queryClient.invalidateQueries({
+            queryKey: getGetEssayStatusSummaryQueryKey(essay.student_id),
+          });
+          if (status === UpdateStatusBodyStatus.completed) {
+            celebrateCompletion();
+          }
+        },
+      },
+    );
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild disabled={update.isPending}>
+        <button
+          type="button"
+          data-slot="status-trigger"
+          className="flex items-center gap-1.5 rounded-full disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <Tag tone={statusTone(essay.status)}>{statusLabel(essay.status)}</Tag>
+          <img src={chevronDownIcon} alt="" width={16} height={16} />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="font-host">
+        <DropdownMenuRadioGroup value={essay.status} onValueChange={onChange}>
+          {statusOptions.map((option) => (
+            <DropdownMenuRadioItem key={option.value} value={option.value}>
+              {option.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function RequestReviewControl({
+  essay,
+  review,
+  balance,
+  onRequestReview,
+  requesting,
+}: {
+  essay: Essays;
+  review: EssayReviewStatus | undefined;
+  balance: number | undefined;
+  onRequestReview: (essay: Essays) => void;
+  requesting: boolean;
+}) {
+  const [confirming, setConfirming] = useState(false);
+
+  if (isReviewOpen(review)) {
+    return (
+      <Button variant="secondary" disabled>
+        Review Requested
+      </Button>
+    );
+  }
+  // a completed review doesn't block requesting a new one - it's just shown
+  // alongside the button as a record of the last pass
+  return (
+    <div className="flex items-center gap-2">
+      {isReviewCompleted(review) && <Tag tone="green">Review completed</Tag>}
+      <Button
+        variant="secondary"
+        disabled={requesting || balance === 0}
+        title={balance === 0 ? "No review credits left" : ""}
+        onClick={() => setConfirming(true)}
+      >
+        Request Review{balance != null && ` (${balance})`}
+      </Button>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title="Request a review?"
+        description={
+          balance != null
+            ? `You have ${balance} review credit${balance === 1 ? "" : "s"} remaining. This will use 1.`
+            : "This will use one of your review credits."
+        }
+        confirmLabel="Request Review"
+        variant="default"
+        onConfirm={() => {
+          onRequestReview(essay);
+          setConfirming(false);
+        }}
+      />
+    </div>
+  );
+}
+
+function EnrichedEssayCard({
+  essay,
+  prompt,
+  college,
+  review,
+  balance,
+  onRequestReview,
+  requesting,
+  renderReviewAction,
+}: {
+  essay: Essays;
+  prompt: EssayPrompt | undefined;
+  college: GlobalCollege | undefined;
+  review: EssayReviewStatus | undefined;
+  balance: number | undefined;
+  onRequestReview: (essay: Essays) => void;
+  requesting: boolean;
+  // overrides the default request-review control, e.g. the counselor's
+  // per-student view shows "Mark review complete" instead
+  renderReviewAction?: (
+    essay: Essays,
+    review: EssayReviewStatus | undefined,
+  ) => ReactNode;
+}) {
+  const title = prompt?.name ?? essay.name ?? essay.type;
+  const deadline = essayDeadlineLabel(prompt, college);
+  const limit = prompt && `${prompt.limit_amount} ${prompt.limit_unit}`;
+  const progress =
+    prompt?.limit_unit === "words" &&
+    essay.word_count != null &&
+    prompt.limit_amount > 0
+      ? Math.min(100, (essay.word_count / prompt.limit_amount) * 100)
+      : undefined;
+  const isCompleted = essay.status === UpdateStatusBodyStatus.completed;
+
+  return (
+    <li
+      className={cn(
+        "relative flex min-h-[168px] w-full flex-col gap-4 overflow-clip rounded-lg border py-6 pr-6 pl-8 sm:flex-row sm:items-start sm:justify-between",
+        isCompleted
+          ? "border-dashed border-muted-foreground/30 bg-muted/40"
+          : "border-cream bg-white",
+      )}
+    >
+      <div
+        aria-hidden="true"
+        className={cn(
+          "absolute top-[-1px] bottom-[-1px] left-[-1px] w-1.5",
+          // red for either signal that this essay needs attention: a
+          // pending review request, or the status being set to Needs Review
+          isReviewOpen(review) ||
+            essay.status === UpdateStatusBodyStatus.in_review
+            ? "bg-destructive"
+            : "bg-blue",
+        )}
+      />
+      <div
+        className={cn(
+          "flex size-11 shrink-0 items-center justify-center rounded-lg",
+          isCompleted ? "bg-muted-foreground/20" : "bg-lightest-blue",
+        )}
+      >
+        <img src={essayFileIcon} alt="" width={17} height={20} />
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="max-w-[560px] truncate font-jakarta text-xl leading-[normal] font-medium text-charcoal">
+            {title}
+          </p>
+          <StatusDropdown essay={essay} />
+        </div>
+
+        {prompt?.prompt && (
+          <p className="text-sm text-dark-greyish-brown">{prompt.prompt}</p>
+        )}
+
+        {progress != null && (
+          <div className="flex max-w-xs flex-col gap-1">
+            <Progress value={progress} />
+            <span className="text-xs text-muted-foreground">
+              {essay.word_count} / {limit}
+            </span>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-3 text-xs text-dark-greyish-brown">
+          {limit && !progress && <span>{limit}</span>}
+          <span>
+            Last edited {new Date(essay.updated_at).toLocaleDateString()}
+          </span>
+          {deadline && (
+            <span className="flex items-center gap-1">
+              <img src={calendarIcon} alt="" width={14} height={14} />
+              Due {deadline}
+            </span>
+          )}
+          {essay.link_to_content && (
+            <a
+              href={essay.link_to_content}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-1 underline"
+            >
+              Open in Google Docs
+              <ExternalLink className="size-3.5" aria-hidden />
+            </a>
+          )}
+        </div>
+
+        {isReviewCompleted(review) && review?.feedback && (
+          <div className="flex items-start gap-2 rounded-md bg-lightest-green/60 p-3 text-sm text-dark-greyish-brown">
+            <img src={chatCircleIcon} alt="" width={16} height={16} />
+            <p>{review.feedback}</p>
+          </div>
+        )}
+      </div>
+
+      <div className="flex shrink-0 flex-wrap items-center gap-2 self-start">
+        {isReviewOpen(review) && <RequestedAt review={review!} />}
+        {renderReviewAction ? (
+          renderReviewAction(essay, review)
+        ) : (
+          <RequestReviewControl
+            essay={essay}
+            review={review}
+            balance={balance}
+            onRequestReview={onRequestReview}
+            requesting={requesting}
+          />
+        )}
+      </div>
+    </li>
+  );
+}
+
+// same grouping as EssaySections, just with the richer card below
+export function EnrichedEssaySections({
+  essays,
+  groups,
+  applicationTypes,
+  prompts,
+  colleges,
+  reviews,
+  balance,
+  onRequestReview,
+  requesting,
+  renderReviewAction,
+  // only when nothing is being filtered out does it make sense to show a
+  // folder that doesn't have anything in it right now
+  showEmptyFolders = true,
+}: {
+  essays: Essays[];
+  groups: EssayGroups[];
+  applicationTypes?: Record<number, string>;
+  prompts: PromptMap;
+  colleges: Record<number, GlobalCollege>;
+  reviews: ReviewMap;
+  balance: number | undefined;
+  onRequestReview: (essay: Essays) => void;
+  requesting: boolean;
+  renderReviewAction?: (
+    essay: Essays,
+    review: EssayReviewStatus | undefined,
+  ) => ReactNode;
+  showEmptyFolders?: boolean;
+}) {
+  const renderCard = (essay: Essays) => (
+    <EnrichedEssayCard
+      key={essay.id}
+      essay={essay}
+      prompt={essay.prompt_id ? prompts[essay.prompt_id] : undefined}
+      college={
+        essay.college_id != null ? colleges[essay.college_id] : undefined
+      }
+      review={reviews[essay.id]}
+      balance={balance}
+      onRequestReview={onRequestReview}
+      requesting={requesting}
+      renderReviewAction={renderReviewAction}
+    />
+  );
+
+  // a college is always its own top-level section, never nested inside a
+  // folder - folders only group the essays that aren't tied to a college
+  const generalEssays = essays.filter((e) => e.college_id == null);
   const byCollege = new Map<number, Essays[]>();
   for (const essay of essays) {
     if (essay.college_id == null) continue;
@@ -235,78 +633,42 @@ function SectionBody({
     ]);
   }
 
-  return (
-    <>
-      {general.length > 0 && (
-        <ul className="flex flex-col gap-3">{general.map(renderCard)}</ul>
-      )}
-      {[...byCollege].map(([collegeId, collegeEssays]) => (
-        <div key={collegeId} className="flex flex-col gap-3">
-          <CollegeHeading
-            collegeId={collegeId}
-            applicationType={applicationTypes?.[collegeId]}
-          />
-          <ul className="flex flex-col gap-3">
-            {collegeEssays.map(renderCard)}
-          </ul>
-        </div>
-      ))}
-    </>
+  const folderSections = groupByEssayGroup(
+    generalEssays,
+    groups,
+    showEmptyFolders,
   );
-}
-
-export function EssaySections({
-  essays,
-  groups,
-  applicationTypes,
-  renderBadges,
-  renderActions,
-}: {
-  essays: Essays[];
-  groups: EssayGroups[];
-  applicationTypes?: Record<number, string>;
-  renderBadges: (essay: Essays) => ReactNode;
-  renderActions: (essay: Essays) => ReactNode;
-}) {
-  const groupIds = new Set(groups.map((g) => g.id));
-  const sections = groups
-    .map((group) => ({
-      id: group.id,
-      name: group.name,
-      essays: essays.filter((e) => e.essay_group_id === group.id),
-    }))
-    .filter((section) => section.essays.length > 0);
-
-  const ungrouped = essays.filter(
-    (e) => !e.essay_group_id || !groupIds.has(e.essay_group_id),
-  );
-  if (ungrouped.length > 0) {
-    sections.push({ id: "ungrouped", name: "Other essays", essays: ungrouped });
-  }
-
-  const renderCard = (essay: Essays) => (
-    <EssayCard
-      key={essay.id}
-      essay={essay}
-      badges={renderBadges(essay)}
-      actions={renderActions(essay)}
-    />
-  );
+  // skip the wrapper when it's just the one synthetic "Other essays" bucket -
+  // no point in a folder around everything when there are no real folders
+  const flattenFolders =
+    folderSections.length === 1 && folderSections[0].id === "ungrouped";
 
   return (
     <div className="flex flex-col gap-6">
-      {sections.map((section) => (
-        <Section
-          key={section.id}
-          title={section.name}
-          count={section.essays.length}
-        >
-          <SectionBody
-            essays={section.essays}
-            applicationTypes={applicationTypes}
-            renderCard={renderCard}
-          />
-        </Section>
+      {flattenFolders ? (
+        <TodoAndCompleted
+          essays={folderSections[0].essays}
+          renderCard={renderCard}
+        />
+      ) : (
+        folderSections.map((section) => (
+          <Section
+            key={section.id}
+            title={section.name}
+            count={section.essays.length}
+          >
+            <TodoAndCompleted essays={section.essays} renderCard={renderCard} />
+          </Section>
+        ))
+      )}
+      {[...byCollege].map(([collegeId, collegeEssays]) => (
+        <CollegeSection
+          key={collegeId}
+          collegeId={collegeId}
+          applicationType={applicationTypes?.[collegeId]}
+          essays={collegeEssays}
+          renderCard={renderCard}
+        />
       ))}
     </div>
   );

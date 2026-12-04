@@ -65,7 +65,10 @@ export function useTaskDestination(task: TodoItem | null): TaskDestination {
             path: `/extracurriculars/${extracurricularId}`,
           };
     case "module":
-      return { name: media.data?.title, path: "/videos" };
+      // the module's own page, or the modules list when the task isn't linked to one
+      return mediaId === null
+        ? { name: undefined, path: "/student-media-list" }
+        : { name: media.data?.title, path: `/student-media-list/${mediaId}` };
     case "essay":
       return {
         name: essays.data?.essays?.find((e) => e.id === essayId)?.type,

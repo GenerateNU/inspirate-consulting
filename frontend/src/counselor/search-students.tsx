@@ -21,6 +21,7 @@ export default function SearchStudents() {
   const {
     students: loadedStudents,
     error,
+    isLoading,
     hasMore,
     isLoadingMore,
     loadMore,
@@ -60,6 +61,7 @@ export default function SearchStudents() {
           students={students}
           counselorID={counselorID}
           error={error}
+          isLoading={isLoading}
           hasMore={hasMore}
           isLoadingMore={isLoadingMore}
           onLoadMore={loadMore}

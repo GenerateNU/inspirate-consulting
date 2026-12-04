@@ -47,11 +47,13 @@ import ClaimAccount from "./claim-account/claim-account";
 import StudentTaskList from "./task/student-task-list.tsx";
 import StudentProfile from "./student/student-profile.tsx";
 import StudentEssays from "./counselor/student-essays.tsx";
+import CounselorEssays from "./counselor/counselor-essays.tsx";
 import AssignTaskForm from "./task/assign-task-form.tsx";
 import EditTaskForm from "./task/edit-task-form.tsx";
 import CounselorStudentTasks from "./counselor/counselor-student-tasks.tsx";
 import CounselorStudentProfile from "./counselor/student-profile/student-profile-page.tsx";
 import CounselorExtracurriculars from "./extracurricular/CounselorExtracurriculars";
+import CounselorExtracurricularsOverview from "./extracurricular/CounselorExtracurricularsOverview";
 import CounselorViewExtracurricular from "./extracurricular/CounselorViewExtracurricular";
 import EditProfile from "./profile/edit-profile.tsx";
 import EditProfilePicture from "./profile/edit-profile-picture.tsx";
@@ -167,6 +169,11 @@ createRoot(document.getElementById("root")!).render(
                 <Route
                   path="/counselor/students/:studentId/essays"
                   element={<StudentEssays />}
+                />
+                <Route path="/counselor-essays" element={<CounselorEssays />} />
+                <Route
+                  path="/counselor-extracurriculars"
+                  element={<CounselorExtracurricularsOverview />}
                 />
                 <Route
                   path="/counselor/students/:studentId/colleges"

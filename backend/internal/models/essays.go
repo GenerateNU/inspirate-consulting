@@ -62,6 +62,9 @@ type CreateEssayBody struct {
 	// Might integrate eiditing the essay on the website might change
 	LinkToContent string     `json:"link_to_content" minLength:"10" example:"https://docs.google.com/document/d/abc123"`
 	EssayGroupID  *uuid.UUID `json:"essay_group_id" doc:"optional group this essay belongs to" required:"false"`
+	PromptID      *uuid.UUID `json:"prompt_id" required:"false" doc:"Optional prompt this essay answers"`
+	Name          *string    `json:"name" required:"false" maxLength:"200" doc:"Display name for the essay"`
+	WordCount     *int       `json:"word_count" required:"false" minimum:"0" doc:"Current word count, entered manually"`
 }
 
 type CreateEssayInput struct {
@@ -103,4 +106,38 @@ type UpdateEssayGroupOutput struct {
 
 type DeleteEssayInput struct {
 	EssayID uuid.UUID `path:"essay_id" doc:"Essay to delete"`
+}
+
+// to represent a partial update of an essay's display details - only
+// provided fields are changed. prompt_id is set at creation and isn't
+// re-editable here.
+type UpdateEssayDetailsBody struct {
+	Name      *string `json:"name,omitempty" required:"false" maxLength:"200" doc:"New display name for the essay"`
+	WordCount *int    `json:"word_count,omitempty" required:"false" minimum:"0" doc:"New word count"`
+}
+
+type UpdateEssayDetailsInput struct {
+	EssayID uuid.UUID `path:"essay_id" doc:"Essay to update"`
+	Body    UpdateEssayDetailsBody
+}
+
+type UpdateEssayDetailsOutput struct {
+	Body EssayBody
+}
+
+// Counts of a student's non-archived essays per status, for the
+// Not Started / Drafting / Needs Review / Completed summary cards.
+type EssayStatusSummary struct {
+	NotStarted int `json:"not_started"`
+	Drafting   int `json:"drafting"`
+	InReview   int `json:"in_review"`
+	Completed  int `json:"completed"`
+}
+
+type GetEssayStatusSummaryInput struct {
+	StudentID uuid.UUID `path:"student_id" doc:"Student whose essay status summary to compute"`
+}
+
+type GetEssayStatusSummaryOutput struct {
+	Body EssayStatusSummary
 }

@@ -32,6 +32,12 @@ import Tag, { type TagTone } from "../utils/components/tag";
 import { cycleDateLabel, cycleLabel, findCycle } from "../utils/shared";
 import { categoryOptions, interestOptions } from "./application-labels";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  AccentCardListSkeleton,
+  InlineSkeleton,
+  skeletonTint,
+} from "@/components/loading-skeletons";
 
 // the fields the student edits here; each change saves right away
 interface Plan {
@@ -230,7 +236,7 @@ function SchoolDetailsBody({ app }: { app: PersonalCollegeApplication }) {
         </div>
 
         {collegeQuery.isLoading ? (
-          <p className="font-host text-sm">Loading...</p>
+          <CycleDropdownSkeleton />
         ) : (
           <CycleDropdown
             college={college}
@@ -277,7 +283,7 @@ function SchoolDetailsBody({ app }: { app: PersonalCollegeApplication }) {
           Essay Prompts
         </h2>
         {essaysQuery.isLoading ? (
-          <p className="font-host text-sm">Loading...</p>
+          <EssayPromptsSkeleton />
         ) : essaysQuery.error ? (
           <ErrorMessage
             variant="banner"
@@ -296,6 +302,71 @@ function SchoolDetailsBody({ app }: { app: PersonalCollegeApplication }) {
             ))}
           </ul>
         )}
+      </section>
+    </>
+  );
+}
+
+function CycleDropdownSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading application cycles"
+      className="flex w-[408px] max-w-full flex-col gap-2"
+    >
+      <span className="font-host text-sm leading-5 text-charcoal">
+        Application Cycle
+      </span>
+      <Skeleton className={`h-[46px] w-full rounded-lg ${skeletonTint}`} />
+    </div>
+  );
+}
+
+function EssayPromptsSkeleton() {
+  return (
+    <AccentCardListSkeleton
+      label="Loading essay prompts"
+      accentClassName="bg-blue"
+      minHeightClassName="min-h-[168px]"
+      count={2}
+    />
+  );
+}
+
+// plan card and essay prompts placeholders while the student's list loads
+function SchoolDetailsSkeleton() {
+  return (
+    <>
+      <section
+        role="status"
+        aria-label="Loading your application plan"
+        className="flex flex-col gap-6 rounded-lg border border-cream bg-white p-6 shadow-card"
+      >
+        <div className="flex flex-col gap-2">
+          <Skeleton className={`h-6 w-56 ${skeletonTint}`} />
+          <Skeleton className={`h-4 w-80 max-w-full ${skeletonTint}`} />
+        </div>
+        <Skeleton
+          className={`h-[46px] w-[408px] max-w-full rounded-lg ${skeletonTint}`}
+        />
+        <div className="flex flex-wrap gap-x-[65px] gap-y-6">
+          {[3, 3].map((chips, i) => (
+            <div key={i} className="flex gap-2">
+              {Array.from({ length: chips }, (_, j) => (
+                <Skeleton
+                  key={j}
+                  className={`h-8 w-[60px] rounded-full ${skeletonTint}`}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="flex flex-col gap-4">
+        <h2 className="pt-2.5 font-jakarta text-xl leading-[normal] font-medium text-black">
+          Essay Prompts
+        </h2>
+        <EssayPromptsSkeleton />
       </section>
     </>
   );
@@ -325,7 +396,7 @@ export default function SchoolDetails() {
       </p>
     );
   } else if (applicationsQuery.isLoading) {
-    body = <p className="font-host text-sm">Loading...</p>;
+    body = <SchoolDetailsSkeleton />;
   } else if (applicationsQuery.error) {
     body = (
       <ErrorMessage
@@ -357,7 +428,12 @@ export default function SchoolDetails() {
         </button>
         <div className="flex flex-col gap-[3px]">
           <h1 className="font-jakarta text-2xl leading-[normal] font-bold text-charcoal">
-            {college?.school_name ?? (app ? "Loading..." : "School Details")}
+            {college?.school_name ??
+              (applicationsQuery.isLoading || collegeQuery.isLoading ? (
+                <InlineSkeleton className="h-8 w-64" />
+              ) : (
+                "School Details"
+              ))}
           </h1>
           {college && (
             <p className="flex h-4 items-center gap-px font-host text-[13px] leading-4 tracking-[0.5px] text-warm-grey">

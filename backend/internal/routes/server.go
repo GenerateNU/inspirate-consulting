@@ -196,6 +196,7 @@ func setupProtectedHumaRoutes(api huma.API, repo *data.Repository, sqsClient *sq
 	SetUpExtracurricularRoutes(api, repo, verifyRole, authorizer)
 	SetUpEssayRoutes(api, repo, verifyRole, authorizer)
 	SetUpEssayGroupRoutes(api, repo, authorizer)
+	SetUpEssayPromptRoutes(api, repo, verifyRole)
 	SetUpGlobalCollegeRoutes(api, repo, verifyRole)
 	SetUpTodoItemRoutes(api, repo, verifyRole, authorizer)
 	SetUpPersonalCollegeApplicationRoutes(api, repo, verifyRole, authorizer)

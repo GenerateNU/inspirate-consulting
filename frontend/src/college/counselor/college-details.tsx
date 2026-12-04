@@ -8,8 +8,11 @@ import { cn } from "@/lib/utils";
 import { useCollegeFromRoute } from "../utils/use-college-from-route";
 import { cycleDateLabel, cycleLabel } from "../utils/shared";
 import CyclesEditor, { editorCycleOrder } from "./cycles-editor";
+import EssayPromptsPanel from "./essay-prompts-panel";
 import { useCollegeEditForm } from "./use-college-edit-form";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { Skeleton } from "@/components/ui/skeleton";
+import { InlineSkeleton, skeletonTint } from "@/components/loading-skeletons";
 
 export const primaryButtonClassName =
   "rounded-lg bg-dark-green px-4 py-2 font-host text-xs leading-[normal] text-white hover:bg-dark-green/90 disabled:cursor-not-allowed disabled:opacity-50";
@@ -44,7 +47,7 @@ function Panel({
 }
 
 // header row: back arrow, school name, and the page's buttons on the right
-function Header({ title, actions }: { title: string; actions?: ReactNode }) {
+function Header({ title, actions }: { title: ReactNode; actions?: ReactNode }) {
   const navigate = useNavigate();
   return (
     <div className="flex w-full items-start gap-9">
@@ -116,7 +119,40 @@ function SchoolView({ college }: { college: GlobalCollege }) {
           </table>
         )}
       </Panel>
+
+      <Panel title="Essay Prompts">
+        <EssayPromptsPanel collegeId={college.id} editable={false} />
+      </Panel>
     </>
+  );
+}
+
+// both read-only panels with their real titles, data swapped for placeholders
+function SchoolViewSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading college"
+      className="flex w-full flex-col gap-8 pl-[67px] max-lg:pl-0"
+    >
+      <Panel title="School information">
+        <div className="flex gap-6 max-md:flex-col">
+          {[0, 1].map((i) => (
+            <div key={i} className="flex min-w-0 flex-1 flex-col gap-2">
+              <Skeleton className={`h-3 w-20 ${skeletonTint}`} />
+              <Skeleton className={`h-5 w-48 ${skeletonTint}`} />
+            </div>
+          ))}
+        </div>
+      </Panel>
+      <Panel title="Application cycles & deadlines">
+        <div className="flex flex-col gap-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className={`h-8 w-full ${skeletonTint}`} />
+          ))}
+        </div>
+      </Panel>
+    </div>
   );
 }
 
@@ -249,6 +285,12 @@ export function SchoolEditor({
             onChange={form.setCycles}
           />
         </Panel>
+
+        {college && (
+          <Panel title="Essay Prompts">
+            <EssayPromptsPanel collegeId={college.id} editable={true} />
+          </Panel>
+        )}
       </div>
     </form>
   );
@@ -263,8 +305,8 @@ export default function CounselorCollegeDetails() {
   if (isLoading) {
     content = (
       <>
-        <Header title="" />
-        <p className="pl-[67px] font-host text-sm">Loading...</p>
+        <Header title={<InlineSkeleton className="h-8 w-64" />} />
+        <SchoolViewSkeleton />
       </>
     );
   } else if (error || !college) {

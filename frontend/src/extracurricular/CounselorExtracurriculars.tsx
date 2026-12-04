@@ -3,6 +3,7 @@ import { useListExtracurriculars } from "../api/endpoints";
 import { useStudentProfile } from "../counselor/hooks/use-student-profile";
 import StudentPageHeader from "../counselor/student-page-header";
 import ExtracurricularCard from "./ExtracurricularCard";
+import { AccentCardListSkeleton } from "@/components/loading-skeletons";
 import { ErrorMessage } from "@/components/ui/error-message";
 
 // a counselor's read-only list of one assigned student's extracurriculars
@@ -17,7 +18,13 @@ export default function CounselorExtracurriculars() {
 
   let body;
   if (isLoading) {
-    body = <p className="font-host text-sm">Loading...</p>;
+    body = (
+      <AccentCardListSkeleton
+        label="Loading this student's extracurriculars"
+        accentClassName="bg-tan"
+        minHeightClassName="min-h-[136px]"
+      />
+    );
   } else if (error) {
     body = (
       <ErrorMessage
@@ -50,7 +57,7 @@ export default function CounselorExtracurriculars() {
 
   // same layout as the counselor's view of a student's college list
   return (
-    <div className="flex min-h-full w-full flex-col gap-5 bg-off-white py-12 pr-20 pl-[58px] max-lg:px-6">
+    <div className="flex min-h-full w-full contain-inline-size flex-col gap-5 bg-off-white py-12 pr-20 pl-[58px] max-lg:px-6">
       <StudentPageHeader
         title={name ? `${name}’s Extracurriculars` : "Extracurriculars"}
         backTo={`/counselor/students/${studentId}`}

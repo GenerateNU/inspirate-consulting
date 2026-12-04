@@ -14,6 +14,7 @@ import type {
 } from 'msw';
 
 import type {
+  ChatContact,
   ChatMessage,
   ChatMessagePage,
   ChatSummary
@@ -22,12 +23,13 @@ import type {
 import {
   getCreateChatMessageResponseMock,
   getEditChatMessageResponseMock,
+  getListChatContactsResponseMock,
   getListChatMessagesResponseMock,
   getListChatsResponseMock,
   getUpdateChatMessageReadResponseMock
 } from './chat.faker';
 
-export { getListChatsResponseMock, getListChatMessagesResponseMock, getCreateChatMessageResponseMock, getEditChatMessageResponseMock, getUpdateChatMessageReadResponseMock } from './chat.faker';
+export { getListChatsResponseMock, getListChatContactsResponseMock, getListChatMessagesResponseMock, getCreateChatMessageResponseMock, getEditChatMessageResponseMock, getUpdateChatMessageReadResponseMock } from './chat.faker';
 
 
 export const getListChatsMockHandler = (overrideResponse?: ChatSummary[] | null | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ChatSummary[] | null> | ChatSummary[] | null), options?: RequestHandlerOptions) => {
@@ -37,6 +39,18 @@ export const getListChatsMockHandler = (overrideResponse?: ChatSummary[] | null 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getListChatsResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getListChatContactsMockHandler = (overrideResponse?: ChatContact[] | null | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ChatContact[] | null> | ChatContact[] | null), options?: RequestHandlerOptions) => {
+  return http.get('*/chats/contacts', async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getListChatContactsResponseMock(),
       { status: 200
       })
   }, options)
@@ -101,6 +115,7 @@ export const getUpdateChatMessageReadMockHandler = (overrideResponse?: ChatMessa
 }
 export const getChatMock = () => [
   getListChatsMockHandler(),
+  getListChatContactsMockHandler(),
   getListChatMessagesMockHandler(),
   getMarkChatReadMockHandler(),
   getCreateChatMessageMockHandler(),

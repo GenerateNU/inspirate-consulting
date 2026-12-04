@@ -7,6 +7,7 @@ import { Check, Minus, Plus } from "lucide-react";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // how each student year is shown in the Grade Cohort column
 const gradeLabel = (graduationYear: number | null) => {
@@ -20,6 +21,7 @@ export function ClaimStudentTable({
   students,
   counselorID,
   error,
+  isLoading,
   hasMore,
   isLoadingMore,
   onLoadMore,
@@ -28,6 +30,7 @@ export function ClaimStudentTable({
   students: StudentListItem[];
   counselorID: string;
   error: unknown;
+  isLoading: boolean;
   hasMore: boolean;
   isLoadingMore: boolean;
   onLoadMore: () => void;
@@ -93,7 +96,7 @@ export function ClaimStudentTable({
     return (
       <div
         key={student.id}
-        className={`grid grid-cols-12 items-center border-b border-[#c6c6cd] px-4 pt-4 pb-[17px] ${claimed ? "bg-[rgba(240,244,250,0.7)]" : ""}`}
+        className={`grid grid-cols-12 items-center border-b border-[#c6c6cd] px-4 pt-4 pb-4.25 ${claimed ? "bg-[rgba(240,244,250,0.7)]" : ""}`}
       >
         {/* select square: filled once the student is claimed */}
         <div className="col-span-1 flex items-center">
@@ -117,7 +120,7 @@ export function ClaimStudentTable({
         <div className="col-span-2 flex justify-end gap-2">
           {claimed ? (
             <>
-              <span className="inline-flex h-9 shrink-0 items-center gap-1.5 border border-black bg-black px-[13px] font-inter text-[11px] leading-[14px] font-semibold tracking-[0.44px] text-white">
+              <span className="inline-flex h-9 shrink-0 items-center gap-1.5 border border-black bg-black px-3.25 font-inter text-[11px] leading-3.5 font-semibold tracking-[0.44px] text-white">
                 Student Claimed
                 <Check size={12} aria-hidden="true" />
               </span>
@@ -125,7 +128,7 @@ export function ClaimStudentTable({
                 type="button"
                 variant="outline"
                 onClick={() => setUnclaimTarget(student)}
-                className="h-9 gap-1 rounded-none border-danger-stroke bg-white px-[9px] font-inter text-sm leading-5 font-medium tracking-[0.14px] text-danger shadow-none hover:bg-danger/10 hover:text-danger has-[>svg]:px-[9px]"
+                className="h-9 gap-1 rounded-none border-danger-stroke bg-white px-2.25 font-inter text-sm leading-5 font-medium tracking-[0.14px] text-danger shadow-none hover:bg-danger/10 hover:text-danger has-[>svg]:px-2.25"
               >
                 <Minus size={10} aria-hidden="true" />
                 Unclaim Student
@@ -135,7 +138,7 @@ export function ClaimStudentTable({
             <button
               type="button"
               onClick={() => claimStudent(student)}
-              className="inline-flex h-9 items-center gap-1 rounded-none border border-[#76777d] bg-white px-[9px] font-inter text-sm leading-5 font-medium tracking-[0.14px] text-[#171c20]"
+              className="inline-flex h-9 items-center gap-1 rounded-none border border-[#76777d] bg-white px-2.25 font-inter text-sm leading-5 font-medium tracking-[0.14px] text-[#171c20]"
             >
               <Plus size={10} aria-hidden="true" />
               Claim Student
@@ -161,8 +164,8 @@ export function ClaimStudentTable({
   }, [hasSearch, hasMore, isLoadingMore, onLoadMore]);
 
   return (
-    <div className="min-h-[326px] border border-[#c6c6cd] bg-white p-px">
-      <div className="grid grid-cols-12 items-center border-b border-[#c6c6cd] bg-[#eaeef4] px-4 pt-2 pb-[9px] font-inter text-[11px] leading-[14px] font-semibold tracking-[0.55px] text-[#171c20] uppercase">
+    <div className="min-h-81.5 border border-[#c6c6cd] bg-white p-px">
+      <div className="grid grid-cols-12 items-center border-b border-[#c6c6cd] bg-[#eaeef4] px-4 pt-2 pb-2.25 font-inter text-[11px] leading-3.5 font-semibold tracking-[0.55px] text-[#171c20] uppercase">
         <span className="col-span-1 tracking-[0.44px]">Select</span>
         <span className="col-span-4">Student Identifier / ID</span>
         <span className="col-span-2">Grade Cohort</span>
@@ -180,7 +183,18 @@ export function ClaimStudentTable({
         prefix="Couldn't unclaim student"
         className="px-4 pt-3"
       />
+      {!hasSearch && (
+        <p className="p-4 font-inter text-sm text-[#45464c]">
+          Search by name to find students to claim.
+        </p>
+      )}
+      {hasSearch && isLoading && <StudentRowsSkeleton />}
       {hasSearch && studentRows}
+      {hasSearch && !isLoading && !error && students.length === 0 && (
+        <p className="p-4 font-inter text-sm text-[#45464c]">
+          No students match &ldquo;{input.trim()}&rdquo;.
+        </p>
+      )}
       {hasSearch && (
         <ErrorMessage
           variant="banner"
@@ -189,11 +203,7 @@ export function ClaimStudentTable({
           className="m-4 w-auto"
         />
       )}
-      {hasSearch && isLoadingMore ? (
-        <p className="p-4 font-inter text-sm text-[#45464c]">
-          Loading more students…
-        </p>
-      ) : null}
+      {hasSearch && isLoadingMore && <StudentRowsSkeleton count={2} />}
       <div ref={bottomRef} />
       <ConfirmDialog
         open={unclaimTarget !== null}
@@ -207,6 +217,35 @@ export function ClaimStudentTable({
         pending={isUnclaiming}
         onConfirm={() => unclaimTarget && unclaimStudent(unclaimTarget)}
       />
+    </div>
+  );
+}
+
+// rows on the table's 12-column grid, in the table's own cool grey
+function StudentRowsSkeleton({ count = 4 }: { count?: number }) {
+  const bar = "rounded-none bg-[#eaeef4]";
+  return (
+    <div role="status" aria-label="Loading students">
+      {Array.from({ length: count }, (_, i) => (
+        <div
+          key={i}
+          className="grid grid-cols-12 items-center border-b border-[#c6c6cd] px-4 pt-4 pb-4.25"
+        >
+          <div className="col-span-1">
+            <Skeleton className={`size-4 ${bar}`} />
+          </div>
+          <div className="col-span-4">
+            <Skeleton className={`h-5 w-40 ${bar}`} />
+          </div>
+          <div className="col-span-2">
+            <Skeleton className={`h-4 w-12 ${bar}`} />
+          </div>
+          <div className="col-span-3" />
+          <div className="col-span-2 flex justify-end">
+            <Skeleton className={`h-9 w-32 ${bar}`} />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

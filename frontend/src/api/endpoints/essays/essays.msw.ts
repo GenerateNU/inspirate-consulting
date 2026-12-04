@@ -15,17 +15,20 @@ import type {
 
 import type {
   EssayBody,
-  EssayListBody
+  EssayListBody,
+  EssayStatusSummary
 } from '../../models';
 
 import {
+  getGetEssayStatusSummaryResponseMock,
   getGetEssaysByGroupResponseMock,
   getGetEssaysFromStudentResponseMock,
+  getUpdateEssayDetailsResponseMock,
   getUpdateEssayGroupResponseMock,
   getUpdateEssayStatusResponseMock
 } from './essays.faker';
 
-export { getGetEssaysByGroupResponseMock, getUpdateEssayGroupResponseMock, getUpdateEssayStatusResponseMock, getGetEssaysFromStudentResponseMock } from './essays.faker';
+export { getGetEssaysByGroupResponseMock, getUpdateEssayDetailsResponseMock, getUpdateEssayGroupResponseMock, getUpdateEssayStatusResponseMock, getGetEssaysFromStudentResponseMock, getGetEssayStatusSummaryResponseMock } from './essays.faker';
 
 
 export const getGetEssaysByGroupMockHandler = (overrideResponse?: EssayListBody | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<EssayListBody> | EssayListBody), options?: RequestHandlerOptions) => {
@@ -56,6 +59,18 @@ export const getDeleteEssayMockHandler = (overrideResponse?: void | ((info: Para
 
     return new HttpResponse(null,
       { status: 204
+      })
+  }, options)
+}
+
+export const getUpdateEssayDetailsMockHandler = (overrideResponse?: EssayBody | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<EssayBody> | EssayBody), options?: RequestHandlerOptions) => {
+  return http.patch('*/essays/:essayId', async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getUpdateEssayDetailsResponseMock(),
+      { status: 200
       })
   }, options)
 }
@@ -95,11 +110,25 @@ export const getGetEssaysFromStudentMockHandler = (overrideResponse?: EssayListB
       })
   }, options)
 }
+
+export const getGetEssayStatusSummaryMockHandler = (overrideResponse?: EssayStatusSummary | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<EssayStatusSummary> | EssayStatusSummary), options?: RequestHandlerOptions) => {
+  return http.get('*/students/:studentId/essays/summary', async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetEssayStatusSummaryResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 export const getEssaysMock = () => [
   getGetEssaysByGroupMockHandler(),
   getCreateEssayMockHandler(),
   getDeleteEssayMockHandler(),
+  getUpdateEssayDetailsMockHandler(),
   getUpdateEssayGroupMockHandler(),
   getUpdateEssayStatusMockHandler(),
-  getGetEssaysFromStudentMockHandler()
+  getGetEssaysFromStudentMockHandler(),
+  getGetEssayStatusSummaryMockHandler()
 ]

@@ -13,6 +13,8 @@ export interface EssayReviewStatus {
   completed_at?: string;
   /** Essay the review is for */
   essay_id: string;
+  /** Counselor's written feedback, set when the review is completed */
+  feedback?: string;
   /** When the review was requested */
   requested_at: string;
   /** open, completed, or refunded */

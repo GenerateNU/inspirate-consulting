@@ -18,6 +18,20 @@ export interface CreateEssayBody {
   essay_group_id?: string;
   /** @minLength 10 */
   link_to_content: string;
+  /**
+     * Display name for the essay
+     * @maxLength 200
+     * @nullable
+     */
+  name?: string | null;
+  /** Optional prompt this essay answers */
+  prompt_id?: string;
   /** @maxLength 100 */
   type: string;
+  /**
+     * Current word count, entered manually
+     * @minimum 0
+     * @nullable
+     */
+  word_count?: number | null;
 }

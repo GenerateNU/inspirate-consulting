@@ -1,21 +1,18 @@
-import { useState, type FormEvent } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import type { ChatSummary } from "../api/models";
 import { cn } from "../lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import UserAvatar from "@/components/user-avatar";
 import { AssistantAvatar } from "./assistant-conversation";
-import { ASSISTANT_CHAT_ID, formatListTime, isUUID } from "./chat-utils";
+import { ASSISTANT_CHAT_ID, formatListTime } from "./chat-utils";
 import { ErrorMessage } from "@/components/ui/error-message";
-import NewStudentChat from "./new-student-chat";
+import NewChatSearch from "./new-chat-search";
 
 interface ChatListProps {
   chats: ChatSummary[];
   currentUserId: string | null;
-  // counselors start chats by picking one of their students
+  // counselors can start a chat with anyone, students only with counselors
   isCounselor: boolean;
   showAssistant: boolean;
   isLoading: boolean;
@@ -36,11 +33,7 @@ export default function ChatList({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="border-b border-neutral-200 px-5 py-5">
         <h1 className="text-2xl font-semibold">Messages</h1>
-        {isCounselor ? (
-          <NewStudentChat />
-        ) : (
-          <NewChatForm currentUserId={currentUserId} />
-        )}
+        <NewChatSearch isCounselor={isCounselor} />
       </div>
 
       <ul className="min-h-0 flex-1 overflow-y-auto">
@@ -162,49 +155,5 @@ function AssistantListItem() {
         </p>
       </div>
     </NavLink>
-  );
-}
-
-function NewChatForm({ currentUserId }: { currentUserId: string | null }) {
-  const navigate = useNavigate();
-  const [userId, setUserId] = useState("");
-  const [error, setError] = useState<string | null>(null);
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    const id = userId.trim();
-    if (!isUUID(id)) {
-      setError("Enter a valid user ID.");
-      return;
-    }
-    if (id === currentUserId) {
-      setError("You can't message yourself.");
-      return;
-    }
-    setError(null);
-    setUserId("");
-    void navigate(`/chats/${id}`);
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-1">
-      <div className="flex gap-2">
-        <Input
-          value={userId}
-          onChange={(e) => {
-            setUserId(e.target.value);
-            setError(null);
-          }}
-          placeholder="Paste a user ID to start a chat"
-          aria-label="User ID"
-          aria-invalid={error !== null}
-          className="bg-white"
-        />
-        <Button type="submit" variant="outline">
-          Start
-        </Button>
-      </div>
-      <ErrorMessage message={error} size="xs" />
-    </form>
   );
 }

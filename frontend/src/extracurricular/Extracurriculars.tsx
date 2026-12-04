@@ -9,6 +9,7 @@ import {
 import type { Extracurricular } from "../api/models";
 import { Button } from "@/components/ui/button";
 import ExtracurricularCard from "./ExtracurricularCard";
+import { AccentCardListSkeleton } from "@/components/loading-skeletons";
 import { ErrorMessage } from "@/components/ui/error-message";
 
 export default function Extracurriculars() {
@@ -34,7 +35,7 @@ export default function Extracurriculars() {
   };
 
   return (
-    <div className="flex min-h-full flex-1 flex-col gap-8 bg-[#fbfaf7] px-6 py-10 font-host-grotesk md:px-[108px] md:py-16">
+    <div className="flex min-h-full flex-1 contain-inline-size flex-col gap-8 bg-[#fbfaf7] px-6 py-10 font-host-grotesk md:px-[108px] md:py-16">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-jakarta text-[30px] font-bold text-charcoal">
           Extracurriculars
@@ -50,7 +51,13 @@ export default function Extracurriculars() {
         </Button>
       </div>
 
-      {isLoading && <p>Loading...</p>}
+      {isLoading && (
+        <AccentCardListSkeleton
+          label="Loading your extracurriculars"
+          accentClassName="bg-tan"
+          minHeightClassName="min-h-[136px]"
+        />
+      )}
       <ErrorMessage
         variant="banner"
         title="Couldn't load your extracurriculars"
@@ -59,7 +66,7 @@ export default function Extracurriculars() {
       />
       <ErrorMessage error={deleteError} prefix="Couldn't delete" />
       {!isLoading && !error && list.length === 0 && (
-        <p>
+        <p className="font-host text-sm text-dark-greyish-brown">
           No extracurriculars yet.{" "}
           <Link to="/extracurriculars/new" className="underline">
             Add your first one

@@ -81,8 +81,3 @@ export function formatListTime(date: Date) {
 
   return date.toLocaleDateString([], { month: "short", day: "numeric" });
 }
-
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export const isUUID = (value: string) => UUID_PATTERN.test(value);

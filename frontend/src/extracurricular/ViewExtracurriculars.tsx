@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { useGetExtracurricular } from "../api/endpoints";
 import { activityPageClass } from "./ActivityForm";
 import ActivityView from "./ActivityView";
+import { ActivityViewSkeleton } from "./ActivitySkeleton";
 import { ErrorMessage } from "@/components/ui/error-message";
 
 export default function ViewExtracurricular() {
@@ -11,7 +12,14 @@ export default function ViewExtracurricular() {
     query: { enabled: Number.isInteger(numericId) },
   });
 
-  if (isLoading) return <p className={activityPageClass}>Loading...</p>;
+  if (isLoading) {
+    return (
+      <ActivityViewSkeleton
+        backTo="/extracurriculars"
+        backLabel="Extracurriculars"
+      />
+    );
+  }
   if (error || !data) {
     const loadFailed = !!error && error.status !== 404;
     return (

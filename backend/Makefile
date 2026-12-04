@@ -176,11 +176,15 @@ test-clean:
 mocks:
 	@echo "$(BOLD)Generating repository mocks with Mockery...$(NC)"
 	@go run github.com/vektra/mockery/v2@v2.53.7 --name=GreetingRepository --dir=internal/data --output=internal/data/repo-mocks --outpkg=mocks --filename=greetingMock.go
+	@go run github.com/vektra/mockery/v2@v2.53.7 --name=ChatMessageRepository --dir=internal/data --output=internal/data/repo-mocks --outpkg=mocks --filename=chatMessageMock.go
 	@go run github.com/vektra/mockery/v2@v2.53.7 --name=VideoRepository --dir=internal/data --output=internal/data/repo-mocks --outpkg=mocks --filename=videoMock.go
 	@go run github.com/vektra/mockery/v2@v2.53.7 --name=EssayRepository --dir=internal/data --output=internal/data/repo-mocks --outpkg=mocks --filename=essayMock.go
 	@go run github.com/vektra/mockery/v2@v2.53.7 --name=ExtracurricularRepository --dir=internal/data --output=internal/data/repo-mocks --outpkg=mocks --filename=extracurricularMock.go
 	@go run github.com/vektra/mockery/v2@v2.53.7 --name=ActivityRepository --dir=internal/data --output=internal/data/repo-mocks --outpkg=mocks --filename=activityMock.go
 	@go run github.com/vektra/mockery/v2@v2.53.7 --name=EssayReviewRepository --dir=internal/data --output=internal/data/repo-mocks --outpkg=mocks --filename=essayReviewMock.go
+	@go run github.com/vektra/mockery/v2@v2.53.7 --name=CounselorRepository --dir=internal/data --output=internal/data/repo-mocks --outpkg=mocks --filename=counselorMock.go
+	@go run github.com/vektra/mockery/v2@v2.53.7 --name=EssayPromptRepository --dir=internal/data --output=internal/data/repo-mocks --outpkg=mocks --filename=essayPromptMock.go
+	@go run github.com/vektra/mockery/v2@v2.53.7 --name=PersonalCollegeApplicationRepository --dir=internal/data --output=internal/data/repo-mocks --outpkg=mocks --filename=personalCollegeApplicationMock.go
 	@echo "$(GREEN)Mocks generated in internal/data/repo-mocks/$(NC)"
 
 # ------------------------

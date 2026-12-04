@@ -30,3 +30,23 @@ func (c *CounselorRepository) ListCounselors(ctx context.Context, name *string, 
 
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.CounselorListItem])
 }
+
+func (c *CounselorRepository) ListEssaysForCounselor(ctx context.Context, counselorID uuid.UUID, query *string, after *pagination.NameIDKey, limit int, threshold float64) ([]models.CounselorEssayListItem, error) {
+	selectQuery, err := schema.ReadSQLBaseScript("list_essays_by_counselor.sql", SqlCounselorFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	var cursorName *string
+	var cursorID *uuid.UUID
+	if after != nil {
+		cursorName, cursorID = &after.Name, &after.ID
+	}
+
+	rows, err := c.db.Query(ctx, selectQuery, counselorID, query, cursorName, cursorID, limit, threshold)
+	if err != nil {
+		return nil, err
+	}
+
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.CounselorEssayListItem])
+}

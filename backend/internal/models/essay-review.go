@@ -99,6 +99,7 @@ type EssayReviewStatus struct {
 	Status        ReviewStatus `json:"status" example:"open" doc:"open, completed, or refunded"`
 	RequestedAt   time.Time    `json:"requested_at" example:"2026-01-01T00:00:00Z" doc:"When the review was requested"`
 	CompletedAt   *time.Time   `json:"completed_at,omitempty" example:"2026-01-01T00:00:00Z" doc:"When a counselor completed it"`
+	Feedback      *string      `json:"feedback,omitempty" required:"false" doc:"Counselor's written feedback, set when the review is completed"`
 }
 
 type GetEssayReviewStatusInput struct {

@@ -33,7 +33,7 @@ func TestHandler_ListExtracurriculars(t *testing.T) {
 		mockRepo := mocks.NewExtracurricularRepository(t)
 		mockRepo.On("ListExtracurriculars", mock.Anything, studentID.String()).Return(rows, nil)
 
-		res, err := NewHandler(mockRepo, nil).ListExtracurriculars(studentCtx(studentID, userID), nil)
+		res, err := NewHandler(mockRepo, nil, noopActivityRepo(t)).ListExtracurriculars(studentCtx(studentID, userID), nil)
 
 		require.NoError(t, err)
 		assert.Equal(t, rows, res)
@@ -45,7 +45,7 @@ func TestHandler_ListExtracurriculars(t *testing.T) {
 		mockRepo := mocks.NewExtracurricularRepository(t)
 		mockRepo.On("ListExtracurriculars", mock.Anything, studentID.String()).Return([]models.Extracurricular{}, nil)
 
-		res, err := NewHandler(mockRepo, nil).ListExtracurriculars(studentCtx(studentID, userID), nil)
+		res, err := NewHandler(mockRepo, nil, noopActivityRepo(t)).ListExtracurriculars(studentCtx(studentID, userID), nil)
 
 		require.NoError(t, err)
 		assert.NotNil(t, res)
@@ -57,7 +57,7 @@ func TestHandler_ListExtracurriculars(t *testing.T) {
 
 		mockRepo := mocks.NewExtracurricularRepository(t)
 
-		res, err := NewHandler(mockRepo, nil).ListExtracurriculars(auth.WithUserID(context.Background(), userID), nil)
+		res, err := NewHandler(mockRepo, nil, noopActivityRepo(t)).ListExtracurriculars(auth.WithUserID(context.Background(), userID), nil)
 
 		assert.Nil(t, res)
 		var httpErr errs.HTTPError
@@ -77,7 +77,7 @@ func TestHandler_ListExtracurriculars(t *testing.T) {
 		// no student in auth (a counselor); nil Authorizer allows access, so this
 		// covers the student_id plumbing only
 		raw := requested.String()
-		res, err := NewHandler(mockRepo, nil).ListExtracurriculars(auth.WithUserID(context.Background(), userID), &raw)
+		res, err := NewHandler(mockRepo, nil, noopActivityRepo(t)).ListExtracurriculars(auth.WithUserID(context.Background(), userID), &raw)
 
 		require.NoError(t, err)
 		assert.Equal(t, rows, res)
@@ -91,7 +91,7 @@ func TestHandler_ListExtracurriculars(t *testing.T) {
 		mockRepo.On("ListExtracurriculars", mock.Anything, studentID.String()).Return(rows, nil)
 
 		other := uuid.NewString()
-		res, err := NewHandler(mockRepo, realAuthorizer()).ListExtracurriculars(studentRoleCtx(studentID), &other)
+		res, err := NewHandler(mockRepo, realAuthorizer(), noopActivityRepo(t)).ListExtracurriculars(studentRoleCtx(studentID), &other)
 
 		require.NoError(t, err)
 		assert.Equal(t, rows, res)
@@ -104,7 +104,7 @@ func TestHandler_ListExtracurriculars(t *testing.T) {
 		mockRepo := mocks.NewExtracurricularRepository(t)
 
 		raw := "not-a-uuid"
-		res, err := NewHandler(mockRepo, nil).ListExtracurriculars(auth.WithUserID(context.Background(), userID), &raw)
+		res, err := NewHandler(mockRepo, nil, noopActivityRepo(t)).ListExtracurriculars(auth.WithUserID(context.Background(), userID), &raw)
 
 		assert.Nil(t, res)
 		var httpErr errs.HTTPError
@@ -119,7 +119,7 @@ func TestHandler_ListExtracurriculars(t *testing.T) {
 		mockRepo := mocks.NewExtracurricularRepository(t)
 		mockRepo.On("ListExtracurriculars", mock.Anything, studentID.String()).Return(nil, errors.New("database error"))
 
-		res, err := NewHandler(mockRepo, nil).ListExtracurriculars(studentCtx(studentID, userID), nil)
+		res, err := NewHandler(mockRepo, nil, noopActivityRepo(t)).ListExtracurriculars(studentCtx(studentID, userID), nil)
 
 		assert.Nil(t, res)
 		assert.EqualError(t, err, "database error")

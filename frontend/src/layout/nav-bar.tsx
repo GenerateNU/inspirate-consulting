@@ -60,14 +60,15 @@ const counselorLinks: NavItemConfig[] = [
     label: "Task Dashboard",
     icon: LayoutDashboard,
     end: true,
+    // every page about one student, which is opened from the dashboard
+    alsoActiveOn: ["/counselor/students"],
   },
   { to: "/counselor-college-list", label: "Colleges", icon: School },
-  { to: "/pending-reviews", label: "Essays", icon: FileText },
+  { to: "/counselor-essays", label: "Essays", icon: FileText },
   {
-    to: "/counselor-students",
+    to: "/counselor-extracurriculars",
     label: "Extracurriculars",
     icon: Palette,
-    alsoActiveOn: ["/counselor/students/:studentId/extracurriculars"],
   },
   { to: "/counselor-media-list", label: "Modules", icon: SquarePlay },
   { to: "/chats", label: "Messages", icon: MessageCircle },
@@ -136,15 +137,19 @@ function NavItem({
 
 export default function NavBar() {
   const { state, isMobile, setOpenMobile, toggleSidebar } = useSidebar();
-  const { pathname } = useLocation();
+  const { pathname, state: locationState } = useLocation();
   const collapsed = state === "collapsed" && !isMobile;
   const { role } = useAuthContext();
 
   const links = role === "counselor" ? counselorLinks : studentLinks;
 
-  const activePath = [...links, ...footerLinks].find((item) =>
-    isActivePath(item, pathname),
-  )?.to;
+  const allLinks = [...links, ...footerLinks];
+  // a page opened from a nav page keeps that page highlighted, e.g. a student's activity
+  // opened from the Extracurriculars overview (its link passes { from } in the state)
+  const from = (locationState as { from?: string } | null)?.from;
+  const activePath =
+    allLinks.find((item) => item.to === from)?.to ??
+    allLinks.find((item) => isActivePath(item, pathname))?.to;
   const { containerRef, indicator, ready } = useActiveIndicator(activePath);
 
   const closeMobile = () => {

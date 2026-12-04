@@ -31,6 +31,8 @@ import type {
   ErrorModel,
   FetchCounselorsBody,
   FetchCounselorsParams,
+  ListCounselorEssaysBody,
+  ListCounselorEssaysParams,
   ListCounselorStudentsParams,
   PendingReview,
   Student,
@@ -181,7 +183,125 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       > => {
       return useMutation(getUpdateCounselorMutationOptions(options), queryClient);
     }
-    export const getFetchCounselorsUrl = (params?: FetchCounselorsParams,) => {
+    export const getListCounselorEssaysUrl = (params?: ListCounselorEssaysParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/counselors/essays?${stringifiedParams}` : `/api/counselors/essays`
+}
+
+/**
+ * List the authenticated counselor's students' essays, searchable across student name, essay name, and prompt name.
+ */
+export const listCounselorEssays = async (params?: ListCounselorEssaysParams, options?: RequestInit): Promise<ListCounselorEssaysBody> => {
+
+  const res = await fetch(getListCounselorEssaysUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: ListCounselorEssaysBody, status?: number} = new globalThis.Error();
+    const data : ListCounselorEssaysBody = body ? JSON.parse(body) : {}
+    err.info = data;
+    err.status = res.status;
+    throw err;
+  }
+  const data: ListCounselorEssaysBody = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getListCounselorEssaysQueryKey = (params?: ListCounselorEssaysParams,) => {
+    return [
+    `/api/counselors/essays`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListCounselorEssaysQueryOptions = <TData = Awaited<ReturnType<typeof listCounselorEssays>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(params?: ListCounselorEssaysParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCounselorEssays>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCounselorEssaysQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCounselorEssays>>> = ({ signal }) => listCounselorEssays(params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCounselorEssays>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListCounselorEssaysQueryResult = NonNullable<Awaited<ReturnType<typeof listCounselorEssays>>>
+export type ListCounselorEssaysQueryError = globalThis.Error & { info?: ErrorModel; status?: number }
+
+
+export function useListCounselorEssays<TData = Awaited<ReturnType<typeof listCounselorEssays>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+ params: undefined |  ListCounselorEssaysParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCounselorEssays>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCounselorEssays>>,
+          TError,
+          Awaited<ReturnType<typeof listCounselorEssays>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCounselorEssays<TData = Awaited<ReturnType<typeof listCounselorEssays>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+ params?: ListCounselorEssaysParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCounselorEssays>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCounselorEssays>>,
+          TError,
+          Awaited<ReturnType<typeof listCounselorEssays>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCounselorEssays<TData = Awaited<ReturnType<typeof listCounselorEssays>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+ params?: ListCounselorEssaysParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCounselorEssays>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListCounselorEssays<TData = Awaited<ReturnType<typeof listCounselorEssays>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+ params?: ListCounselorEssaysParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCounselorEssays>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListCounselorEssaysQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getFetchCounselorsUrl = (params?: FetchCounselorsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {

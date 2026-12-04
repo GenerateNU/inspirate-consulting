@@ -28,11 +28,19 @@ import {
 } from "./ExtracurricularShared";
 import { CategoryIcon, SectionCard, Toggle } from "./sections";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useLeaveGuard } from "@/profile/use-leave-guard";
 
 const FORM_ID = "ec-activity-form";
 
+// The "Ready For College Application?" row above the Application Information card.
+export const readyToggleRowClass =
+  "flex items-center justify-between gap-4 rounded-xl border border-cream bg-white px-6 py-4";
+
+// contain-inline-size: the page takes the layout's width instead of growing to
+// fit its content, so a very long activity name can't cause sideways scrolling.
 export const activityPageClass =
-  "flex min-h-full flex-1 flex-col gap-4 bg-[#fbfaf7] px-6 py-12 font-host-grotesk md:px-[114px]";
+  "flex min-h-full flex-1 contain-inline-size flex-col gap-4 bg-[#fbfaf7] px-6 py-12 font-host-grotesk md:px-[114px]";
 
 interface ActivityFormProps {
   title: string;
@@ -52,6 +60,10 @@ interface ActivityFormProps {
   // Notes and achievements save on their own, so each page supplies them.
   achievements: ReactNode;
   notes: ReactNode;
+  // Ask before leaving the page while there's unsaved input.
+  warnBeforeLeaving?: boolean;
+  // Unsaved input the page holds outside this form, e.g. draft achievements.
+  hasUnsavedExtras?: boolean;
 }
 
 export default function ActivityForm({
@@ -67,8 +79,17 @@ export default function ActivityForm({
   onSubmit,
   achievements,
   notes,
+  warnBeforeLeaving = false,
+  hasUnsavedExtras = false,
 }: ActivityFormProps) {
   const [values, setValues] = useState(initialValues);
+  const changed =
+    hasUnsavedExtras ||
+    (Object.keys(initialValues) as (keyof ActivityFormValues)[]).some(
+      (key) => values[key] !== initialValues[key],
+    );
+  // Off while saving, so the redirect after a successful save isn't blocked.
+  const leaveGuard = useLeaveGuard(warnBeforeLeaving && changed && !isPending);
   const [formError, setFormError] = useState<string | null>(null);
 
   const update = (patch: Partial<ActivityFormValues>) => {
@@ -102,22 +123,24 @@ export default function ActivityForm({
     <div className={activityPageClass}>
       <nav
         aria-label="Breadcrumb"
-        className="flex items-center gap-2 text-xs text-[#303436]"
+        className="flex min-w-0 items-center gap-2 text-xs text-[#303436]"
       >
         <Link
           to="/extracurriculars"
-          className="flex items-center gap-2 hover:underline"
+          className="flex shrink-0 items-center gap-2 hover:underline"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Extracurriculars
         </Link>
-        <ChevronRight className="size-4" aria-hidden="true" />
+        <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
         {breadcrumb.to ? (
-          <Link to={breadcrumb.to} className="hover:underline">
+          <Link to={breadcrumb.to} className="truncate hover:underline">
             {breadcrumb.label}
           </Link>
         ) : (
-          <span aria-current="page">{breadcrumb.label}</span>
+          <span aria-current="page" className="truncate">
+            {breadcrumb.label}
+          </span>
         )}
       </nav>
 
@@ -348,6 +371,14 @@ export default function ActivityForm({
           />
         </div>
       </SectionCard>
+
+      <ConfirmDialog
+        {...leaveGuard.dialog}
+        title="Exit without saving?"
+        description="Are you sure you want to leave? This extracurricular hasn't been saved, and anything you've entered will be lost."
+        confirmLabel="Exit Without Saving"
+        cancelLabel="Keep Editing"
+      />
     </div>
   );
 }

@@ -36,7 +36,9 @@ func TestRoute_CreateChatMessage(t *testing.T) {
 
 	userID := uuid.New()
 	recipientID := uuid.New()
-	headers := map[string]string{"X-User-ID": userID.String()}
+	// counselors can message anyone, so these cases never look up the recipient's role
+	headers := map[string]string{"X-User-ID": userID.String(), "X-Counselor-ID": uuid.New().String()}
+	studentHeaders := map[string]string{"X-User-ID": userID.String(), "X-Student-ID": uuid.New().String()}
 	payload := map[string]any{"recipient_id": recipientID, "message": "Hello"}
 
 	t.Run("success", func(t *testing.T) {
@@ -110,6 +112,120 @@ func TestRoute_CreateChatMessage(t *testing.T) {
 		mockRepo.On("CreateChatMessage", mock.Anything, userID, mock.Anything).Return(nil, errors.New("database error"))
 
 		resp, _ := doRequest(t, setupChatMessageTestApp(t, mockRepo), http.MethodPost, "/messages", payload, headers)
+		assert.Equal(t, http.StatusInternalServerError, resp.StatusCode)
+	})
+
+	t.Run("student can message a counselor", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewChatMessageRepository(t)
+		mockRepo.On("GetUserRole", mock.Anything, recipientID).Return(models.CounselorRole, nil)
+		mockRepo.On("CreateChatMessage", mock.Anything, userID, models.CreateChatMessageRequestBody{RecipientID: recipientID, Message: "Hello"}).
+			Return(&models.ChatMessage{ID: uuid.New(), SenderID: userID, RecipientID: recipientID, Message: "Hello", CreatedAt: time.Now()}, nil)
+
+		resp, body := doRequest(t, setupChatMessageTestApp(t, mockRepo), http.MethodPost, "/messages", payload, studentHeaders)
+		assert.Equal(t, http.StatusOK, resp.StatusCode, string(body))
+	})
+
+	t.Run("student cannot message a student", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewChatMessageRepository(t)
+		mockRepo.On("GetUserRole", mock.Anything, recipientID).Return(models.StudentRole, nil)
+
+		resp, _ := doRequest(t, setupChatMessageTestApp(t, mockRepo), http.MethodPost, "/messages", payload, studentHeaders)
+		assert.Equal(t, http.StatusForbidden, resp.StatusCode)
+		mockRepo.AssertNotCalled(t, "CreateChatMessage", mock.Anything, mock.Anything, mock.Anything)
+	})
+
+	t.Run("student cannot message a user without a profile", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewChatMessageRepository(t)
+		mockRepo.On("GetUserRole", mock.Anything, recipientID).Return(models.Role(""), nil)
+
+		resp, _ := doRequest(t, setupChatMessageTestApp(t, mockRepo), http.MethodPost, "/messages", payload, studentHeaders)
+		assert.Equal(t, http.StatusForbidden, resp.StatusCode)
+	})
+
+	t.Run("student messaging an unknown user returns 404", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewChatMessageRepository(t)
+		mockRepo.On("GetUserRole", mock.Anything, recipientID).Return(models.Role(""), errs.NotFound("user", "id", recipientID))
+
+		resp, _ := doRequest(t, setupChatMessageTestApp(t, mockRepo), http.MethodPost, "/messages", payload, studentHeaders)
+		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	})
+
+	t.Run("role lookup error returns 500", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewChatMessageRepository(t)
+		mockRepo.On("GetUserRole", mock.Anything, recipientID).Return(models.Role(""), errors.New("database error"))
+
+		resp, _ := doRequest(t, setupChatMessageTestApp(t, mockRepo), http.MethodPost, "/messages", payload, studentHeaders)
+		assert.Equal(t, http.StatusInternalServerError, resp.StatusCode)
+	})
+}
+
+// Route tests for GET /chats/contacts.
+func TestRoute_ListChatContacts(t *testing.T) {
+	t.Parallel()
+
+	userID := uuid.New()
+	counselorID := uuid.New()
+	studentID := uuid.New()
+	counselorHeaders := map[string]string{"X-User-ID": userID.String(), "X-Counselor-ID": counselorID.String()}
+	studentHeaders := map[string]string{"X-User-ID": userID.String(), "X-Student-ID": studentID.String()}
+
+	t.Run("counselor search is scoped to everyone", func(t *testing.T) {
+		t.Parallel()
+
+		contactID := uuid.New()
+		mockRepo := mocks.NewChatMessageRepository(t)
+		mockRepo.On("ListChatContacts", mock.Anything, models.ListChatContactsParams{
+			UserID: userID, CounselorID: &counselorID, Query: "ali", Threshold: 0.2, Limit: 20,
+		}).Return([]models.ChatContact{{UserID: contactID, Name: "Alice", Role: models.StudentRole}}, nil)
+
+		resp, body := doRequest(t, setupChatMessageTestApp(t, mockRepo), http.MethodGet, "/chats/contacts?q=%20ali%20", nil, counselorHeaders)
+		require.Equal(t, http.StatusOK, resp.StatusCode, string(body))
+
+		var contacts []models.ChatContact
+		require.NoError(t, json.Unmarshal(body, &contacts))
+		require.Len(t, contacts, 1)
+		assert.Equal(t, contactID, contacts[0].UserID)
+		assert.Equal(t, models.StudentRole, contacts[0].Role)
+	})
+
+	t.Run("student suggestions are scoped to counselors", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewChatMessageRepository(t)
+		mockRepo.On("ListChatContacts", mock.Anything, models.ListChatContactsParams{
+			UserID: userID, StudentID: &studentID, Query: "", Threshold: 0.2, Limit: 5,
+		}).Return([]models.ChatContact{}, nil)
+
+		resp, body := doRequest(t, setupChatMessageTestApp(t, mockRepo), http.MethodGet, "/chats/contacts?limit=5", nil, studentHeaders)
+		assert.Equal(t, http.StatusOK, resp.StatusCode, string(body))
+	})
+
+	for _, limit := range []string{"0", "51"} {
+		t.Run("limit "+limit+" is rejected", func(t *testing.T) {
+			t.Parallel()
+
+			resp, _ := doRequest(t, setupChatMessageTestApp(t, mocks.NewChatMessageRepository(t)), http.MethodGet, "/chats/contacts?limit="+limit, nil, counselorHeaders)
+			assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+		})
+	}
+
+	t.Run("repository error returns 500", func(t *testing.T) {
+		t.Parallel()
+
+		mockRepo := mocks.NewChatMessageRepository(t)
+		mockRepo.On("ListChatContacts", mock.Anything, mock.Anything).Return(nil, errors.New("database error"))
+
+		resp, _ := doRequest(t, setupChatMessageTestApp(t, mockRepo), http.MethodGet, "/chats/contacts", nil, counselorHeaders)
 		assert.Equal(t, http.StatusInternalServerError, resp.StatusCode)
 	})
 }

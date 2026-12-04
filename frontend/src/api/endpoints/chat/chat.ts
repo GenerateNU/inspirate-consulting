@@ -25,12 +25,14 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ChatContact,
   ChatMessage,
   ChatMessagePage,
   ChatSummary,
   CreateChatMessageRequestBody,
   EditChatMessageRequestBody,
   ErrorModel,
+  ListChatContactsParams,
   ListChatMessagesParams,
   UpdateChatMessageReadInputBody
 } from '../../models';
@@ -181,6 +183,124 @@ export function useListChats<TData = Awaited<ReturnType<typeof listChats>>, TErr
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getListChatsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getListChatContactsUrl = (params?: ListChatContactsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/chats/contacts?${stringifiedParams}` : `/api/chats/contacts`
+}
+
+/**
+ * Search the people the current user can message, or get suggestions when q is omitted. Counselors can message anyone; students can only message counselors.
+ */
+export const listChatContacts = async (params?: ListChatContactsParams, options?: RequestInit): Promise<ChatContact[] | null> => {
+
+  const res = await fetch(getListChatContactsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: ChatContact[] | null, status?: number} = new globalThis.Error();
+    const data : ChatContact[] | null = body ? JSON.parse(body) : {}
+    err.info = data;
+    err.status = res.status;
+    throw err;
+  }
+  const data: ChatContact[] | null = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getListChatContactsQueryKey = (params?: ListChatContactsParams,) => {
+    return [
+    `/api/chats/contacts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListChatContactsQueryOptions = <TData = Awaited<ReturnType<typeof listChatContacts>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(params?: ListChatContactsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatContacts>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListChatContactsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listChatContacts>>> = ({ signal }) => listChatContacts(params, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listChatContacts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListChatContactsQueryResult = NonNullable<Awaited<ReturnType<typeof listChatContacts>>>
+export type ListChatContactsQueryError = globalThis.Error & { info?: ErrorModel; status?: number }
+
+
+export function useListChatContacts<TData = Awaited<ReturnType<typeof listChatContacts>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+ params: undefined |  ListChatContactsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatContacts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChatContacts>>,
+          TError,
+          Awaited<ReturnType<typeof listChatContacts>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListChatContacts<TData = Awaited<ReturnType<typeof listChatContacts>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+ params?: ListChatContactsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatContacts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChatContacts>>,
+          TError,
+          Awaited<ReturnType<typeof listChatContacts>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListChatContacts<TData = Awaited<ReturnType<typeof listChatContacts>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+ params?: ListChatContactsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatContacts>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListChatContacts<TData = Awaited<ReturnType<typeof listChatContacts>>, TError = globalThis.Error & { info?: ErrorModel; status?: number }>(
+ params?: ListChatContactsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatContacts>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListChatContactsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -411,7 +531,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 }
 
 /**
- * Send a message from the current user to another user.
+ * Send a message from the current user to another user. Students can only message counselors.
  */
 export const createChatMessage = async (createChatMessageRequestBody: NonReadonly<CreateChatMessageRequestBody>, options?: RequestInit): Promise<ChatMessage> => {
 

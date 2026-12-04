@@ -81,6 +81,64 @@ func (_m *ChatMessageRepository) EditChatMessage(ctx context.Context, id uuid.UU
 	return r0, r1
 }
 
+// GetUserRole provides a mock function with given fields: ctx, userID
+func (_m *ChatMessageRepository) GetUserRole(ctx context.Context, userID uuid.UUID) (models.Role, error) {
+	ret := _m.Called(ctx, userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetUserRole")
+	}
+
+	var r0 models.Role
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID) (models.Role, error)); ok {
+		return rf(ctx, userID)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID) models.Role); ok {
+		r0 = rf(ctx, userID)
+	} else {
+		r0 = ret.Get(0).(models.Role)
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, uuid.UUID) error); ok {
+		r1 = rf(ctx, userID)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
+// ListChatContacts provides a mock function with given fields: ctx, params
+func (_m *ChatMessageRepository) ListChatContacts(ctx context.Context, params models.ListChatContactsParams) ([]models.ChatContact, error) {
+	ret := _m.Called(ctx, params)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListChatContacts")
+	}
+
+	var r0 []models.ChatContact
+	var r1 error
+	if rf, ok := ret.Get(0).(func(context.Context, models.ListChatContactsParams) ([]models.ChatContact, error)); ok {
+		return rf(ctx, params)
+	}
+	if rf, ok := ret.Get(0).(func(context.Context, models.ListChatContactsParams) []models.ChatContact); ok {
+		r0 = rf(ctx, params)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]models.ChatContact)
+		}
+	}
+
+	if rf, ok := ret.Get(1).(func(context.Context, models.ListChatContactsParams) error); ok {
+		r1 = rf(ctx, params)
+	} else {
+		r1 = ret.Error(1)
+	}
+
+	return r0, r1
+}
+
 // ListChatMessages provides a mock function with given fields: ctx, userID, otherUserID, before, limit
 func (_m *ChatMessageRepository) ListChatMessages(ctx context.Context, userID uuid.UUID, otherUserID uuid.UUID, before *pagination.TimeIDKey, limit int) ([]models.ChatMessage, error) {
 	ret := _m.Called(ctx, userID, otherUserID, before, limit)

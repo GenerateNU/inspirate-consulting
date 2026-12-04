@@ -21,6 +21,7 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { InlineSkeleton } from "@/components/loading-skeletons";
 import RecentActivity from "./recent-activity";
 import StudentCard from "./student-card";
 import { ErrorMessage } from "@/components/ui/error-message";
@@ -28,7 +29,13 @@ import { ErrorMessage } from "@/components/ui/error-message";
 const sectionHeadingClassName =
   "font-jakarta text-xl leading-[normal] font-semibold text-charcoal";
 
-function EssaysToReview({ count }: { count: number }) {
+function EssaysToReview({
+  count,
+  loading,
+}: {
+  count: number;
+  loading: boolean;
+}) {
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-cream bg-white p-6 shadow-card">
       <div className="flex items-center justify-between gap-2">
@@ -45,7 +52,7 @@ function EssaysToReview({ count }: { count: number }) {
         </Button>
       </div>
       <p className="font-jakarta text-2xl font-semibold text-charcoal">
-        {count}
+        {loading ? <InlineSkeleton /> : count}
       </p>
     </div>
   );
@@ -217,7 +224,7 @@ export default function Counselor() {
         </section>
 
         <aside className="flex w-71.25 shrink-0 flex-col gap-8 max-lg:w-full">
-          <EssaysToReview count={essaysToReview} />
+          <EssaysToReview count={essaysToReview} loading={isLoading} />
           <RecentActivity />
           <ReviewBalanceForm students={studentsData ?? []} />
         </aside>

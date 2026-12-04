@@ -79,6 +79,21 @@ func SetUpCounselorRoutes(api huma.API, repository *data.Repository, verifyRole 
 		return &models.FetchCounselorsOutput{Body: page}, nil
 	})
 
+	huma.Register(api, huma.Operation{
+		OperationID: "list-counselor-essays",
+		Middlewares: huma.Middlewares{verifyRole(api, models.CounselorRole)},
+		Method:      http.MethodGet,
+		Path:        "/counselors/essays",
+		Description: "List the authenticated counselor's students' essays, searchable across student name, essay name, and prompt name.",
+		Tags:        []string{"Counselors"},
+	}, func(ctx context.Context, input *models.ListCounselorEssaysInput) (*models.ListCounselorEssaysOutput, error) {
+		page, err := counselorHandler.ListEssaysForCounselor(ctx, input)
+		if err != nil {
+			return nil, err
+		}
+		return &models.ListCounselorEssaysOutput{Body: page}, nil
+	})
+
 	// Registered after the static /counselors/* routes so they aren't matched as an ID
 	huma.Register(api, huma.Operation{
 		OperationID: "get-counselor",
