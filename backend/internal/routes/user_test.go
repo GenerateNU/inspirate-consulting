@@ -42,7 +42,6 @@ func TestRoute_CreateUser(t *testing.T) {
 	t.Parallel()
 	u1 := uuid.New()
 	s1 := uuid.New()
-	counselorID := uuid.New()
 
 	key := "key"
 	email := "alengano123@gmail.com"
@@ -59,7 +58,7 @@ func TestRoute_CreateUser(t *testing.T) {
 
 		mockRepo := mocks.NewUserRepository(t)
 		mockRepo.On("CreateUser", mock.Anything, mock.MatchedBy(func(in models.CreateUserInput) bool {
-			return in.Body.Name == "Aleng123" && in.Body.CounselorID != nil && *in.Body.CounselorID == counselorID
+			return in.Body.Name == "Aleng123"
 		}), mock.Anything).Return(&models.CreateUserOutput{
 			Body: &models.CreateUserBody{User: &userTest},
 		}, nil)
@@ -75,7 +74,6 @@ func TestRoute_CreateUser(t *testing.T) {
 			"role":            "student",
 			"graduation_year": 2027,
 			"gpa":             4,
-			"counselor_id":    counselorID,
 		}
 		bodyBytes, err := json.Marshal(payload)
 		println(bodyBytes)
@@ -263,10 +261,15 @@ func TestRoute_GetCurrentUser(t *testing.T) {
 func TestRoute_CreateUser_RoleFields(t *testing.T) {
 	t.Parallel()
 
-	t.Run("student without counselor_id is rejected", func(t *testing.T) {
+	t.Run("student without counselor_id is accepted and left unassigned", func(t *testing.T) {
 		t.Parallel()
 
-		mockRepo := mocks.NewUserRepository(t) // CreateUser must not be called
+		mockRepo := mocks.NewUserRepository(t)
+		mockRepo.On("CreateUser", mock.Anything, mock.MatchedBy(func(in models.CreateUserInput) bool {
+			return in.Body.Role == models.StudentRole
+		}), mock.Anything).Return(&models.CreateUserOutput{
+			Body: &models.CreateUserBody{User: &models.User{Name: "No Counselor"}},
+		}, nil)
 
 		app, err := setupTestAppWithUser(mockRepo, &supabase.MockSupabase{})
 		require.NoError(t, err)
@@ -279,7 +282,7 @@ func TestRoute_CreateUser_RoleFields(t *testing.T) {
 			"gpa":             3,
 		})
 
-		assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
 	})
 
 	t.Run("counselor needs no student fields", func(t *testing.T) {
@@ -287,7 +290,7 @@ func TestRoute_CreateUser_RoleFields(t *testing.T) {
 
 		mockRepo := mocks.NewUserRepository(t)
 		mockRepo.On("CreateUser", mock.Anything, mock.MatchedBy(func(in models.CreateUserInput) bool {
-			return in.Body.Role == models.CounselorRole && in.Body.CounselorID == nil
+			return in.Body.Role == models.CounselorRole
 		}), mock.Anything).Return(&models.CreateUserOutput{
 			Body: &models.CreateUserBody{User: &models.User{Name: "New Counselor"}},
 		}, nil)

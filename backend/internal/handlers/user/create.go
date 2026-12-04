@@ -3,7 +3,6 @@ package user
 import (
 	"context"
 	"inspirate-consulting/internal/auth"
-	"inspirate-consulting/internal/errs"
 	"inspirate-consulting/internal/models"
 	"inspirate-consulting/internal/passwordgen"
 	"inspirate-consulting/internal/supabase"
@@ -11,11 +10,6 @@ import (
 )
 
 func (h *Handler) CreateUser(ctx context.Context, input *models.CreateUserInput, supabase supabase.SupabaseInterface) (*models.CreateUserOutput, error) {
-	// checked before signup so a bad request doesn't create a user signup in supabase without a user row in postgres
-	if input.Body.Role == models.StudentRole && input.Body.CounselorID == nil {
-		return nil, errs.BadRequest("counselor_id is required for students")
-	}
-
 	tempPassword, err := passwordgen.GenerateTempPassword()
 	if err != nil {
 		return nil, err

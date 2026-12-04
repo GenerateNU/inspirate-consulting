@@ -59,7 +59,6 @@ type CreateUserInput struct {
 		GPA            *float64   `json:"gpa,omitempty" required:"false" minimum:"0" maximum:"4" doc:"unweighted gpa of the student (0 to 4); optional, the student can add it later"`
 		Organization   *string    `json:"organization,omitempty" required:"false" doc:"organization of the student"`
 		Interest       *string    `json:"student_interest,omitempty" required:"false" doc:"interest of the student"`
-		CounselorID    *uuid.UUID `json:"counselor_id,omitempty" required:"false" doc:"counselor the student is assigned to; required when role is student"`
 	}
 }
 

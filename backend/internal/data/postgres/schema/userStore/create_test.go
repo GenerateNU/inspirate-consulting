@@ -5,33 +5,10 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgxpool"
 
 	testutils "inspirate-consulting/internal/data/postgres/testUtils"
 	"inspirate-consulting/internal/models"
 )
-
-// creates a counselor through CreateUser and returns the counselor id.
-func createTestCounselor(t *testing.T, repo *UserRepository, db *pgxpool.Pool) uuid.UUID {
-	t.Helper()
-
-	input := models.CreateUserInput{}
-	input.Body.Name = "Test Counselor"
-	input.Body.Email = uuid.NewString() + "@test.com"
-	input.Body.Role = models.CounselorRole
-
-	output, err := repo.CreateUser(context.Background(), input, uuid.New())
-	if err != nil {
-		t.Fatalf("setup createTestCounselor failed: %v", err)
-	}
-
-	var counselorID uuid.UUID
-	if err := db.QueryRow(context.Background(),
-		`SELECT id FROM public.counselor WHERE user_id = $1`, output.Body.User.ID).Scan(&counselorID); err != nil {
-		t.Fatalf("setup createTestCounselor lookup failed: %v", err)
-	}
-	return counselorID
-}
 
 func TestCreateUser(t *testing.T) {
 	if testing.Short() {
@@ -148,7 +125,7 @@ func TestCreateUser_Counselor(t *testing.T) {
 	}
 }
 
-// a student gets a student row with the given fields, assigned to the given counselor
+// a student gets a student row with the given fields and no counselor assigned
 func TestCreateUser_Student(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test in short mode")
@@ -158,8 +135,6 @@ func TestCreateUser_Student(t *testing.T) {
 	db := testutils.SetupTestDB(t)
 	repo := NewUserRepository(db)
 	ctx := context.Background()
-
-	counselorID := createTestCounselor(t, repo, db)
 
 	year := 2028
 	gpa := 3.85
@@ -174,7 +149,6 @@ func TestCreateUser_Student(t *testing.T) {
 	input.Body.GPA = &gpa
 	input.Body.Organization = &organization
 	input.Body.Interest = &interest
-	input.Body.CounselorID = &counselorID
 
 	output, err := repo.CreateUser(ctx, input, uuid.New())
 	if err != nil {
@@ -205,8 +179,8 @@ func TestCreateUser_Student(t *testing.T) {
 	if student.ReviewBalance != 3 {
 		t.Errorf("expected review_balance 3, got %d", student.ReviewBalance)
 	}
-	if student.CounselorID == nil || *student.CounselorID != counselorID {
-		t.Errorf("expected counselor_id %s, got %v", counselorID, student.CounselorID)
+	if student.CounselorID != nil {
+		t.Errorf("expected counselor_id to be nil, got %v", *student.CounselorID)
 	}
 }
 
@@ -218,7 +192,8 @@ func TestCreateUser_StudentFailureRollsBackUser(t *testing.T) {
 	t.Parallel()
 
 	year := 2027
-	gpa := 3.5
+	// above the student_gpa_unweighted_range check constraint (0-4), fails the student insert
+	gpa := 4.5
 
 	input := models.CreateUserInput{}
 	input.Body.Name = "Orphan Student"
@@ -233,13 +208,9 @@ func TestCreateUser_StudentFailureRollsBackUser(t *testing.T) {
 
 	supabaseID := uuid.New()
 
-	// a counselor id that doesn't exist fails the student's foreign key
-	unknownCounselorID := uuid.New()
-	input.Body.CounselorID = &unknownCounselorID
-
 	_, err := repo.CreateUser(ctx, input, supabaseID)
 	if err == nil {
-		t.Fatal("expected error creating student with unknown counselor, got nil")
+		t.Fatal("expected error creating student with out-of-range gpa, got nil")
 	}
 
 	var count int
