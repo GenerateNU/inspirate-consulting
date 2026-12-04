@@ -11,6 +11,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useTaskDestination } from "./use-task-destination";
+import { ErrorMessage } from "@/components/ui/error-message";
 
 type TaskDrawerProps = {
   task: TodoItem | null;
@@ -36,7 +37,7 @@ function formatDueDateTime(deadline: string | null) {
 // The hi-fi description drawer: the task's details, and Start to go to what it's linked to
 export default function TaskDrawer({ task, onClose }: TaskDrawerProps) {
   const navigate = useNavigate();
-  const { name, path } = useTaskDestination(task);
+  const { name, path, error } = useTaskDestination(task);
 
   return (
     <Sheet open={task !== null} onOpenChange={(open) => !open && onClose()}>
@@ -55,6 +56,11 @@ export default function TaskDrawer({ task, onClose }: TaskDrawerProps) {
               <p className="mt-2 font-host text-xs text-warm-grey">
                 {formatDueDateTime(task.deadline)}
               </p>
+              <ErrorMessage
+                error={error}
+                prefix="Couldn't load what this task is linked to"
+                size="xs"
+              />
             </SheetHeader>
 
             <SheetDescription className="px-4 pt-3 font-host text-xs leading-normal whitespace-pre-line text-warm-grey-dark">

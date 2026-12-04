@@ -2,6 +2,7 @@ import { useRef, type ReactNode } from "react";
 import { AlertDialog } from "radix-ui";
 import { XIcon } from "lucide-react";
 import { cn } from "cn";
+import { ErrorMessage } from "@/components/ui/error-message";
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -17,6 +18,10 @@ type ConfirmDialogProps = {
   // Keeps the dialog open with the confirm button disabled while the
   // action runs. The caller closes it via `onOpenChange(false)` when done.
   pending?: boolean;
+  // The action's failure, shown above the buttons so the user can retry or cancel.
+  error?: unknown;
+  // Lead-in for the error, e.g. "Couldn't delete".
+  errorPrefix?: string;
   onConfirm: () => void;
 };
 
@@ -46,6 +51,8 @@ function ConfirmDialog({
   cancelLabel = "Cancel",
   variant = "destructive",
   pending = false,
+  error,
+  errorPrefix,
   onConfirm,
 }: ConfirmDialogProps) {
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -85,6 +92,7 @@ function ConfirmDialog({
                 </AlertDialog.Description>
               )}
             </div>
+            <ErrorMessage error={error} prefix={errorPrefix} />
             <div className="flex items-center gap-2">
               <AlertDialog.Cancel asChild>
                 <button

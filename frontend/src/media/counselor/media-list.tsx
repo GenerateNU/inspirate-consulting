@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { keepPreviousData } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 
-import { errorMessage } from "../../api/client";
 import { useDeleteMedia, useListMedia } from "../../api/endpoints";
 import type { Media } from "../../api/models";
 import { Button } from "@/components/ui/button";
@@ -115,15 +114,9 @@ export default function CounselorMediaList() {
         open={pendingDelete != null}
         onOpenChange={(open) => !open && setPendingDelete(null)}
         title="Are you sure you want to delete this module?"
-        description={
-          deleteMedia.error ? (
-            <span className="text-danger">
-              Error: {errorMessage(deleteMedia.error)}
-            </span>
-          ) : (
-            "Once deleted, this cannot be recovered."
-          )
-        }
+        description="Once deleted, this cannot be recovered."
+        error={deleteMedia.error}
+        errorPrefix="Couldn't delete this module"
         confirmLabel="Delete Module"
         pendingLabel="Deleting..."
         pending={deleteMedia.isPending}

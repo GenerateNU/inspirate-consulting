@@ -32,6 +32,9 @@ export interface TaskLinkOptions {
   essayGroups: EssayGroup[];
   modules: LinkOption[];
   isLoading: boolean;
+  // the first lookup that failed, and a way to retry the failed ones
+  error: unknown;
+  retry: () => void;
 }
 
 const MODULE_LIMIT = 100;
@@ -113,7 +116,17 @@ export function useTaskLinkOptions(
     group.essays.push({ id: essay.id, label: essay.type });
   }
 
+  const lookups = [
+    colleges,
+    ...applications,
+    essays,
+    media,
+    completedModules,
+  ].filter((query) => query.error);
+
   return {
+    error: lookups[0]?.error ?? null,
+    retry: () => lookups.forEach((query) => void query.refetch()),
     colleges: (sharedCollegeIds ?? []).map((id) => ({
       id: String(id),
       label: collegeName.get(id) ?? `College #${id}`,

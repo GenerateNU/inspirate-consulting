@@ -1,3 +1,4 @@
+import { putToStorage } from "../../../api/client";
 import { uploadVideo } from "../../../api/endpoints";
 import { presignVideoBody } from "../../../video/video-file";
 
@@ -22,11 +23,6 @@ export function getVideoDurationMins(file: File): Promise<number> {
 // gets a presigned URL, PUTs the file to S3, and returns the new S3 key
 export async function uploadToS3(file: File) {
   const { s3_key, upload_url } = await uploadVideo(presignVideoBody(file));
-  const response = await fetch(upload_url, {
-    method: "PUT",
-    body: file,
-    headers: { "Content-Type": file.type },
-  });
-  if (!response.ok) throw new Error("Upload to S3 failed.");
+  await putToStorage(upload_url, file);
   return s3_key;
 }

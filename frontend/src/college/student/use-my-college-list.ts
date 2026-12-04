@@ -46,8 +46,12 @@ export function useMyCollegeList() {
     query: { enabled: isStudent },
   });
 
-  const { data: collegesData, isLoading: collegesLoading } =
-    useListGlobalColleges();
+  const {
+    data: collegesData,
+    isLoading: collegesLoading,
+    error: collegesError,
+    refetch: refetchColleges,
+  } = useListGlobalColleges();
 
   const createApplication = useCreatePersonalCollegeApplication();
   const updateApplication = useUpdatePersonalCollegeApplication();
@@ -122,8 +126,9 @@ export function useMyCollegeList() {
     // loading the list
     isStudent,
     isLoading: isStudent && (isLoading || collegesLoading),
-    error,
-    refetch,
+    // the list needs both the student's applications and the colleges' names
+    error: error ?? collegesError,
+    refetch: () => Promise.all([refetch(), refetchColleges()]),
 
     // what's on the list
     applications: sorted,

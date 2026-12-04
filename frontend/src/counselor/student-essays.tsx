@@ -7,6 +7,7 @@ import {
 import { StatGrid } from "../essays/essay-sections";
 import StudentPageHeader from "./student-page-header";
 import StudentEssaysPanel from "./student-essays-panel";
+import { ErrorMessage } from "@/components/ui/error-message";
 
 export default function StudentEssays() {
   const { studentId = "" } = useParams();
@@ -27,6 +28,12 @@ export default function StudentEssays() {
         backTo={`/counselor/students/${studentId}`}
       />
       <div className="flex w-full flex-col gap-6 pl-[57px] max-lg:pl-0">
+        <ErrorMessage
+          variant="banner"
+          title="Couldn't load the essay summary"
+          error={summaryQuery.error}
+          onRetry={summaryQuery.refetch}
+        />
         <StatGrid
           loading={summaryQuery.isLoading}
           stats={[

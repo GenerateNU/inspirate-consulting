@@ -32,6 +32,7 @@ import {
   StatGrid,
   useCollegeNames,
   useColleges,
+  useCollegesError,
   useReviewStatuses,
 } from "./essay-sections";
 import { useEssayPrompts, type PromptMap } from "./use-essay-prompts";
@@ -80,17 +81,29 @@ export default function Essay() {
   const allCollegeIds = [...new Set([...targetIds, ...applicationCollegeIds])];
   const collegeNames = useCollegeNames(allCollegeIds);
   const colleges = useColleges(allCollegeIds);
-  const { prompts } = useEssayPrompts(allCollegeIds);
+  const collegesError = useCollegesError(allCollegeIds);
+  const promptsQuery = useEssayPrompts(allCollegeIds);
+  const { prompts } = promptsQuery;
 
   if (!studentId) {
     return <p className="p-8">Log in as a student to see your essays.</p>;
   }
 
-  const error =
+  // anything the page couldn't load; each part retries on its own
+  const loadError =
     essaysQuery.error ||
     groupsQuery.error ||
     reviewsError ||
-    requestReview.error;
+    studentQuery.error ||
+    summaryQuery.error ||
+    applicationsQuery.error ||
+    collegesError ||
+    promptsQuery.error;
+  // refetch whatever failed (including the per-essay and per-college lookups)
+  const retryLoad = () =>
+    queryClient.refetchQueries({
+      predicate: (query) => query.state.status === "error",
+    });
 
   const applicationTypes = Object.fromEntries(
     applications.map((a) => [a.global_college_id, a.application_type]),
@@ -221,7 +234,16 @@ export default function Essay() {
             </NativeSelect>
           </div>
 
-          <ErrorMessage variant="banner" error={error} />
+          <ErrorMessage
+            variant="banner"
+            title="Some of your essay info couldn't load"
+            error={loadError}
+            onRetry={retryLoad}
+          />
+          <ErrorMessage
+            error={requestReview.error}
+            prefix="Couldn't request a review"
+          />
 
           {essaysQuery.isLoading || groupsQuery.isLoading ? (
             <AccentCardListSkeleton

@@ -77,7 +77,6 @@ export function useProfileForm({
     expiresImmediately: !!counselor && expiresImmediately(initial, values),
     save,
     saveState: saver.saveState,
-    failedSaves: saver.failedSaves,
     error: saver.error,
   };
 }

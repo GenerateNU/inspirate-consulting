@@ -19,6 +19,7 @@ import {
   type TaskLinkType,
 } from "./use-task-link-options";
 import { RowListSkeleton } from "@/components/loading-skeletons";
+import { ErrorMessage } from "@/components/ui/error-message";
 
 export interface ConnectToValue {
   type: TaskLinkType | null;
@@ -237,6 +238,17 @@ export default function ConnectToSection({
           label="Loading options"
           rowClassName="h-7"
           className="p-1"
+        />
+      );
+    }
+
+    if (options.error) {
+      return (
+        <ErrorMessage
+          variant="banner"
+          title="Couldn't load the options"
+          error={options.error}
+          onRetry={options.retry}
         />
       );
     }

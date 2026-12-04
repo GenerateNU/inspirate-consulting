@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { errorMessage } from "../api/client";
+import { ErrorMessage } from "@/components/ui/error-message";
 import StudentEssaysPanel from "./student-essays-panel";
 
 // debounces typing into the search box before it hits the query
@@ -186,14 +186,12 @@ export default function CounselorEssays() {
           </button>
         </div>
 
-        {essaysQuery.error && (
-          <p
-            role="alert"
-            className="rounded-md bg-destructive/10 p-4 text-destructive"
-          >
-            {errorMessage(essaysQuery.error)}
-          </p>
-        )}
+        <ErrorMessage
+          variant="banner"
+          title="Couldn't load essays"
+          error={essaysQuery.error}
+          onRetry={essaysQuery.refetch}
+        />
 
         {essaysQuery.isLoading && rows.length === 0 ? (
           <StudentSectionsSkeleton />

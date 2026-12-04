@@ -26,7 +26,6 @@ export interface StudentUpdate {
 
 export function useSaveProfile() {
   const [saveState, setSaveState] = useState<SaveState>("idle");
-  const [failedSaves, setFailedSaves] = useState(0);
   const updateUser = useUpdateUser();
   const updateStudent = useUpdateStudent();
   const updateCounselor = useUpdateCounselor();
@@ -49,7 +48,6 @@ export function useSaveProfile() {
       setSaveState("saved");
     } catch {
       setSaveState("idle");
-      setFailedSaves((n) => n + 1);
     }
   };
 
@@ -59,5 +57,5 @@ export function useSaveProfile() {
     updateCounselor.error ??
     updateNotifications.error;
 
-  return { save, saveState, failedSaves, error };
+  return { save, saveState, error };
 }

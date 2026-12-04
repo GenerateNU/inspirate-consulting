@@ -199,30 +199,3 @@
     animation: none;
   }
 }
-
-.save-error-shake {
-  transform-origin: center;
-  animation: save-error-shake 560ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
-}
-@keyframes save-error-shake {
-  15% {
-    transform: rotate(-18deg) scale(1.1);
-  }
-  30% {
-    transform: rotate(14deg) scale(1.1);
-  }
-  45% {
-    transform: rotate(-10deg) scale(1.05);
-  }
-  60% {
-    transform: rotate(6deg);
-  }
-  75% {
-    transform: rotate(-3deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .save-error-shake {
-    animation: none;
-  }
-}

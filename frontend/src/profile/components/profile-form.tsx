@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ErrorMessage } from "@/components/ui/error-message";
 import { CollegePreferenceFields } from "@/profile/components/college-preference-fields";
 import { CounselorFields } from "@/profile/components/counselor-fields";
 import { DiscardChangesDialog } from "@/profile/components/discard-changes-dialog";
-import { ErrorAlert } from "@/profile/components/error-alert";
 import { NotificationFields } from "@/profile/components/notification-fields";
 import { PageHeader } from "@/profile/components/page-header";
 import { PageShell } from "@/profile/components/page-shell";
@@ -49,10 +49,11 @@ export function ProfileForm({
           backLabel="Back to profile"
           onBack={() => leaveGuard.guard(onCancel)}
         >
-          <ErrorAlert
+          <ErrorMessage
             error={form.error}
-            attempt={form.failedSaves}
-            label="Couldn't save changes"
+            prefix="Couldn't save changes"
+            size="xs"
+            className="max-w-xs"
           />
           <SaveButton
             state={form.saveState}

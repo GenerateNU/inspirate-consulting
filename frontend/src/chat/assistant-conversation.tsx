@@ -7,7 +7,7 @@ import {
 import { Link } from "react-router-dom";
 import { ArrowLeft, Navigation, Sparkles } from "lucide-react";
 import { useAskLlm } from "../api/endpoints";
-import { errorMessage } from "../api/client";
+import { ErrorMessage } from "@/components/ui/error-message";
 import { cn } from "../lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -86,7 +86,7 @@ export default function AssistantConversation() {
       <Composer
         onSend={ask}
         isPending={askLlm.isPending}
-        error={askLlm.error ? errorMessage(askLlm.error) : null}
+        error={askLlm.error}
       />
     </div>
   );
@@ -139,7 +139,7 @@ function Composer({
 }: {
   onSend: (question: string) => void;
   isPending: boolean;
-  error: string | null;
+  error: unknown;
 }) {
   const [text, setText] = useState("");
   const canSend = text.trim() !== "" && !isPending;
@@ -186,7 +186,11 @@ function Composer({
           <Navigation className="size-8 rotate-45 fill-current" />
         </Button>
       </div>
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      <ErrorMessage
+        error={error}
+        prefix="The assistant couldn't answer"
+        className="mt-2"
+      />
     </form>
   );
 }

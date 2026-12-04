@@ -237,6 +237,13 @@ function SchoolDetailsBody({ app }: { app: PersonalCollegeApplication }) {
 
         {collegeQuery.isLoading ? (
           <CycleDropdownSkeleton />
+        ) : collegeQuery.error ? (
+          <ErrorMessage
+            variant="banner"
+            title="Couldn't load this school's application cycles"
+            error={collegeQuery.error}
+            onRetry={collegeQuery.refetch}
+          />
         ) : (
           <CycleDropdown
             college={college}

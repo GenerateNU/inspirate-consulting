@@ -42,6 +42,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ErrorMessage } from "@/components/ui/error-message";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -135,6 +136,14 @@ export function useColleges(collegeIds: number[]) {
     if (college) colleges[id] = college;
   });
   return colleges;
+}
+
+// The first failed college lookup, so pages can say why names show as "College #12".
+export function useCollegesError(collegeIds: number[]) {
+  const results = useQueries({
+    queries: collegeIds.map((id) => getGetGlobalCollegeQueryOptions(id)),
+  });
+  return results.find((r) => r.error)?.error ?? null;
 }
 
 export function useCollegeNames(collegeIds: number[]) {
@@ -359,27 +368,36 @@ function StatusDropdown({ essay }: { essay: Essays }) {
   };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild disabled={update.isPending}>
-        <button
-          type="button"
-          data-slot="status-trigger"
-          className="flex items-center gap-1.5 rounded-full disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <Tag tone={statusTone(essay.status)}>{statusLabel(essay.status)}</Tag>
-          <img src={chevronDownIcon} alt="" width={16} height={16} />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="font-host">
-        <DropdownMenuRadioGroup value={essay.status} onValueChange={onChange}>
-          {statusOptions.map((option) => (
-            <DropdownMenuRadioItem key={option.value} value={option.value}>
-              {option.label}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild disabled={update.isPending}>
+          <button
+            type="button"
+            data-slot="status-trigger"
+            className="flex items-center gap-1.5 rounded-full disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Tag tone={statusTone(essay.status)}>
+              {statusLabel(essay.status)}
+            </Tag>
+            <img src={chevronDownIcon} alt="" width={16} height={16} />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="font-host">
+          <DropdownMenuRadioGroup value={essay.status} onValueChange={onChange}>
+            {statusOptions.map((option) => (
+              <DropdownMenuRadioItem key={option.value} value={option.value}>
+                {option.label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ErrorMessage
+        error={update.error}
+        prefix="Couldn't change the status"
+        size="xs"
+      />
+    </>
   );
 }
 

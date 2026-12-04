@@ -48,13 +48,16 @@ export default function CollegeListSection({
   let body;
   if (applicationsQuery.isLoading || collegesQuery.isLoading) {
     body = <Skeleton className="h-28 w-full rounded-md" />;
-  } else if (applicationsQuery.error) {
+  } else if (applicationsQuery.error || collegesQuery.error) {
     body = (
       <ErrorMessage
         variant="banner"
         title="Couldn't load this student's schools"
-        error={applicationsQuery.error}
-        onRetry={applicationsQuery.refetch}
+        error={applicationsQuery.error ?? collegesQuery.error}
+        onRetry={() => {
+          void applicationsQuery.refetch();
+          void collegesQuery.refetch();
+        }}
       />
     );
   } else if (shown.length === 0) {
