@@ -55,11 +55,10 @@ type CreateUserInput struct {
 		Role      Role       `json:"role" enum:"student,counselor" doc:"the type of user the counselor would like to create"`
 		ExpiresAt *time.Time `json:"expires_at,omitempty" required:"false" doc:"when the account expires; omit for no expiration"`
 		// student profile fields, only used when role is student
-		GraduationYear *int       `json:"graduation_year,omitempty" required:"false" minimum:"2000" maximum:"2100" doc:"year the student graduates high school; optional, the student can add it later"`
-		GPA            *float64   `json:"gpa,omitempty" required:"false" minimum:"0" maximum:"4" doc:"unweighted gpa of the student (0 to 4); optional, the student can add it later"`
-		Organization   *string    `json:"organization,omitempty" required:"false" doc:"organization of the student"`
-		Interest       *string    `json:"student_interest,omitempty" required:"false" doc:"interest of the student"`
-		CounselorID    *uuid.UUID `json:"counselor_id,omitempty" required:"false" doc:"counselor the student is assigned to; required when role is student"`
+		GraduationYear *int     `json:"graduation_year,omitempty" required:"false" minimum:"2000" maximum:"2100" doc:"year the student graduates high school; optional, the student can add it later"`
+		GPA            *float64 `json:"gpa,omitempty" required:"false" minimum:"0" maximum:"4" doc:"unweighted gpa of the student (0 to 4); optional, the student can add it later"`
+		Organization   *string  `json:"organization,omitempty" required:"false" doc:"organization of the student"`
+		Interest       *string  `json:"student_interest,omitempty" required:"false" doc:"interest of the student"`
 	}
 }
 

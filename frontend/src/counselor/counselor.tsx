@@ -188,15 +188,28 @@ export default function Counselor() {
                 {isLoading ? "" : students.length}
               </span>
             </h2>
-            <Button
-              asChild
-              className="h-9 rounded-md bg-dark-green px-5 font-host text-xs font-normal text-white hover:bg-forest"
-            >
-              <Link to="/assign-task">
-                <Plus aria-hidden />
-                Assign task
-              </Link>
-            </Button>
+            <div className="flex items-center gap-3">
+              {!(!isLoading && !error && students.length === 0) && (
+                <Button
+                  asChild
+                  className="h-9 rounded-md bg-dark-green px-5 font-host text-xs font-normal text-white hover:bg-forest"
+                >
+                  <Link to="/search">
+                    <Plus aria-hidden />
+                    Add students
+                  </Link>
+                </Button>
+              )}
+              <Button
+                asChild
+                className="h-9 rounded-md bg-dark-green px-5 font-host text-xs font-normal text-white hover:bg-forest"
+              >
+                <Link to="/assign-task">
+                  <Plus aria-hidden />
+                  Assign task
+                </Link>
+              </Button>
+            </div>
           </div>
 
           <ErrorMessage

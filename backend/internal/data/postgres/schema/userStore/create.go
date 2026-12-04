@@ -59,7 +59,6 @@ func (r *UserRepository) CreateUser(ctx context.Context, user models.CreateUserI
 			user.Body.GraduationYear,
 			user.Body.Organization,
 			user.Body.GPA,
-			user.Body.CounselorID,
 			user.Body.Interest,
 		)
 		if err != nil {

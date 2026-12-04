@@ -5,7 +5,6 @@ import (
 	"errors"
 	"inspirate-consulting/internal/data/aws/sqsclient"
 	mocks "inspirate-consulting/internal/data/repo-mocks"
-	"inspirate-consulting/internal/errs"
 	"inspirate-consulting/internal/models"
 	"inspirate-consulting/internal/supabase"
 	"testing"
@@ -28,10 +27,8 @@ func createInput(name, email string, role models.Role) *models.CreateUserInput {
 	if role == models.StudentRole {
 		year := 2027
 		gpa := 3.85
-		counselorID := uuid.New()
 		in.Body.GraduationYear = &year
 		in.Body.GPA = &gpa
-		in.Body.CounselorID = &counselorID
 	}
 	return in
 }
@@ -67,31 +64,6 @@ func TestHandler_CreateUser_Auth(t *testing.T) {
 			assert.NotEmpty(t, gotPassword, "a temp password was generated and sent to Supabase")
 			// CreateUserBody has no TempPassword field - it's never returned in the API
 			// response, only ever delivered via the account-created email.
-		})
-	}
-
-	missingFields := map[string]func(in *models.CreateUserInput){
-		"counselor_id": func(in *models.CreateUserInput) { in.Body.CounselorID = nil },
-	}
-	for field, clear := range missingFields {
-		t.Run("student without "+field+" is rejected before signup", func(t *testing.T) {
-			t.Parallel()
-			signedUp := false
-			sb := &supabase.MockSupabase{
-				SignupFunc: func(string, string, string) (models.SignupResponse, error) {
-					signedUp = true
-					return models.SignupResponse{}, nil
-				},
-			}
-			repo := mocks.NewUserRepository(t) // CreateUser must not be called
-
-			in := createInput("X", "x@example.com", models.StudentRole)
-			clear(in)
-
-			out, err := NewHandler(repo, nil, nil).CreateUser(ctx, in, sb)
-			assert.Nil(t, out)
-			assert.Equal(t, errs.BadRequest("counselor_id is required for students"), err)
-			assert.False(t, signedUp, "no Supabase account should be created for an invalid request")
 		})
 	}
 

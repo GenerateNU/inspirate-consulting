@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCreateUser } from "../api/endpoints";
 import { CreateUserInputBodyRole } from "../api/models";
-import { useAuthContext } from "../contexts/use-auth-context";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -21,8 +20,6 @@ import { graduationYearOptions } from "@/lib/graduation-year";
 import { ErrorMessage } from "@/components/ui/error-message";
 
 export default function CreateUser() {
-  const { counselorID } = useAuthContext();
-
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<CreateUserInputBodyRole>(
@@ -72,7 +69,6 @@ export default function CreateUser() {
             ? {
                 graduation_year: graduationYear,
                 gpa: Number(gpa),
-                counselor_id: counselorID ?? undefined,
               }
             : {}),
         },
