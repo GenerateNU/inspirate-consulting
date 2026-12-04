@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
@@ -11,27 +12,29 @@ import { Button } from "@/components/ui/button";
 import ExtracurricularCard from "./ExtracurricularCard";
 import { AccentCardListSkeleton } from "@/components/loading-skeletons";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export default function Extracurriculars() {
   const queryClient = useQueryClient();
   const { data, isLoading, error, refetch } = useListExtracurriculars();
-  const {
-    mutate: deleteItem,
-    isPending: isDeleting,
-    error: deleteError,
-  } = useDeleteExtracurricular({
+  const [pendingDelete, setPendingDelete] = useState<Extracurricular | null>(
+    null,
+  );
+  const deleteItem = useDeleteExtracurricular({
     mutation: {
-      onSuccess: () =>
-        queryClient.invalidateQueries({
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
           queryKey: getListExtracurricularsQueryKey(),
-        }),
+        });
+        setPendingDelete(null);
+      },
     },
   });
   const list = data ?? [];
 
-  const handleDelete = (item: Extracurricular) => {
-    if (!window.confirm(`Delete ${item.name}?`)) return;
-    deleteItem({ id: item.id });
+  const confirmDelete = () => {
+    if (!pendingDelete) return;
+    deleteItem.mutate({ id: pendingDelete.id });
   };
 
   return (
@@ -64,7 +67,6 @@ export default function Extracurriculars() {
         error={error}
         onRetry={refetch}
       />
-      <ErrorMessage error={deleteError} prefix="Couldn't delete" />
       {!isLoading && !error && list.length === 0 && (
         <p className="font-host text-sm text-dark-greyish-brown">
           No extracurriculars yet.{" "}
@@ -82,13 +84,29 @@ export default function Extracurriculars() {
               <ExtracurricularCard
                 item={item}
                 to={`/extracurriculars/${item.id}`}
-                onDelete={() => handleDelete(item)}
-                deleteDisabled={isDeleting}
+                onDelete={() => {
+                  deleteItem.reset();
+                  setPendingDelete(item);
+                }}
+                deleteDisabled={deleteItem.isPending}
               />
             </li>
           ))}
         </ul>
       )}
+
+      <ConfirmDialog
+        open={pendingDelete != null}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+        title="Are you sure you want to delete this extracurricular?"
+        description={`${pendingDelete?.name ?? "This extracurricular"} and its achievements and notes will be deleted. Once deleted, this cannot be recovered.`}
+        error={deleteItem.error}
+        errorPrefix="Couldn't delete this extracurricular"
+        confirmLabel="Delete Extracurricular"
+        pendingLabel="Deleting..."
+        pending={deleteItem.isPending}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }
