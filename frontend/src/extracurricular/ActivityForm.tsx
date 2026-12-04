@@ -32,6 +32,10 @@ import { ErrorMessage } from "@/components/ui/error-message";
 
 const FORM_ID = "ec-activity-form";
 
+// The "Ready For College Application?" row above the Application Information card.
+export const readyToggleRowClass =
+  "flex items-center justify-between gap-4 rounded-xl border border-cream bg-white px-6 py-4";
+
 export const activityPageClass =
   "flex min-h-full flex-1 flex-col gap-4 bg-[#fbfaf7] px-6 py-12 font-host-grotesk md:px-[114px]";
 
@@ -343,51 +347,51 @@ export default function ActivityForm({
         </SectionCard>
       </div>
 
-      <SectionCard icon={Paperclip} title="Application Information">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="ec-app-description" className={edit.label}>
-            Application description - up to {APPLICATION_WORD_LIMIT} words
-            (Common App)
-          </Label>
-          <Textarea
-            id="ec-app-description"
-            form={FORM_ID}
-            className={cn(edit.input, "min-h-[176px]")}
-            placeholder="Application Description"
-            value={values.application_description}
-            onChange={(e) =>
-              update({ application_description: e.target.value })
-            }
-            aria-invalid={overWordLimit || undefined}
-            aria-describedby="ec-app-word-count"
-          />
-          <p
-            id="ec-app-word-count"
-            className={cn(
-              "text-right text-xs text-[#303436]",
-              overWordLimit && "text-destructive",
-            )}
-          >
-            {words} / {APPLICATION_WORD_LIMIT} words
-          </p>
-        </div>
-        <hr className="border-cream" />
-        <div className="flex items-center justify-between gap-4 px-2 py-1">
-          <span
-            id="ec-ready-label"
-            className="text-base leading-5 text-charcoal"
-          >
-            Ready For College Application?
-          </span>
-          <Toggle
-            labelledBy="ec-ready-label"
-            checked={values.ready_for_application}
-            onChange={(ready_for_application) =>
-              update({ ready_for_application })
-            }
-          />
-        </div>
-      </SectionCard>
+      <div className={readyToggleRowClass}>
+        <span id="ec-ready-label" className="text-base leading-5 text-charcoal">
+          Ready For College Application?
+        </span>
+        <Toggle
+          labelledBy="ec-ready-label"
+          checked={values.ready_for_application}
+          onChange={(ready_for_application) =>
+            update({ ready_for_application })
+          }
+        />
+      </div>
+
+      {/* Turning the toggle off only hides the card; the description is kept and still saved. */}
+      {values.ready_for_application && (
+        <SectionCard icon={Paperclip} title="Application Information">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="ec-app-description" className={edit.label}>
+              Application description - up to {APPLICATION_WORD_LIMIT} words
+              (Common App)
+            </Label>
+            <Textarea
+              id="ec-app-description"
+              form={FORM_ID}
+              className={cn(edit.input, "min-h-[176px]")}
+              placeholder="Application Description"
+              value={values.application_description}
+              onChange={(e) =>
+                update({ application_description: e.target.value })
+              }
+              aria-invalid={overWordLimit || undefined}
+              aria-describedby="ec-app-word-count"
+            />
+            <p
+              id="ec-app-word-count"
+              className={cn(
+                "text-right text-xs text-[#303436]",
+                overWordLimit && "text-destructive",
+              )}
+            >
+              {words} / {APPLICATION_WORD_LIMIT} words
+            </p>
+          </div>
+        </SectionCard>
+      )}
     </div>
   );
 }
