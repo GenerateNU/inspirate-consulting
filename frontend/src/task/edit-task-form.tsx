@@ -116,7 +116,7 @@ export default function EditTaskForm() {
       void queryClient.invalidateQueries({
         queryKey: getListCounselorStudentsQueryKey(),
       });
-      // back to wherever the edit was opened from: the student's profile or full task list
+      // back to the student's profile, where the edit was opened from
       void navigate(-1);
     },
   });

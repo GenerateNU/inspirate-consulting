@@ -12,7 +12,6 @@ import { cn } from "@/lib/utils";
 import { useThisWeeksTasks } from "./hooks/use-this-weeks-tasks";
 import ProfileTaskRow from "./profile-task-row";
 import {
-  outlineButtonClassName,
   panelClassName,
   primaryButtonClassName,
   sectionTitleClassName,
@@ -22,7 +21,7 @@ interface ThisWeeksTasksProps {
   studentId: string;
 }
 
-// "This Week's Tasks": what's due this week, what's been done, and links to assign more
+// "This Week's Tasks": what's due this week, what's been done, and a link to assign more
 export default function ThisWeeksTasks({ studentId }: ThisWeeksTasksProps) {
   const {
     toDo,
@@ -118,19 +117,12 @@ export default function ThisWeeksTasks({ studentId }: ThisWeeksTasksProps) {
             {toDo.length} to do · {done.length} done
           </span>
         )}
-        <div className="ml-auto flex gap-2">
-          <Button asChild variant="outline" className={outlineButtonClassName}>
-            <Link to={`/counselor/students/${studentId}/tasks`}>
-              View Full Dashboard
-            </Link>
-          </Button>
-          <Button asChild className={primaryButtonClassName}>
-            <Link to={`/assign-task?studentId=${studentId}`}>
-              <Plus className="size-3.5" strokeWidth={2} />
-              Assign task
-            </Link>
-          </Button>
-        </div>
+        <Button asChild className={cn(primaryButtonClassName, "ml-auto")}>
+          <Link to={`/assign-task?studentId=${studentId}`}>
+            <Plus className="size-3.5" strokeWidth={2} />
+            Assign task
+          </Link>
+        </Button>
       </div>
 
       <ErrorMessage error={toggleError} prefix="Couldn't update the task" />

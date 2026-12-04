@@ -50,7 +50,6 @@ import StudentEssays from "./counselor/student-essays.tsx";
 import CounselorEssays from "./counselor/counselor-essays.tsx";
 import AssignTaskForm from "./task/assign-task-form.tsx";
 import EditTaskForm from "./task/edit-task-form.tsx";
-import CounselorStudentTasks from "./counselor/counselor-student-tasks.tsx";
 import CounselorStudentProfile from "./counselor/student-profile/student-profile-page.tsx";
 import CounselorExtracurriculars from "./extracurricular/CounselorExtracurriculars";
 import CounselorExtracurricularsOverview from "./extracurricular/CounselorExtracurricularsOverview";
@@ -184,10 +183,6 @@ createRoot(document.getElementById("root")!).render(
                 <Route
                   path="/counselor/students/:id"
                   element={<CounselorStudentProfile />}
-                />
-                <Route
-                  path="/counselor/students/:id/tasks"
-                  element={<CounselorStudentTasks />}
                 />
                 <Route
                   path="/counselor/students/:studentId/extracurriculars"
