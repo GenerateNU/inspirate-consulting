@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import { useGetVideo } from "../../api/endpoints";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,6 +29,7 @@ export default function SavedVideoPlayer({
   );
   // only re-sign once per load, so a file that's really broken doesn't refetch forever
   const retriedRef = useRef(false);
+  const [playbackFailed, setPlaybackFailed] = useState(false);
 
   if (youtubeId) {
     return (
@@ -58,6 +59,20 @@ export default function SavedVideoPlayer({
       />
     );
   }
+  if (playbackFailed) {
+    return (
+      <ErrorMessage
+        variant="banner"
+        title="Couldn't play the video"
+        message="The video file couldn't be played. It may be damaged or in a format your browser doesn't support."
+        onRetry={() => {
+          retriedRef.current = false;
+          setPlaybackFailed(false);
+          void s3Video.refetch();
+        }}
+      />
+    );
+  }
   if (!s3Video.data) {
     return (
       <Skeleton className={videoFrameClassName} aria-label="Loading video" />
@@ -69,7 +84,10 @@ export default function SavedVideoPlayer({
       controls
       // S3 rejects an expired URL, so fetch a freshly signed one and try again
       onError={() => {
-        if (retriedRef.current) return;
+        if (retriedRef.current) {
+          setPlaybackFailed(true);
+          return;
+        }
         retriedRef.current = true;
         void s3Video.refetch();
       }}

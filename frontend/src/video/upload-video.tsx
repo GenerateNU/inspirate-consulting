@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { putToStorage } from "../api/client";
 import { uploadVideo } from "../api/endpoints";
 import { presignVideoBody, videoAccept } from "./video-file";
 import { ErrorMessage } from "@/components/ui/error-message";
@@ -16,12 +17,7 @@ export default function UploadVideo() {
       const { upload_url } = await uploadVideo(presignVideoBody(file));
 
       // 2. PUT the file to the fetched presigned URL (S3)
-      const uploadResponse = await fetch(upload_url, {
-        method: "PUT",
-        body: file,
-        headers: { "Content-Type": file.type },
-      });
-      if (!uploadResponse.ok) throw new Error("Upload to S3 failed.");
+      await putToStorage(upload_url, file);
     },
     onSuccess: (_, file) => setStatus(`Uploaded: ${file.name}`),
   });

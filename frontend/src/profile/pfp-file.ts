@@ -1,4 +1,5 @@
 import Compressor from "compressorjs";
+import { putToStorage } from "../api/client";
 import { presignPfpUpload, updatePfp } from "../api/endpoints";
 import { seedPfpCache } from "@/lib/pfp-cache";
 import {
@@ -46,12 +47,7 @@ export function presignPfpBody(file: File): PresignPfpUploadRequestBody {
 
 export async function uploadPfp(file: File, userId: string) {
   const { s3_key, upload_url } = await presignPfpUpload(presignPfpBody(file));
-  const uploadResponse = await fetch(upload_url, {
-    method: "PUT",
-    body: file,
-    headers: { "Content-Type": file.type },
-  });
-  if (!uploadResponse.ok) throw new Error("Upload to S3 failed.");
+  await putToStorage(upload_url, file);
   const pfp = await updatePfp({ s3_key });
   await seedPfpCache(userId, pfp.s3_key, file);
   return pfp;

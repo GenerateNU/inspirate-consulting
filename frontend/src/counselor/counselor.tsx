@@ -67,7 +67,7 @@ function ReviewBalanceForm({ students }: { students: CounselorStudent[] }) {
   const assignBalance = useSetStudentReviewBalance();
 
   // the students list doesn't include balances, so look up the picked student
-  const { data: picked } = useGetStudent(studentId, {
+  const { data: picked, error: pickedError } = useGetStudent(studentId, {
     query: { enabled: studentId !== "" },
   });
 
@@ -120,6 +120,11 @@ function ReviewBalanceForm({ students }: { students: CounselorStudent[] }) {
           Current balance: {picked.review_balance}
         </p>
       )}
+      <ErrorMessage
+        error={pickedError}
+        prefix="Couldn't load this student's current balance"
+        size="xs"
+      />
       <Input
         aria-label="New balance"
         placeholder="New balance"

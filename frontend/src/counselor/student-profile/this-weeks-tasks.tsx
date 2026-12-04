@@ -140,15 +140,9 @@ export default function ThisWeeksTasks({ studentId }: ThisWeeksTasksProps) {
         open={pendingDelete != null}
         onOpenChange={(open) => !open && setPendingDelete(null)}
         title="Are you sure you want to delete this task?"
-        description={
-          deleteTask.isError ? (
-            <span className="text-danger">
-              Couldn&apos;t delete the task. Please try again.
-            </span>
-          ) : (
-            "Once deleted, this cannot be recovered."
-          )
-        }
+        description="Once deleted, this cannot be recovered."
+        error={deleteTask.error}
+        errorPrefix="Couldn't delete the task"
         confirmLabel="Delete"
         pendingLabel="Deleting..."
         pending={deleteTask.isPending}

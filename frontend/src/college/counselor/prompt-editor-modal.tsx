@@ -1,6 +1,6 @@
+import { ErrorMessage } from "@/components/ui/error-message";
 import { useState } from "react";
 
-import { errorMessage } from "../../api/client";
 import {
   useCreateEssayPrompt,
   useUpdateEssayPrompt,
@@ -191,11 +191,7 @@ export default function PromptEditorModal({
             </div>
           </fieldset>
 
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {errorMessage(error)}
-            </p>
-          )}
+          <ErrorMessage error={error} prefix="Couldn't save this prompt" />
 
           <DialogFooter>
             <Button

@@ -13,6 +13,8 @@ export interface TaskDestination {
   name: string | undefined;
   // where "Start" goes; null for a task with no link
   path: string | null;
+  // set when the linked item couldn't be looked up
+  error?: unknown;
 }
 
 // Where a task's "Start" button goes, and what it's linked to.
@@ -52,6 +54,7 @@ export function useTaskDestination(task: TodoItem | null): TaskDestination {
       );
       return {
         name: college.data?.school_name,
+        error: college.error ?? applications.error,
         path: application
           ? `/college-applications/${application.id}`
           : "/college-applications",
@@ -62,16 +65,22 @@ export function useTaskDestination(task: TodoItem | null): TaskDestination {
         ? { name: undefined, path: "/extracurriculars/new" }
         : {
             name: extracurricular.data?.name,
+            error: extracurricular.error,
             path: `/extracurriculars/${extracurricularId}`,
           };
     case "module":
       // the module's own page, or the modules list when the task isn't linked to one
       return mediaId === null
         ? { name: undefined, path: "/student-media-list" }
-        : { name: media.data?.title, path: `/student-media-list/${mediaId}` };
+        : {
+            name: media.data?.title,
+            error: media.error,
+            path: `/student-media-list/${mediaId}`,
+          };
     case "essay":
       return {
         name: essays.data?.essays?.find((e) => e.id === essayId)?.type,
+        error: essays.error,
         path: "/essay",
       };
     default:

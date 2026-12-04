@@ -1,7 +1,7 @@
+import { ErrorMessage } from "@/components/ui/error-message";
 import { useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 
-import { errorMessage } from "../../api/client";
 import {
   getListEssayPromptsQueryKey,
   useDeleteEssayPrompt,
@@ -111,9 +111,12 @@ export default function EssayPromptsPanel({
       {promptsQuery.isLoading ? (
         <p className="font-host text-sm">Loading...</p>
       ) : promptsQuery.error ? (
-        <p className="font-host text-sm">
-          Error: {errorMessage(promptsQuery.error)}
-        </p>
+        <ErrorMessage
+          variant="banner"
+          title="Couldn't load essay prompts"
+          error={promptsQuery.error}
+          onRetry={promptsQuery.refetch}
+        />
       ) : prompts.length === 0 ? (
         <p className="font-host text-sm text-dark-greyish-brown">
           No essay prompts yet.
@@ -126,7 +129,10 @@ export default function EssayPromptsPanel({
               prompt={prompt}
               editable={editable}
               onEdit={() => setEditing(prompt)}
-              onDelete={() => setPendingDelete(prompt)}
+              onDelete={() => {
+                deletePrompt.reset();
+                setPendingDelete(prompt);
+              }}
             />
           ))}
         </ul>
@@ -161,6 +167,8 @@ export default function EssayPromptsPanel({
         confirmLabel="Delete Prompt"
         pendingLabel="Deleting..."
         pending={deletePrompt.isPending}
+        error={deletePrompt.error}
+        errorPrefix="Couldn't delete this prompt"
         onConfirm={confirmDelete}
       />
     </>

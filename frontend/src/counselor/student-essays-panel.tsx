@@ -35,6 +35,7 @@ import {
   isReviewOpen,
   useCollegeNames,
   useColleges,
+  useCollegesError,
   useReviewStatuses,
 } from "../essays/essay-sections";
 import { useEssayPrompts } from "../essays/use-essay-prompts";
@@ -129,8 +130,10 @@ export default function StudentEssaysPanel({
     ),
   ];
   const colleges = useColleges(collegeIds);
+  const collegesError = useCollegesError(collegeIds);
   const collegeNames = useCollegeNames(collegeIds);
-  const { prompts } = useEssayPrompts(collegeIds);
+  const promptsQuery = useEssayPrompts(collegeIds);
+  const { prompts } = promptsQuery;
 
   const [completingEssay, setCompletingEssay] = useState<Essays | null>(null);
   const [targetFilter, setTargetFilter] = useState("all");
@@ -148,12 +151,18 @@ export default function StudentEssaysPanel({
     ...collegeIds.map((id) => ({ value: String(id), label: collegeNames[id] })),
   ];
 
-  const error =
+  // anything the panel couldn't load
+  const loadError =
     essaysQuery.error ||
     groupsQuery.error ||
     reviewsError ||
-    completeReview.error ||
-    updateStatus.error;
+    collegesError ||
+    promptsQuery.error;
+  // refetch whatever failed (including the per-essay and per-college lookups)
+  const retryLoad = () =>
+    queryClient.refetchQueries({
+      predicate: (query) => query.state.status === "error",
+    });
 
   // one button, one dialog either way - if there's an open review request,
   // complete it on the ledger (feedback gets attached); otherwise this essay
@@ -209,7 +218,12 @@ export default function StudentEssaysPanel({
 
   return (
     <>
-      <ErrorMessage variant="banner" error={error} />
+      <ErrorMessage
+        variant="banner"
+        title="Some of this student's essay info couldn't load"
+        error={loadError}
+        onRetry={retryLoad}
+      />
 
       {showFilter && essays.length > 0 && (
         <ChoiceChips
@@ -254,7 +268,11 @@ export default function StudentEssaysPanel({
               <Button
                 variant="secondary"
                 disabled={completeReview.isPending || updateStatus.isPending}
-                onClick={() => setCompletingEssay(essay)}
+                onClick={() => {
+                  completeReview.reset();
+                  updateStatus.reset();
+                  setCompletingEssay(essay);
+                }}
               >
                 <CheckCircle className="size-4" aria-hidden />
                 Mark review complete
@@ -267,8 +285,8 @@ export default function StudentEssaysPanel({
       <CompleteReviewDialog
         open={completingEssay != null}
         onOpenChange={(open) => !open && setCompletingEssay(null)}
-        pending={completeReview.isPending}
-        error={completeReview.error}
+        pending={completeReview.isPending || updateStatus.isPending}
+        error={completeReview.error ?? updateStatus.error}
         onSubmit={submitComplete}
       />
     </>

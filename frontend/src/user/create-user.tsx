@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { ApiError } from "../api/client";
 import { useCreateUser } from "../api/endpoints";
 import { CreateUserInputBodyRole } from "../api/models";
 import { useAuthContext } from "../contexts/use-auth-context";
@@ -44,14 +43,6 @@ export default function CreateUser() {
     if (!tempPassword) setStatus("");
     reset();
   };
-
-  // return readable error message
-  const backendMessage = (error as ApiError | null)?.info as
-    { message?: unknown } | undefined;
-  const errorText =
-    typeof backendMessage?.message === "string"
-      ? backendMessage.message
-      : undefined;
 
   const isStudent = role === CreateUserInputBodyRole.student;
 
@@ -192,7 +183,11 @@ export default function CreateUser() {
                 }
               />
             )}
-            <ErrorMessage variant="banner" error={error} message={errorText} />
+            <ErrorMessage
+              variant="banner"
+              title="Couldn't create the user"
+              error={error}
+            />
           </CardFooter>
         </form>
       </Card>
