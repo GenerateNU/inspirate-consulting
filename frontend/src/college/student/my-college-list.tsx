@@ -15,6 +15,7 @@ import { SchoolCardListSkeleton } from "../utils/components/school-card";
 import { sortOptions, type SortKey } from "../utils/sort-applications";
 import { useMyCollegeList } from "./use-my-college-list";
 import { ErrorMessage } from "@/components/ui/error-message";
+import type { Essays } from "@/api/models";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 // page frame with the "My List" heading; actions sit to the right of it
@@ -36,6 +37,22 @@ function MyListShell({
       {children}
     </div>
   );
+}
+
+// spells out that the school's essays go with it, so it's never a surprise
+function removeSchoolDescription(essays: Essays[] | null) {
+  if (essays == null) {
+    return "It will be removed from your list, along with any essays you started for it.";
+  }
+  if (essays.length === 0) return "It will be removed from your list.";
+  const count = essays.length === 1 ? "an essay" : `${essays.length} essays`;
+  const names = essays
+    .map((essay) => essay.name?.trim())
+    .filter(Boolean)
+    .join(", ");
+  return `You still have ${count} for this school${
+    names ? ` (${names})` : ""
+  }. ${essays.length === 1 ? "It" : "They"} will be removed along with the school. Once removed, this cannot be recovered.`;
 }
 
 export default function MyCollegeList() {
@@ -155,7 +172,7 @@ export default function MyCollegeList() {
             ? list.collegeName(list.pendingRemoval)
             : "this school"
         } from your list?`}
-        description="It will be removed from your list, along with the essays you started for it."
+        description={removeSchoolDescription(list.essaysRemovedWithSchool)}
         error={list.removeError}
         errorPrefix="Couldn't remove"
         confirmLabel="Remove School"
