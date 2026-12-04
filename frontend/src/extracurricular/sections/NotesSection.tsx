@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { ChevronDown, Pencil, StickyNote } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "cn";
 import { edit, longDateLabel } from "../ExtracurricularShared";
 import { byNewest, FormActions, runThen } from "./FormActions";
 import type { NoteItem, NoteStore } from "./itemSources";
+import { RequiredLabel } from "./RequiredLabel";
 import { SectionCard } from "./SectionCard";
 import { ErrorMessage } from "@/components/ui/error-message";
 
@@ -57,11 +57,11 @@ export function NotesSection({
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="ec-note-body" className={edit.label}>
+          <RequiredLabel htmlFor="ec-note-body" className={edit.label}>
             {editingId === null
               ? "Write some notes you think are important:"
               : "Edit Your Note"}
-          </Label>
+          </RequiredLabel>
           <Textarea
             id="ec-note-body"
             className={cn(edit.input, "min-h-[84px]")}

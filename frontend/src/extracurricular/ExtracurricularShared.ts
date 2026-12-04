@@ -5,6 +5,7 @@ import type {
   Extracurricular,
   UpdateExtracurricularRequest,
 } from "../api/models";
+import type { ApiError } from "../api/client";
 
 export type { Category, Status };
 
@@ -167,3 +168,94 @@ export const edit = {
     "size-7 rounded-md text-charcoal [&_svg:not([class*='size-'])]:size-5",
   tag: "rounded-full bg-cream px-2 py-1 text-xs leading-none font-medium whitespace-nowrap text-[#5e5c56]",
 };
+
+// API field names -> the labels shown on the Add/Edit Extracurricular form.
+const API_FIELD_LABELS: Record<string, string> = {
+  name: "Activity / Sport Name",
+  leadership_role: "Position",
+  organization: "Organization",
+  hours_per_week: "Hours Per Week",
+  type: "Category",
+  weeks_per_year: "Weeks Per Year",
+  status: "Status",
+  start_date: "Start Date",
+  end_date: "End Date",
+  goals: "Goals",
+  application_description: "Application Description",
+  ready_for_application: "Ready For College Application",
+  description: "Description",
+};
+
+const fieldLabel = (apiName: string) =>
+  API_FIELD_LABELS[apiName] ?? apiName.replaceAll("_", " ");
+
+// Turns one of the API's validation messages (worded by Huma, e.g.
+// "expected length >= 1" at "body.name") into a sentence about the form field.
+function describeFieldError(location = "", message = ""): string {
+  // A missing field is reported on its parent ("body") with the name inside the message.
+  const missing = /^expected required property (\w+) to be present$/.exec(
+    message,
+  );
+  if (missing) return `${fieldLabel(missing[1])} is required.`;
+
+  const label = fieldLabel(location.replace(/^body\.?/, "") || "A field");
+  let match: RegExpExecArray | null;
+  if ((match = /^expected length >= (\d+)$/.exec(message)))
+    return match[1] === "1"
+      ? `${label} is required.`
+      : `${label} must be at least ${match[1]} characters.`;
+  if ((match = /^expected length <= (\d+)$/.exec(message)))
+    return `${label} must be ${match[1]} characters or fewer.`;
+  if ((match = /^expected number >= (-?[\d.]+)$/.exec(message)))
+    return match[1] === "0"
+      ? `${label} can't be negative.`
+      : `${label} must be at least ${match[1]}.`;
+  if ((match = /^expected number <= (-?[\d.]+)$/.exec(message)))
+    return `${label} must be ${match[1]} or less.`;
+  if (message === "expected integer") return `${label} must be a whole number.`;
+  if (message === "expected number") return `${label} must be a number.`;
+  if (message.startsWith("expected string to be RFC 3339 date"))
+    return `${label} must be a valid date.`;
+  if (message.startsWith("expected value to be one of"))
+    return `Please choose a ${label} from the list.`;
+  return `${label} isn't valid. Please check it and try again.`;
+}
+
+// The message shown when saving an activity fails, in place of the app-wide
+// errorMessage() text ("validation failed", "unexpected error occurred", ...).
+export function saveErrorMessage(error: unknown): string {
+  const { info, status } = (error ?? {}) as ApiError;
+
+  const fieldErrors = info?.errors ?? [];
+  if (fieldErrors.length > 0) {
+    // De-duplicate in case the API reports the same field twice.
+    return [
+      ...new Set(
+        fieldErrors.map(({ location, message }) =>
+          describeFieldError(location, message),
+        ),
+      ),
+    ].join(" ");
+  }
+
+  switch (status) {
+    case undefined:
+      // No HTTP status means the request never got a response.
+      return "We couldn't reach the server. Check your internet connection and try again.";
+    case 400:
+    case 422:
+      return "Some of the details couldn't be saved. Please check the form and try again.";
+    case 401:
+      return "Your session has expired. Please sign in again, then save your activity.";
+    case 403:
+      return "You don't have permission to save this activity.";
+    case 404:
+      return "This activity couldn't be found. It may have been deleted.";
+    case 429:
+      return "Too many attempts in a short time. Please wait a moment and try again.";
+  }
+  if (status >= 500) {
+    return "Something went wrong on our end while saving your activity. Please try again in a moment.";
+  }
+  return "Your activity couldn't be saved. Please try again.";
+}

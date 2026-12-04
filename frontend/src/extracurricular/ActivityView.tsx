@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import type { ExtracurricularDetail } from "../api/models";
 import { cn } from "cn";
-import { activityPageClass } from "./ActivityForm";
+import { activityPageClass, readyToggleRowClass } from "./ActivityForm";
 import {
   AchievementTile,
   CategoryIcon,
@@ -157,35 +157,37 @@ export default function ActivityView({
         </SectionCard>
       </div>
 
-      <SectionCard icon={Paperclip} title="Application Information">
-        <div className="flex flex-col gap-2">
-          <p className={edit.label}>
-            Application description - up to {APPLICATION_WORD_LIMIT} words
-            (Common App)
-          </p>
-          <p className={cn(readOnlyBox, "min-h-[176px]")}>
-            {description || (
-              <EmptyText>No application description yet.</EmptyText>
-            )}
-          </p>
-          <p className="text-right text-xs text-[#303436]">
-            {wordCount(description)} / {APPLICATION_WORD_LIMIT} words
-          </p>
-        </div>
-        <hr className="border-cream" />
-        <div className="flex items-center justify-between gap-4">
-          <span
-            id="ec-view-ready-label"
-            className="text-base leading-5 text-charcoal"
-          >
-            Ready For College Application?
-          </span>
-          <Toggle
-            labelledBy="ec-view-ready-label"
-            checked={item.ready_for_application}
-          />
-        </div>
-      </SectionCard>
+      <div className={readyToggleRowClass}>
+        <span
+          id="ec-view-ready-label"
+          className="text-base leading-5 text-charcoal"
+        >
+          Ready For College Application?
+        </span>
+        <Toggle
+          labelledBy="ec-view-ready-label"
+          checked={item.ready_for_application}
+        />
+      </div>
+
+      {item.ready_for_application && (
+        <SectionCard icon={Paperclip} title="Application Information">
+          <div className="flex flex-col gap-2">
+            <p className={edit.label}>
+              Application description - up to {APPLICATION_WORD_LIMIT} words
+              (Common App)
+            </p>
+            <p className={cn(readOnlyBox, "min-h-[176px]")}>
+              {description || (
+                <EmptyText>No application description yet.</EmptyText>
+              )}
+            </p>
+            <p className="text-right text-xs text-[#303436]">
+              {wordCount(description)} / {APPLICATION_WORD_LIMIT} words
+            </p>
+          </div>
+        </SectionCard>
+      )}
     </div>
   );
 }

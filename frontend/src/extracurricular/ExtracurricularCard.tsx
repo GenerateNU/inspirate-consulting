@@ -8,6 +8,7 @@ import { categoryLabel, dateRangeLabel } from "./ExtracurricularShared";
 interface ExtracurricularCardProps {
   item: Extracurricular;
   to: string;
+  from?: string;
   onDelete?: () => void;
   deleteDisabled?: boolean;
 }
@@ -16,6 +17,7 @@ interface ExtracurricularCardProps {
 export default function ExtracurricularCard({
   item,
   to,
+  from,
   onDelete,
   deleteDisabled = false,
 }: ExtracurricularCardProps) {
@@ -37,6 +39,7 @@ export default function ExtracurricularCard({
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <Link
           to={to}
+          state={from ? { from } : undefined}
           className="truncate text-xl font-medium text-charcoal outline-none after:absolute after:inset-0"
         >
           {item.name}
