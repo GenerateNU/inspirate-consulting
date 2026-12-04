@@ -191,6 +191,41 @@ func TestRoute_CreateEssay(t *testing.T) {
 		// Huma returns 422 Unprocessable Entity for schema validation failures
 		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
 	})
+
+	t.Run("validation error - link is not a Google Doc", func(t *testing.T) {
+		t.Parallel()
+
+		for _, link := range []string{
+			"https://example.com/essay",
+			"http://docs.google.com/document/d/abc123",
+			"https://docs.google.com/spreadsheets/d/abc123",
+			"https://drive.google.com/file/d/abc123",
+			"https://docs.google.com.evil.com/document/d/abc123",
+		} {
+			mockRepo := mocks.NewEssayRepository(t)
+			// Mock should NOT be called when Huma validation fails
+
+			app, err := setupEssayTestApp(mockRepo)
+			require.NoError(t, err)
+
+			bodyBytes, err := json.Marshal(map[string]any{
+				"type":            "personal-statement",
+				"link_to_content": link,
+			})
+			require.NoError(t, err)
+
+			req, err := http.NewRequest(http.MethodPost, "/essays", bytes.NewReader(bodyBytes))
+			require.NoError(t, err)
+			req.Header.Set("Content-Type", "application/json")
+			req.Header.Set("X-Student-ID", uuid.New().String())
+
+			resp, err := app.Test(req)
+			require.NoError(t, err)
+			_ = resp.Body.Close()
+
+			assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode, link)
+		}
+	})
 }
 
 func TestRoute_UpdateEssayStatus(t *testing.T) {

@@ -60,7 +60,8 @@ type CreateEssayBody struct {
 	Type      string `json:"type" maxLength:"100" example:"personal-statement"`
 	CollegeID *int64 `json:"college_id" required:"false" doc:"Optional college this essay targets"`
 	// Might integrate eiditing the essay on the website might change
-	LinkToContent string     `json:"link_to_content" minLength:"10" example:"https://docs.google.com/document/d/abc123"`
+	// Only Google Docs documents; keep in sync with isGoogleDocLink in frontend/src/essays/essays.tsx
+	LinkToContent string     `json:"link_to_content" minLength:"10" pattern:"^https://docs\\.google\\.com/document/(u/[0-9]+/)?d/[A-Za-z0-9_-]+" patternDescription:"a Google Doc link (https://docs.google.com/document/d/...)" example:"https://docs.google.com/document/d/abc123"`
 	EssayGroupID  *uuid.UUID `json:"essay_group_id" doc:"optional group this essay belongs to" required:"false"`
 	PromptID      *uuid.UUID `json:"prompt_id" required:"false" doc:"Optional prompt this essay answers"`
 	Name          *string    `json:"name" required:"false" maxLength:"200" doc:"Display name for the essay"`
