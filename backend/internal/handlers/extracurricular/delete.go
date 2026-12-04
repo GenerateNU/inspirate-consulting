@@ -22,9 +22,10 @@ func (h *Handler) DeleteExtracurricular(ctx context.Context, id int64) error {
 	}
 
 	if ownerID, parseErr := auth.ParseStudentID(existing.StudentID); parseErr == nil {
+		// No ExtracurricularID: the row is already gone, so the reference would
+		// fail its foreign key and the activity would never be logged.
 		if err := h.ActivityRepository.CreateActivity(ctx, ownerID, models.CreateActivityBody{
-			Action:            models.ActionRemovedExtracurricular,
-			ExtracurricularID: &id,
+			Action: models.ActionRemovedExtracurricular,
 		}); err != nil {
 			slog.Error("failed to log removed_extracurricular activity", "student_id", ownerID, "extracurricular_id", id, "error", err)
 		}
