@@ -243,6 +243,51 @@ func TestDeletePersonalCollegeApplication_RemovesCollegeEssays(t *testing.T) {
 	}
 }
 
+// an essay whose status was changed has an activity row pointing at it; that
+// row must not block deleting the essay along with its school
+func TestDeletePersonalCollegeApplication_DeletesEssayWithActivity(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	db := testutils.SetupTestDB(t)
+	repo := NewPersonalCollegeApplicationRepository(db)
+	ctx := context.Background()
+	studentID := createTestStudent(t, db)
+	collegeID := createTestGlobalCollege(t, db, "Activity Essay University", "Activity City, AC")
+
+	app, err := repo.CreatePersonalCollegeApplication(ctx, studentID, models.CreatePersonalCollegeApplicationRequestBody{
+		GlobalCollegeID: collegeID, ApplicationType: "RD", Category: "reach",
+	})
+	if err != nil {
+		t.Fatalf("CreatePersonalCollegeApplication failed: %v", err)
+	}
+
+	essayID := addTestEssay(t, db, studentID, &collegeID, "completed")
+	var activityID uuid.UUID
+	if err := db.QueryRow(ctx,
+		`INSERT INTO public.activity (student_id, action, essay_id, essay_status) VALUES ($1, 'essay_status_changed', $2, 'completed') RETURNING id`,
+		studentID, essayID).Scan(&activityID); err != nil {
+		t.Fatalf("failed to add activity: %v", err)
+	}
+
+	if _, err := repo.DeletePersonalCollegeApplication(ctx, studentID, app.ID); err != nil {
+		t.Fatalf("DeletePersonalCollegeApplication failed: %v", err)
+	}
+
+	if ok, _ := essayExists(t, db, essayID); ok {
+		t.Error("expected the essay to be deleted")
+	}
+	var activityEssayID *uuid.UUID
+	if err := db.QueryRow(ctx, `SELECT essay_id FROM public.activity WHERE id = $1`, activityID).Scan(&activityEssayID); err != nil {
+		t.Fatalf("expected the activity row to be kept: %v", err)
+	}
+	if activityEssayID != nil {
+		t.Errorf("expected the activity's essay_id to be cleared, got %v", *activityEssayID)
+	}
+}
+
 func TestDeletePersonalCollegeApplication_KeepsEssaysWhenCollegeStillListed(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test in short mode")

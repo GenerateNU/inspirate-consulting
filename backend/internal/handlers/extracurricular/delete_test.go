@@ -35,8 +35,7 @@ func TestHandler_DeleteExtracurricular(t *testing.T) {
 
 		mockActivityRepo := mocks.NewActivityRepository(t)
 		mockActivityRepo.On("CreateActivity", mock.Anything, ownerID, models.CreateActivityBody{
-			Action:            models.ActionRemovedExtracurricular,
-			ExtracurricularID: &id,
+			Action: models.ActionRemovedExtracurricular,
 		}).Return(nil)
 
 		err := NewHandler(mockRepo, realAuthorizer(), mockActivityRepo).DeleteExtracurricular(studentRoleCtx(ownerID), id)
