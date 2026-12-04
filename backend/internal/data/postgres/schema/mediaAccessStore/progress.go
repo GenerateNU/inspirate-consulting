@@ -12,14 +12,14 @@ import (
 
 // marks the student's access row as started (and completed, if completed is true)
 // Repeat calls keep the original timestamps
-func (r *MediaAccessRepository) RecordMediaProgress(ctx context.Context, studentID string, mediaID string, completed bool) (*models.MediaAccess, error) {
+func (r *MediaAccessRepository) RecordMediaProgress(ctx context.Context, studentID string, mediaID string, status models.MediaProgressStatus) (*models.MediaAccess, error) {
 	query, err := schema.ReadSQLBaseScript("record_media_progress.sql", SqlMediaAccessFiles)
 	if err != nil {
 		return nil, err
 	}
 
 	access := &models.MediaAccess{}
-	err = r.db.QueryRow(ctx, query, studentID, mediaID, completed).Scan(
+	err = r.db.QueryRow(ctx, query, studentID, mediaID, string(status)).Scan(
 		&access.ID,
 		&access.StudentID,
 		&access.MediaID,

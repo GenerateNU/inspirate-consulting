@@ -163,9 +163,9 @@ func (_m *MediaAccessRepository) ListAccessibleMedia(ctx context.Context, studen
 	return r0, r1
 }
 
-// RecordMediaProgress provides a mock function with given fields: ctx, studentID, mediaID, completed
-func (_m *MediaAccessRepository) RecordMediaProgress(ctx context.Context, studentID string, mediaID string, completed bool) (*models.MediaAccess, error) {
-	ret := _m.Called(ctx, studentID, mediaID, completed)
+// RecordMediaProgress provides a mock function with given fields: ctx, studentID, mediaID, status
+func (_m *MediaAccessRepository) RecordMediaProgress(ctx context.Context, studentID string, mediaID string, status models.MediaProgressStatus) (*models.MediaAccess, error) {
+	ret := _m.Called(ctx, studentID, mediaID, status)
 
 	if len(ret) == 0 {
 		panic("no return value specified for RecordMediaProgress")
@@ -173,19 +173,19 @@ func (_m *MediaAccessRepository) RecordMediaProgress(ctx context.Context, studen
 
 	var r0 *models.MediaAccess
 	var r1 error
-	if rf, ok := ret.Get(0).(func(context.Context, string, string, bool) (*models.MediaAccess, error)); ok {
-		return rf(ctx, studentID, mediaID, completed)
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, models.MediaProgressStatus) (*models.MediaAccess, error)); ok {
+		return rf(ctx, studentID, mediaID, status)
 	}
-	if rf, ok := ret.Get(0).(func(context.Context, string, string, bool) *models.MediaAccess); ok {
-		r0 = rf(ctx, studentID, mediaID, completed)
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, models.MediaProgressStatus) *models.MediaAccess); ok {
+		r0 = rf(ctx, studentID, mediaID, status)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*models.MediaAccess)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(context.Context, string, string, bool) error); ok {
-		r1 = rf(ctx, studentID, mediaID, completed)
+	if rf, ok := ret.Get(1).(func(context.Context, string, string, models.MediaProgressStatus) error); ok {
+		r1 = rf(ctx, studentID, mediaID, status)
 	} else {
 		r1 = ret.Error(1)
 	}

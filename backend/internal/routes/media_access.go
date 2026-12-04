@@ -71,7 +71,7 @@ func SetUpMediaAccessRoutes(api huma.API, repository *data.Repository, verifyRol
 		Middlewares: huma.Middlewares{verifyRole(api, models.StudentRole)},
 		Method:      http.MethodPost,
 		Path:        "/media/{id}/progress",
-		Description: "Mark media as started (student opened it) or completed (student marked it done). Idempotent",
+		Description: "Mark media as started (student opened it), completed (student marked it done) or incomplete (student unmarked it). Completing or unmarking also completes or reopens the student's tasks linked to the media",
 		Tags:        []string{"Media Access"},
 	}, func(ctx context.Context, input *models.RecordMediaProgressInput) (*models.RecordMediaProgressOutput, error) {
 		access, err := mediaAccessHandler.RecordMediaProgress(ctx, input.ID, input.Body.Status)

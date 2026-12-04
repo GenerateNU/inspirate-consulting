@@ -2420,10 +2420,11 @@ components:
           readOnly: true
           type: string
         status:
-          description: started when the student opens the media; completed when they mark it done. Repeating a status keeps the original timestamp
+          description: started when the student opens the media; completed when they mark it done; incomplete when they unmark it. Completing or unmarking also completes or reopens the student's tasks linked to the media. Repeating started or completed keeps the original timestamp
           enum:
             - started
             - completed
+            - incomplete
           type: string
       required:
         - status
@@ -5238,7 +5239,7 @@ paths:
         - Media
   /media/{id}/progress:
     post:
-      description: Mark media as started (student opened it) or completed (student marked it done). Idempotent
+      description: Mark media as started (student opened it), completed (student marked it done) or incomplete (student unmarked it). Completing or unmarking also completes or reopens the student's tasks linked to the media
       operationId: record-media-progress
       parameters:
         - in: path
