@@ -971,9 +971,6 @@ components:
           format: uri
           readOnly: true
           type: string
-        counselor_id:
-          description: counselor the student is assigned to; required when role is student
-          type: string
         email:
           description: email of user for supabase signup
           type: string
