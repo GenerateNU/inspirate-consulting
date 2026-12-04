@@ -69,14 +69,14 @@ func (r *TodoItemRepository) UpdateTodoAssignment(ctx context.Context, p models.
 
 	// Add students (after the edit, so new rows copy the updated fields)
 	if len(p.AddStudentIDs) > 0 {
-		if _, err := tx.Exec(ctx, addQuery, p.AssignmentID, p.CounselorID, p.AddStudentIDs); err != nil {
+		if _, err := tx.Exec(ctx, addQuery, p.AssignmentID, p.CounselorID, uuidStrings(p.AddStudentIDs)); err != nil {
 			return nil, err
 		}
 	}
 
 	// Remove students, keeping completed tasks
 	if len(p.RemoveStudentIDs) > 0 {
-		if _, err := tx.Exec(ctx, removeQuery, p.AssignmentID, p.RemoveStudentIDs); err != nil {
+		if _, err := tx.Exec(ctx, removeQuery, p.AssignmentID, uuidStrings(p.RemoveStudentIDs)); err != nil {
 			return nil, err
 		}
 	}
@@ -101,7 +101,7 @@ func (r *TodoItemRepository) UpdateTodoAssignment(ctx context.Context, p models.
 		if err != nil {
 			return nil, err
 		}
-		if _, err := tx.Exec(ctx, grantQuery, *items[0].MediaID, studentIDs); err != nil {
+		if _, err := tx.Exec(ctx, grantQuery, *items[0].MediaID, uuidStrings(studentIDs)); err != nil {
 			return nil, err
 		}
 	}
