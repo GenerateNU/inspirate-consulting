@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 import {
   useListPersonalCollegeApplications,
@@ -6,6 +7,8 @@ import {
   useCreatePersonalCollegeApplication,
   useUpdatePersonalCollegeApplication,
   useDeletePersonalCollegeApplication,
+  useGetEssaysFromStudent,
+  getGetEssaysFromStudentQueryKey,
 } from "../../api/endpoints";
 import {
   CreatePersonalCollegeApplicationRequestBodyApplicationType as ApplicationType,
@@ -35,7 +38,20 @@ export function useMyCollegeList() {
     useState<PersonalCollegeApplication | null>(null);
 
   // only students have a list; a counselor calling this without student_id gets a 400
-  const isStudent = useAuthContext().role === "student";
+  const { role, studentID } = useAuthContext();
+  const isStudent = role === "student";
+  const queryClient = useQueryClient();
+
+  // the essays that go with the school waiting on the remove confirmation,
+  // so the confirmation can say they'll be removed too
+  const pendingRemovalEssays = useGetEssaysFromStudent(
+    studentID ?? "",
+    { college_id: pendingRemoval?.global_college_id },
+    { query: { enabled: !!studentID && pendingRemoval != null } },
+  );
+  const essaysRemovedWithSchool = (
+    pendingRemovalEssays.data?.essays ?? []
+  ).filter((essay) => essay.status !== "archived");
 
   const {
     data: applicationsData,
@@ -117,6 +133,12 @@ export function useMyCollegeList() {
         onSuccess: async () => {
           await refetch();
           setPendingRemoval(null);
+          // the school's essays were removed with it
+          if (studentID) {
+            void queryClient.invalidateQueries({
+              queryKey: getGetEssaysFromStudentQueryKey(studentID),
+            });
+          }
         },
       },
     );
@@ -153,6 +175,10 @@ export function useMyCollegeList() {
       setPendingRemoval(app);
     },
     cancelRemoval: () => setPendingRemoval(null),
+    // null while the school's essays are still loading
+    essaysRemovedWithSchool: pendingRemovalEssays.isSuccess
+      ? essaysRemovedWithSchool
+      : null,
     confirmRemoval,
     removing: deleteApplication.isPending,
     removeError: deleteApplication.error,
