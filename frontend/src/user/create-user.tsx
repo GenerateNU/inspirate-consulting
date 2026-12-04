@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useCreateUser } from "../api/endpoints";
 import { CreateUserInputBodyRole } from "../api/models";
 import { useAuthContext } from "../contexts/use-auth-context";
@@ -41,6 +42,17 @@ export default function CreateUser() {
   // the temp password stays until the next submit, since it's the only copy
   const clearMessages = () => {
     if (!tempPassword) setStatus("");
+    reset();
+  };
+
+  // empty form for the next invite. Role and graduation year are kept,
+  // since counselors often invite several students in a row
+  const startAnother = () => {
+    setName("");
+    setEmail("");
+    setGpa("");
+    setStatus("");
+    setTempPassword(null);
     reset();
   };
 
@@ -188,6 +200,14 @@ export default function CreateUser() {
               title="Couldn't create the user"
               error={error}
             />
+            {status && (
+              <Button type="button" variant="outline" onClick={startAnother}>
+                Invite Another User
+              </Button>
+            )}
+            <Button asChild variant="ghost">
+              <Link to="/profile">Back to Profile</Link>
+            </Button>
           </CardFooter>
         </form>
       </Card>
