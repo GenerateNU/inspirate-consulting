@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ChevronDown, ChevronUp, Search } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
+import { cn } from "cn";
 
 import { useListCounselorEssays } from "../api/endpoints";
 import { CurrentUserRole, type CounselorEssayListItem } from "../api/models";
@@ -11,6 +12,7 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
+  collapsibleAnimationClassName,
 } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,26 +28,34 @@ function StudentSection({
   studentId,
   studentName,
   rows,
+  needsReviewOnly,
 }: {
   studentId: string;
   studentName: string;
   rows: CounselorEssayListItem[];
+  needsReviewOnly: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState(false);
   const needsReview = rows.filter((r) => r.status === "in_review").length;
 
   return (
-    <Collapsible open={open} onOpenChange={setOpen} asChild>
-      <Card className="relative gap-0 overflow-hidden py-0">
-        {/* collapsed: one red bar flags the whole student; expanded: the bar
-            moves down to the specific essay card(s) that need review */}
-        {!open && needsReview > 0 && (
-          <div
-            aria-hidden="true"
-            className="absolute top-0 bottom-0 left-0 w-1.5 bg-destructive"
-          />
-        )}
-        <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between bg-muted py-4 pr-6 pl-7 text-left hover:bg-accent">
+    <Collapsible
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) setOpened(true);
+      }}
+      asChild
+    >
+      <Card className="gap-0 overflow-hidden py-0">
+        <CollapsibleTrigger className="relative flex w-full cursor-pointer items-center justify-between bg-muted py-4 pr-6 pl-7 text-left hover:bg-accent">
+          {needsReview > 0 && (
+            <span
+              aria-hidden="true"
+              className="absolute top-0 bottom-0 left-0 w-1.5 bg-destructive"
+            />
+          )}
           <div className="flex flex-col gap-0.5">
             <Link
               to={`/counselor/students/${studentId}/essays`}
@@ -59,14 +69,22 @@ function StudentSection({
               {needsReview > 0 && ` · ${needsReview} needing review`}
             </span>
           </div>
-          {open ? (
-            <ChevronUp className="size-5 shrink-0" aria-hidden />
-          ) : (
-            <ChevronDown className="size-5 shrink-0" aria-hidden />
-          )}
+          <ChevronDown
+            className={cn(
+              "size-5 shrink-0 transition-transform duration-250 ease-in-out motion-reduce:transition-none",
+              open && "rotate-180",
+            )}
+            aria-hidden
+          />
         </CollapsibleTrigger>
-        <CollapsibleContent className="flex flex-col gap-6 p-6">
-          <StudentEssaysPanel studentId={studentId} enabled={open} />
+        <CollapsibleContent className={collapsibleAnimationClassName}>
+          <div className="flex flex-col gap-6 p-6">
+            <StudentEssaysPanel
+              studentId={studentId}
+              enabled={opened}
+              needsReviewOnly={needsReviewOnly}
+            />
+          </div>
         </CollapsibleContent>
       </Card>
     </Collapsible>
@@ -143,11 +161,14 @@ export default function CounselorEssays() {
 
   useEffect(() => {
     if (!essaysQuery.data) return;
-    setRows((current) =>
-      cursor == null
-        ? (essaysQuery.data.essays ?? [])
-        : [...current, ...(essaysQuery.data.essays ?? [])],
-    );
+    const page = essaysQuery.data.essays ?? [];
+    setRows((current) => {
+      if (cursor == null) return page;
+      const byId = new Map(page.map((row) => [row.essay_id, row]));
+      const updated = current.map((row) => byId.get(row.essay_id) ?? row);
+      const shown = new Set(current.map((row) => row.essay_id));
+      return [...updated, ...page.filter((row) => !shown.has(row.essay_id))];
+    });
     // intentionally keyed on the response, not `cursor` - this only needs to
     // run once per page actually loaded
   }, [essaysQuery.data]);
@@ -222,7 +243,11 @@ export default function CounselorEssays() {
         ) : (
           <div className="flex flex-col gap-4">
             {sections.map((section) => (
-              <StudentSection key={section.studentId} {...section} />
+              <StudentSection
+                key={section.studentId}
+                {...section}
+                needsReviewOnly={needsReviewOnly}
+              />
             ))}
             {essaysQuery.data?.next_cursor && (
               <Button

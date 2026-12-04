@@ -249,7 +249,7 @@ export default function Essay() {
             <AccentCardListSkeleton
               label="Loading essays"
               accentClassName="bg-blue"
-              minHeightClassName="min-h-[168px]"
+              minHeightClassName="min-h-[120px]"
             />
           ) : visibleEssays.length === 0 ? (
             <Card className="p-8 text-center text-muted-foreground">

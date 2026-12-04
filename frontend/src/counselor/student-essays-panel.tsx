@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ExternalLink } from "lucide-react";
+import { cn } from "cn";
 
 import {
   getGetEssayReviewStatusQueryKey,
   getGetEssaysFromStudentQueryKey,
   getGetEssayStatusSummaryQueryKey,
+  getListCounselorEssaysQueryKey,
   getListCounselorPendingReviewsQueryKey,
+  getListCounselorStudentsQueryKey,
   useCompleteEssayReview,
   useGetEssayGroupsFromStudent,
   useGetEssaysFromStudent,
@@ -22,6 +25,7 @@ import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -33,30 +37,86 @@ import ChoiceChips from "../college/utils/components/choice-chips";
 import {
   EnrichedEssaySections,
   isReviewOpen,
+  needsReview,
+  ReviewFeedback,
   useCollegeNames,
   useColleges,
   useCollegesError,
   useReviewStatuses,
 } from "../essays/essay-sections";
 import { useEssayPrompts } from "../essays/use-essay-prompts";
-import { invalidateTaskQueries } from "@/task/invalidate-task-queries";
 
-// "Mark review complete" opens this to optionally leave written feedback -
-// shown to the student on their Essays page once submitted
+type ReviewStep = "write" | "preview";
+
+const reviewSteps: { id: ReviewStep; label: string }[] = [
+  { id: "write", label: "Write feedback" },
+  { id: "preview", label: "Preview" },
+];
+
+function ReviewSteps({ current }: { current: ReviewStep }) {
+  return (
+    <ol className="flex items-center gap-2 text-xs">
+      {reviewSteps.map((step, i) => {
+        const active = step.id === current;
+        return (
+          <li key={step.id} className="flex items-center gap-2">
+            {i > 0 && <span aria-hidden className="h-px w-6 bg-cream" />}
+            <span
+              aria-current={active ? "step" : undefined}
+              className={cn(
+                "flex items-center gap-1.5",
+                active ? "font-medium text-charcoal" : "text-muted-foreground",
+              )}
+            >
+              <span
+                className={cn(
+                  "flex size-5 items-center justify-center rounded-full text-[11px] transition-colors",
+                  active
+                    ? "bg-dark-green text-white"
+                    : "bg-muted text-muted-foreground",
+                )}
+              >
+                {i + 1}
+              </span>
+              {step.label}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 function CompleteReviewDialog({
   open,
   onOpenChange,
+  essayTitle,
+  essayLink,
+  canLeaveFeedback,
   pending,
   error,
   onSubmit,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  essayTitle: string;
+  essayLink: string | undefined;
+  canLeaveFeedback: boolean;
   pending: boolean;
   error: unknown;
   onSubmit: (feedback: string) => void;
 }) {
   const [feedback, setFeedback] = useState("");
+  const [step, setStep] = useState<ReviewStep>("write");
+  // the textarea that had focus is gone in the preview, so hand focus to the
+  // button that finishes the review rather than letting it fall to the dialog
+  const submitRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (step === "preview") submitRef.current?.focus();
+  }, [step]);
+  const trimmed = feedback.trim();
+  const writing = canLeaveFeedback && step === "write";
+  const previewing = canLeaveFeedback && step === "preview";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -64,30 +124,95 @@ function CompleteReviewDialog({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            onSubmit(feedback.trim());
+            if (writing) setStep("preview");
+            else onSubmit(trimmed);
           }}
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-5"
         >
           <DialogHeader>
             <DialogTitle>Complete review</DialogTitle>
+            <DialogDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="font-medium text-charcoal">{essayTitle}</span>
+              {essayLink && (
+                <a
+                  href={essayLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-1 text-xs underline"
+                >
+                  Open in Google Docs
+                  <ExternalLink className="size-3" aria-hidden />
+                </a>
+              )}
+            </DialogDescription>
           </DialogHeader>
-          <Textarea
-            placeholder="Feedback for the student (optional)"
-            value={feedback}
-            onChange={(e) => setFeedback(e.target.value)}
-            rows={5}
-          />
+
+          {canLeaveFeedback && <ReviewSteps current={step} />}
+
+          {writing && (
+            <label className="flex flex-col gap-2">
+              <span className="text-sm font-medium text-charcoal">
+                Feedback{" "}
+                <span className="font-normal text-muted-foreground">
+                  (optional)
+                </span>
+              </span>
+              <Textarea
+                autoFocus
+                placeholder="Notes for the student"
+                value={feedback}
+                onChange={(e) => setFeedback(e.target.value)}
+                className="min-h-32"
+              />
+            </label>
+          )}
+
+          {previewing &&
+            (trimmed ? (
+              <ReviewFeedback feedback={trimmed} givenAt={new Date()} />
+            ) : (
+              <p className="rounded-md border border-dashed border-cream p-3 text-sm text-muted-foreground">
+                No feedback. The review will be completed without a note.
+              </p>
+            ))}
+
           <ErrorMessage error={error} />
           <DialogFooter>
+            {previewing ? (
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={pending}
+                onClick={() => setStep("write")}
+              >
+                <ArrowLeft aria-hidden />
+                Edit
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => onOpenChange(false)}
+              >
+                Cancel
+              </Button>
+            )}
             <Button
-              type="button"
-              variant="ghost"
-              onClick={() => onOpenChange(false)}
+              ref={submitRef}
+              type="submit"
+              disabled={pending}
+              className="bg-dark-green text-white hover:bg-forest"
             >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Submitting..." : "Mark Complete"}
+              {writing ? (
+                <>
+                  Preview
+                  <ArrowRight aria-hidden />
+                </>
+              ) : pending ? (
+                "Completing..."
+              ) : (
+                "Complete review"
+              )}
             </Button>
           </DialogFooter>
         </form>
@@ -103,11 +228,11 @@ export default function StudentEssaysPanel({
   studentId,
   enabled = true,
   showFilter = false,
+  needsReviewOnly = false,
 }: {
   studentId: string;
   enabled?: boolean;
-  // the cross-student overview keeps each row compact; the dedicated
-  // per-student drill-in page shows the same filter chips the student sees
+  needsReviewOnly?: boolean;
   showFilter?: boolean;
 }) {
   const queryClient = useQueryClient();
@@ -137,14 +262,17 @@ export default function StudentEssaysPanel({
   const { prompts } = promptsQuery;
 
   const [completingEssay, setCompletingEssay] = useState<Essays | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [targetFilter, setTargetFilter] = useState("all");
 
-  const visibleEssays = essays.filter((e) =>
-    targetFilter === "all"
-      ? true
-      : targetFilter === "general"
-        ? e.college_id == null
-        : e.college_id === Number(targetFilter),
+  const visibleEssays = essays.filter(
+    (e) =>
+      (targetFilter === "all"
+        ? true
+        : targetFilter === "general"
+          ? e.college_id == null
+          : e.college_id === Number(targetFilter)) &&
+      (!needsReviewOnly || needsReview(e, reviews[e.id])),
   );
   const filterOptions = [
     { value: "all", label: "All" },
@@ -165,11 +293,19 @@ export default function StudentEssaysPanel({
       predicate: (query) => query.state.status === "error",
     });
 
-  // one button, one dialog either way - if there's an open review request,
-  // complete it on the ledger (feedback gets attached); otherwise this essay
-  // was just flagged "Needs Review" by hand, so there's nothing on the
-  // ledger to complete and this only flips the status back. No confetti
-  // here - that's a student-side celebration, not a counselor action.
+  const refreshAfterReview = (essayId: string) => {
+    for (const queryKey of [
+      getGetEssayReviewStatusQueryKey(essayId),
+      getGetEssaysFromStudentQueryKey(studentId),
+      getGetEssayStatusSummaryQueryKey(studentId),
+      getListCounselorEssaysQueryKey(),
+      getListCounselorPendingReviewsQueryKey(),
+      getListCounselorStudentsQueryKey(),
+    ]) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
+  };
+
   const submitComplete = (feedback: string) => {
     const essay = completingEssay;
     if (!essay) return;
@@ -183,16 +319,8 @@ export default function StudentEssaysPanel({
         },
         {
           onSuccess: () => {
-            void queryClient.invalidateQueries({
-              queryKey: getGetEssayReviewStatusQueryKey(essay.id),
-            });
-            void queryClient.invalidateQueries({
-              queryKey: getListCounselorPendingReviewsQueryKey(),
-            });
-            void queryClient.invalidateQueries({
-              queryKey: getGetEssayStatusSummaryQueryKey(studentId),
-            });
-            setCompletingEssay(null);
+            refreshAfterReview(essay.id);
+            setDialogOpen(false);
           },
         },
       );
@@ -200,18 +328,11 @@ export default function StudentEssaysPanel({
     }
 
     updateStatus.mutate(
-      { essayId: essay.id, data: { status: UpdateStatusBodyStatus.completed } },
+      { essayId: essay.id, data: { status: UpdateStatusBodyStatus.drafting } },
       {
         onSuccess: () => {
-          void queryClient.invalidateQueries({
-            queryKey: getGetEssaysFromStudentQueryKey(studentId),
-          });
-          void queryClient.invalidateQueries({
-            queryKey: getGetEssayStatusSummaryQueryKey(studentId),
-          });
-          // completing the essay also completes its tasks
-          void invalidateTaskQueries(queryClient);
-          setCompletingEssay(null);
+          refreshAfterReview(essay.id);
+          setDialogOpen(false);
         },
       },
     );
@@ -241,7 +362,7 @@ export default function StudentEssaysPanel({
         <AccentCardListSkeleton
           label="Loading essays"
           accentClassName="bg-blue"
-          minHeightClassName="min-h-[168px]"
+          minHeightClassName="min-h-[120px]"
           count={2}
         />
       ) : essays.length === 0 ? (
@@ -263,22 +384,24 @@ export default function StudentEssaysPanel({
           onRequestReview={() => {}}
           requesting={false}
           showEmptyFolders={
-            targetFilter === "all" || targetFilter === "general"
+            !needsReviewOnly &&
+            (targetFilter === "all" || targetFilter === "general")
           }
           renderReviewAction={(essay, review: EssayReviewStatus | undefined) =>
-            isReviewOpen(review) ||
-            essay.status === UpdateStatusBodyStatus.in_review ? (
+            needsReview(essay, review) ? (
               <Button
-                variant="secondary"
+                size="sm"
                 disabled={completeReview.isPending || updateStatus.isPending}
                 onClick={() => {
                   completeReview.reset();
                   updateStatus.reset();
                   setCompletingEssay(essay);
+                  setDialogOpen(true);
                 }}
+                className="bg-dark-green text-white hover:bg-forest"
               >
-                <CheckCircle className="size-4" aria-hidden />
-                Mark review complete
+                <Check aria-hidden />
+                Review Essay
               </Button>
             ) : null
           }
@@ -286,8 +409,22 @@ export default function StudentEssaysPanel({
       )}
 
       <CompleteReviewDialog
-        open={completingEssay != null}
-        onOpenChange={(open) => !open && setCompletingEssay(null)}
+        key={completingEssay?.id}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        essayTitle={
+          completingEssay
+            ? ((completingEssay.prompt_id
+                ? prompts[completingEssay.prompt_id]?.name
+                : undefined) ??
+              completingEssay.name ??
+              completingEssay.type)
+            : ""
+        }
+        essayLink={completingEssay?.link_to_content ?? undefined}
+        canLeaveFeedback={
+          completingEssay != null && isReviewOpen(reviews[completingEssay.id])
+        }
         pending={completeReview.isPending || updateStatus.isPending}
         error={completeReview.error ?? updateStatus.error}
         onSubmit={submitComplete}
