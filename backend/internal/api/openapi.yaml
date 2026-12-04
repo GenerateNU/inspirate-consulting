@@ -616,6 +616,8 @@ components:
           examples:
             - https://docs.google.com/document/d/abc123
           minLength: 10
+          pattern: ^https://docs\.google\.com/document/(u/[0-9]+/)?d/[A-Za-z0-9_-]+
+          patternDescription: a Google Doc link (https://docs.google.com/document/d/...)
           type: string
         name:
           description: Display name for the essay

@@ -631,6 +631,8 @@ export const GetEssaysByGroupResponse = /*#__PURE__*/ zod.object({
  */
 export const createEssayBodyLinkToContentMin = 10;
 
+
+export const createEssayBodyLinkToContentRegExp = new RegExp('^https://docs\\.google\\.com/document/(u/[0-9]+/)?d/[A-Za-z0-9_-]+');
 export const createEssayBodyNameMax = 200;
 
 export const createEssayBodyTypeMax = 100;
@@ -642,7 +644,7 @@ export const createEssayBodyWordCountMin = 0;
 export const CreateEssayBody = /*#__PURE__*/ zod.object({
   "college_id": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.int()).check(/*#__PURE__*/ zod.describe('Optional college this essay targets')),
   "essay_group_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('optional group this essay belongs to')),
-  "link_to_content": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(createEssayBodyLinkToContentMin)),
+  "link_to_content": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(createEssayBodyLinkToContentMin)).check(/*#__PURE__*/ zod.regex(createEssayBodyLinkToContentRegExp)),
   "name": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.maxLength(createEssayBodyNameMax))).check(/*#__PURE__*/ zod.describe('Display name for the essay')),
   "prompt_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Optional prompt this essay answers')),
   "type": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.maxLength(createEssayBodyTypeMax)),
