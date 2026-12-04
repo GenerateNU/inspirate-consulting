@@ -28,6 +28,8 @@ import {
 } from "./ExtracurricularShared";
 import { CategoryIcon, SectionCard, Toggle } from "./sections";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useLeaveGuard } from "@/profile/use-leave-guard";
 
 const FORM_ID = "ec-activity-form";
 
@@ -52,6 +54,10 @@ interface ActivityFormProps {
   // Notes and achievements save on their own, so each page supplies them.
   achievements: ReactNode;
   notes: ReactNode;
+  // Ask before leaving the page while there's unsaved input.
+  warnBeforeLeaving?: boolean;
+  // Unsaved input the page holds outside this form, e.g. draft achievements.
+  hasUnsavedExtras?: boolean;
 }
 
 export default function ActivityForm({
@@ -67,8 +73,17 @@ export default function ActivityForm({
   onSubmit,
   achievements,
   notes,
+  warnBeforeLeaving = false,
+  hasUnsavedExtras = false,
 }: ActivityFormProps) {
   const [values, setValues] = useState(initialValues);
+  const changed =
+    hasUnsavedExtras ||
+    (Object.keys(initialValues) as (keyof ActivityFormValues)[]).some(
+      (key) => values[key] !== initialValues[key],
+    );
+  // Off while saving, so the redirect after a successful save isn't blocked.
+  const leaveGuard = useLeaveGuard(warnBeforeLeaving && changed && !isPending);
   const [formError, setFormError] = useState<string | null>(null);
 
   const update = (patch: Partial<ActivityFormValues>) => {
@@ -348,6 +363,14 @@ export default function ActivityForm({
           />
         </div>
       </SectionCard>
+
+      <ConfirmDialog
+        {...leaveGuard.dialog}
+        title="Exit without saving?"
+        description="Are you sure you want to leave? This extracurricular hasn't been saved, and anything you've entered will be lost."
+        confirmLabel="Exit Without Saving"
+        cancelLabel="Keep Editing"
+      />
     </div>
   );
 }
