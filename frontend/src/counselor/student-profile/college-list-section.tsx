@@ -80,6 +80,7 @@ export default function CollegeListSection({
               iconClassName={style.iconClassName}
               title={college?.school_name ?? "Unknown college"}
               to={`/counselor-college-list/${app.global_college_id}`}
+              from={`/counselor/students/${studentId}`}
               titleTag={
                 status && (
                   <Tag tone={status.tone} className="px-2 py-0.5 text-[10px]">

@@ -65,6 +65,7 @@ export default function StudentCollegeList() {
               college={college}
               collegeName={college?.school_name ?? "Unknown college"}
               detailPath={`/counselor-college-list/${app.global_college_id}`}
+              from={`/counselor/students/${studentId}/colleges`}
             />
           );
         })}

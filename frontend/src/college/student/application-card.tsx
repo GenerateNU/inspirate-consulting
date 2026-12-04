@@ -17,9 +17,8 @@ interface ApplicationCardProps {
   app: PersonalCollegeApplication;
   college: GlobalCollege | undefined;
   collegeName: string;
-  // where the name links; plain text when left out
   detailPath?: string;
-  // shows the trash button; left out on the counselor's read-only list
+  from?: string;
   onRemove?: () => void;
 }
 
@@ -30,6 +29,7 @@ export default function ApplicationCard({
   college,
   collegeName,
   detailPath,
+  from,
   onRemove,
 }: ApplicationCardProps) {
   const progress = onRemove
@@ -43,6 +43,7 @@ export default function ApplicationCard({
     <SchoolCard
       name={collegeName}
       detailPath={detailPath}
+      from={from}
       nameTag={
         progress?.label && <Tag tone={progress.tone}>{progress.label}</Tag>
       }
