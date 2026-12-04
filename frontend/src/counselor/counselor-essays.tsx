@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { cn } from "cn";
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { ChevronDown, ChevronUp, Search } from "lucide-react";
 
 import { useListCounselorEssays } from "../api/endpoints";
-import type { CounselorEssayListItem } from "../api/models";
+import { CurrentUserRole, type CounselorEssayListItem } from "../api/models";
+import { useAuthContext } from "../contexts/use-auth-context";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -14,18 +14,13 @@ import {
 } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import { ErrorMessage } from "@/components/ui/error-message";
 import StudentEssaysPanel from "./student-essays-panel";
 
-// debounces typing into the search box before it hits the query
-function useDebouncedValue(value: string, delayMs: number) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delayMs);
-    return () => clearTimeout(timer);
-  }, [value, delayMs]);
-  return debounced;
-}
+const SEARCH_PARAM = "q";
+const NEEDS_REVIEW_PARAM = "needsReview";
+const SEARCH_DEBOUNCE_MS = 300;
 
 function StudentSection({
   studentId,
@@ -101,9 +96,35 @@ function StudentSectionsSkeleton() {
 // no college sub-grouping here - the list endpoint doesn't return college_id,
 // and the per-student drill-in already groups by college
 export default function CounselorEssays() {
-  const [searchInput, setSearchInput] = useState("");
-  const query = useDebouncedValue(searchInput, 300);
-  const [needsReviewOnly, setNeedsReviewOnly] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get(SEARCH_PARAM) ?? "";
+  // reviewing is a counselor's job, so only they get the filter
+  const isCounselor = useAuthContext().role === CurrentUserRole.counselor;
+  const needsReviewOnly =
+    isCounselor && searchParams.get(NEEDS_REVIEW_PARAM) === "true";
+
+  const updateParam = (name: string, value: string | null) => {
+    const next = new URLSearchParams(window.location.search);
+    if (value) next.set(name, value);
+    else next.delete(name);
+    setSearchParams(next, { replace: true });
+  };
+
+  const [searchInput, setSearchInput] = useState(query);
+  const pendingSearchWrite = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const handleSearchChange = (value: string) => {
+    setSearchInput(value);
+    clearTimeout(pendingSearchWrite.current);
+    pendingSearchWrite.current = setTimeout(() => {
+      pendingSearchWrite.current = undefined;
+      updateParam(SEARCH_PARAM, value);
+    }, SEARCH_DEBOUNCE_MS);
+  };
+  useEffect(() => () => clearTimeout(pendingSearchWrite.current), []);
+
+  useEffect(() => {
+    if (pendingSearchWrite.current === undefined) setSearchInput(query);
+  }, [query]);
 
   const [cursor, setCursor] = useState<string | undefined>(undefined);
   const [rows, setRows] = useState<CounselorEssayListItem[]>([]);
@@ -158,32 +179,31 @@ export default function CounselorEssays() {
       <div className="mx-auto flex max-w-5xl flex-col gap-6">
         <div className="flex flex-col gap-4">
           <h1 className="text-3xl font-bold tracking-tight">Essays</h1>
-          <div className="relative">
-            <Search
-              className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden
-            />
-            <Input
-              placeholder="Search students, essays, prompt"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              className="pl-9"
-            />
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={needsReviewOnly}
-            onClick={() => setNeedsReviewOnly((v) => !v)}
-            className={cn(
-              "w-fit rounded-full border px-3 py-1 text-xs font-semibold tracking-wide uppercase transition-colors",
-              needsReviewOnly
-                ? "border-dark-green bg-dark-green text-white"
-                : "border-greyish-brown bg-white text-dark-greyish-brown hover:bg-off-white",
+          <div className="flex items-center gap-5 max-sm:flex-col max-sm:items-stretch">
+            <div className="relative flex-1">
+              <Search
+                className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              <Input
+                placeholder="Search students, essays, prompt"
+                value={searchInput}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+            {isCounselor && (
+              <label className="flex shrink-0 cursor-pointer items-center gap-2.5 font-host text-sm text-charcoal select-none">
+                <Switch
+                  checked={needsReviewOnly}
+                  onCheckedChange={(checked) =>
+                    updateParam(NEEDS_REVIEW_PARAM, checked ? "true" : null)
+                  }
+                />
+                Needs review
+              </label>
             )}
-          >
-            Only essays needing review
-          </button>
+          </div>
         </div>
 
         <ErrorMessage

@@ -48,7 +48,7 @@ function EssaysToReview({
           size="xs"
           className="rounded-md border-greyish-brown font-host text-[10px] font-normal text-light-black shadow-none hover:bg-off-white"
         >
-          <Link to="/pending-reviews">View essays</Link>
+          <Link to="/counselor-essays?needsReview=true">View essays</Link>
         </Button>
       </div>
       <p className="font-jakarta text-2xl font-semibold text-charcoal">
