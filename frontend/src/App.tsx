@@ -12,7 +12,7 @@ function App() {
   if (role === CurrentUserRole.student) {
     return <Navigate to="/student-tasks" replace />;
   }
-  
+
   return null;
 }
 
