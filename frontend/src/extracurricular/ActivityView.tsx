@@ -22,6 +22,7 @@ import {
 import type { ExtracurricularDetail } from "../api/models";
 import { cn } from "cn";
 import { ErrorMessage } from "@/components/ui/error-message";
+import ApplicationDescriptionEditor from "./ApplicationDescriptionEditor";
 import { activityPageClass, readyToggleRowClass } from "./ActivityForm";
 import {
   AchievementTile,
@@ -55,6 +56,11 @@ interface ActivityViewProps {
   onReadyChange?: (ready: boolean) => void;
   readyPending?: boolean;
   readyError?: unknown;
+  // Makes the application description editable, with a Save button; leave
+  // out for a read-only view.
+  onSaveDescription?: (description: string) => void;
+  descriptionSaving?: boolean;
+  descriptionError?: unknown;
 }
 
 export default function ActivityView({
@@ -65,6 +71,9 @@ export default function ActivityView({
   onReadyChange,
   readyPending = false,
   readyError,
+  onSaveDescription,
+  descriptionSaving = false,
+  descriptionError,
 }: ActivityViewProps) {
   const achievements = byNewest(item.achievements, (a) => a.entry_date);
   const notes = byNewest(item.notes, (n) => n.created_at);
@@ -189,20 +198,29 @@ export default function ActivityView({
 
       {item.ready_for_application && (
         <SectionCard icon={Paperclip} title="Application Information">
-          <div className="flex flex-col gap-2">
-            <p className={edit.label}>
-              Application description - up to {APPLICATION_WORD_LIMIT} words
-              (Common App)
-            </p>
-            <p className={cn(readOnlyBox, "min-h-[176px]")}>
-              {description || (
-                <EmptyText>No application description yet.</EmptyText>
-              )}
-            </p>
-            <p className="text-right text-xs text-[#303436]">
-              {wordCount(description)} / {APPLICATION_WORD_LIMIT} words
-            </p>
-          </div>
+          {onSaveDescription ? (
+            <ApplicationDescriptionEditor
+              saved={description}
+              saving={descriptionSaving}
+              error={descriptionError}
+              onSave={onSaveDescription}
+            />
+          ) : (
+            <div className="flex flex-col gap-2">
+              <p className={edit.label}>
+                Application description - up to {APPLICATION_WORD_LIMIT} words
+                (Common App)
+              </p>
+              <p className={cn(readOnlyBox, "min-h-[176px]")}>
+                {description || (
+                  <EmptyText>No application description yet.</EmptyText>
+                )}
+              </p>
+              <p className="text-right text-xs text-[#303436]">
+                {wordCount(description)} / {APPLICATION_WORD_LIMIT} words
+              </p>
+            </div>
+          )}
         </SectionCard>
       )}
     </div>
