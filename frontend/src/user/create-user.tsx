@@ -91,12 +91,11 @@ export default function CreateUser() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-6">
-      <Card className="gap-4">
+    <div className="min-h-full w-full bg-off-white px-4 py-6">
+      <Card className="mx-auto w-full max-w-md gap-4 bg-white">
         <CardHeader>
           <CardTitle className="text-2xl">Invite a New User</CardTitle>
         </CardHeader>
-        {/* change events bubble, so this runs when any field is edited */}
         <form onSubmit={handleSubmit} onChange={clearMessages}>
           <CardContent className="flex flex-col gap-3">
             <div className="flex flex-col gap-2">

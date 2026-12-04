@@ -56,7 +56,6 @@ function Profile({ user, student, counselor, notifications }: ProfileSource) {
 
   const own = {
     notifications,
-    canInvite: user.role === "counselor",
     onEdit: handleEdit,
   };
 

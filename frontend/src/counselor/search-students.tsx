@@ -4,12 +4,8 @@ import { AuthContext } from "../contexts/auth-context";
 import { useDebounce } from "../../hooks/use-debounce";
 import { ClaimStudentSearchbar, type Grade } from "./claim-student-searchbar";
 import { ClaimStudentTable } from "./claim-student-table";
-import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, UserPlus } from "lucide-react";
+import { InviteUserCard } from "./invite-user-card";
 import { useInfiniteStudents } from "./useInfiniteStudents";
-
-const EDIT_PROFILE_PATH = "/profile";
-const DASHBOARD_PATH = "/counselor/dashboard";
 
 export default function SearchStudents() {
   const auth = useContext(AuthContext);
@@ -36,26 +32,24 @@ export default function SearchStudents() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1056px] flex-col px-4 pt-16 pb-16">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-inter text-2xl leading-8 font-semibold tracking-[-0.6px] text-[#171c20]">
+    <div className="flex min-h-full w-full flex-col gap-5 bg-off-white py-12 pr-20 pl-[58px] max-lg:px-6">
+      <div className="flex w-full flex-col gap-1 pl-[59px] max-lg:pl-0">
+        <h1 className="font-jakarta text-2xl leading-[normal] font-bold text-charcoal">
           Claim &amp; Assign Students
         </h1>
-        <p className="max-w-[768px] font-inter text-sm leading-5 text-[#45464c]">
+        <p className="font-host text-sm text-dark-greyish-brown">
           Claim existing students into your dashboard or invite new students.
         </p>
       </div>
 
-      <div className="mt-4">
+      <div className="flex w-full flex-col gap-5 pl-[57px] max-lg:pl-0">
         <ClaimStudentSearchbar
           search={Input}
           onSearchChange={setInput}
           grade={grade}
           onGradeChange={setGrade}
         />
-      </div>
 
-      <div className="mt-7">
         <ClaimStudentTable
           input={Input}
           students={students}
@@ -66,51 +60,8 @@ export default function SearchStudents() {
           isLoadingMore={isLoadingMore}
           onLoadMore={loadMore}
         />
-      </div>
 
-      <div className="mt-9 flex items-center justify-between gap-4 border border-dashed border-[#76777d] bg-[rgba(240,244,250,0.5)] p-[25px]">
-        <div className="flex items-start gap-4">
-          <div className="flex size-10 shrink-0 items-center justify-center border border-[#c6c6cd] bg-white">
-            <UserPlus
-              size={20}
-              strokeWidth={1.5}
-              aria-hidden="true"
-              className="text-[#45464c]"
-            />
-          </div>
-          <div className="flex flex-col">
-            <p className="font-inter text-base leading-6 font-semibold text-[#171c20]">
-              Don&apos;t see a student in the directory?
-            </p>
-            <p className="font-inter text-sm leading-5 text-[#45464c]">
-              Invite a student to the Inspirate Consulting Hub!
-            </p>
-          </div>
-        </div>
-        {/* TODO: open the Send Student Account Invitation page once it exists (Figma node 5142:1603) */}
-        <button
-          type="button"
-          className="inline-flex h-11 shrink-0 items-center justify-center rounded-none border border-[#76777d] bg-white px-[17px] font-inter text-sm leading-5 font-medium tracking-[0.14px] text-[#171c20]"
-        >
-          + Add New Student / Send Invite
-        </button>
-      </div>
-
-      <div className="mt-9 flex items-center justify-between border-t border-[#c6c6cd] pt-[17px]">
-        <Link
-          to={EDIT_PROFILE_PATH}
-          className="inline-flex h-11 items-center justify-center gap-2 border border-[#76777d] bg-white px-[17px] font-inter text-sm leading-5 font-medium tracking-[0.14px] text-[#171c20]"
-        >
-          <ArrowLeft size={12} aria-hidden="true" />
-          Back / Edit Profile
-        </Link>
-        <Link
-          to={DASHBOARD_PATH}
-          className="inline-flex h-11 items-center justify-center gap-2 border border-black bg-black px-[25px] font-inter text-sm leading-5 font-medium tracking-[0.14px] text-white"
-        >
-          Save &amp; Proceed to Dashboard
-          <ArrowRight size={12} aria-hidden="true" />
-        </Link>
+        <InviteUserCard />
       </div>
     </div>
   );

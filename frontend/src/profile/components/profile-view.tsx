@@ -1,6 +1,5 @@
 import type { Counselor, NotificationPreferences, Student } from "@/api/models";
 import { CounselorSummary } from "@/profile/components/counselor-summary";
-import { InviteUserCard } from "@/profile/components/invite-user-card";
 import { LogOutButton } from "@/profile/components/log-out-button";
 import { NotificationsSummary } from "@/profile/components/notifications-summary";
 import { PageHeader } from "@/profile/components/page-header";
@@ -14,7 +13,6 @@ import { StudentSummary } from "@/profile/components/student-summary";
 export interface OwnProfile {
   notifications: NotificationPreferences;
   onEdit: () => void;
-  canInvite?: boolean;
 }
 
 interface ProfileViewProps {
@@ -41,7 +39,6 @@ export function ProfileView({
         {student && <StudentSummary student={student} />}
         {counselor && <CounselorSummary counselor={counselor} />}
         {own && <NotificationsSummary notifications={own.notifications} />}
-        {own?.canInvite && <InviteUserCard />}
       </div>
     </PageShell>
   );
