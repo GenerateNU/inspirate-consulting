@@ -749,7 +749,7 @@ export const GetEssayReviewStatusResponse = /*#__PURE__*/ zod.object({
 
 
 /**
- * updates the status of a students essay
+ * updates the status of a students essay. Completing it also completes the student's tasks linked to it; moving a completed essay back to not_started, drafting or in_review reopens them
  */
 export const UpdateEssayStatusParams = /*#__PURE__*/ zod.object({
   "essay_id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Essay to update'))

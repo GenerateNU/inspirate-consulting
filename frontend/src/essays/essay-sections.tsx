@@ -54,6 +54,7 @@ import { Progress } from "@/components/ui/progress";
 import Tag, { type TagTone } from "../college/utils/components/tag";
 import { cycleDateLabel, cycleLabel, findCycle } from "../college/utils/shared";
 import { celebrateCompletion } from "./celebrate";
+import { invalidateTaskQueries } from "@/task/invalidate-task-queries";
 import { essayDeadlineLabel } from "./essay-deadline";
 import type { PromptMap } from "./use-essay-prompts";
 
@@ -359,6 +360,8 @@ function StatusDropdown({ essay }: { essay: Essays }) {
           void queryClient.invalidateQueries({
             queryKey: getGetEssayStatusSummaryQueryKey(essay.student_id),
           });
+          // the backend completes or reopens the essay's tasks to match
+          void invalidateTaskQueries(queryClient);
           if (status === UpdateStatusBodyStatus.completed) {
             celebrateCompletion();
           }

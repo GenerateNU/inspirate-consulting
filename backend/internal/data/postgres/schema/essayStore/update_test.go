@@ -51,6 +51,61 @@ func TestUpdateStatus(t *testing.T) {
 	}
 }
 
+// completing an essay completes its tasks; moving it back to being worked on
+// reopens them; any other change leaves them alone
+func TestUpdateStatus_SyncsLinkedTasks(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	db := testutils.SetupTestDB(t)
+	repo := NewEssayRepository(db)
+	ctx := context.Background()
+
+	studentID := uuid.New()
+	created := createEssay(t, repo, studentID, models.CreateEssayBody{
+		Type:          "personal-statement",
+		LinkToContent: "https://docs.google.com/document/d/abc123",
+	})
+
+	var taskID uuid.UUID
+	if err := db.QueryRow(ctx,
+		`INSERT INTO public.todo_items (student_id, user_id, title, todo_description, essay_id, link_type)
+		 VALUES ($1, $2, 'Finish essay', 'Finish the essay', $3, 'essay') RETURNING id`,
+		studentID, uuid.New(), created.ID).Scan(&taskID); err != nil {
+		t.Fatalf("setup insert task failed: %v", err)
+	}
+	taskDone := func() bool {
+		t.Helper()
+		var done bool
+		if err := db.QueryRow(ctx, `SELECT completed_at IS NOT NULL FROM public.todo_items WHERE id = $1`, taskID).Scan(&done); err != nil {
+			t.Fatalf("read task failed: %v", err)
+		}
+		return done
+	}
+
+	steps := []struct {
+		status   models.Status
+		wantDone bool
+	}{
+		{models.Drafting, false},
+		{models.InReview, false},
+		{models.Completed, true},
+		{models.Archived, true}, // archiving a finished essay keeps its task done
+		{models.Completed, true},
+		{models.Drafting, false},
+	}
+	for _, step := range steps {
+		if _, err := repo.UpdateStatus(ctx, created.ID, step.status); err != nil {
+			t.Fatalf("UpdateStatus(%s) failed: %v", step.status, err)
+		}
+		if got := taskDone(); got != step.wantDone {
+			t.Errorf("after status %s: expected task done=%v, got %v", step.status, step.wantDone, got)
+		}
+	}
+}
+
 func TestUpdateStatus_NotFound(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test in short mode")
