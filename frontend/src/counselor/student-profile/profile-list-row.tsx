@@ -10,6 +10,7 @@ interface ProfileListRowProps {
   iconClassName: string;
   title: string;
   to?: string;
+  from?: string;
   titleTag?: ReactNode;
   subtitle?: ReactNode;
   tags?: ReactNode;
@@ -23,6 +24,7 @@ export default function ProfileListRow({
   iconClassName,
   title,
   to,
+  from,
   titleTag,
   subtitle,
   tags,
@@ -62,7 +64,11 @@ export default function ProfileListRow({
       <div className="flex min-w-0 flex-1 flex-col gap-1 [contain:inline-size]">
         <div className="flex min-w-0 items-center gap-2">
           {to ? (
-            <Link to={to} className={cn(titleClassName, "hover:underline")}>
+            <Link
+              to={to}
+              state={from ? { from } : undefined}
+              className={cn(titleClassName, "hover:underline")}
+            >
               {title}
             </Link>
           ) : (

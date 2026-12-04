@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import type { ApiError } from "../../api/client";
 import type { GlobalCollege } from "../../api/models";
@@ -49,13 +49,17 @@ function Panel({
 // header row: back arrow, school name, and the page's buttons on the right
 function Header({ title, actions }: { title: ReactNode; actions?: ReactNode }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const backTo =
+    (location.state as { from?: string } | null)?.from ??
+    "/counselor-college-list";
   return (
     <div className="flex w-full items-start gap-9">
       <button
         type="button"
         data-slot="icon-button"
-        aria-label="Back to colleges"
-        onClick={() => navigate("/counselor-college-list")}
+        aria-label="Back"
+        onClick={() => navigate(backTo)}
         className="shrink-0 rounded-md hover:bg-black/5"
       >
         <img src={arrowLeftIcon} alt="" width={32} height={32} />

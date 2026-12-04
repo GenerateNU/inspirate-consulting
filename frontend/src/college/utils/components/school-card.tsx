@@ -7,9 +7,8 @@ import { AccentCardListSkeleton } from "@/components/loading-skeletons";
 
 interface SchoolCardProps {
   name: string;
-  // where the name links; plain text when left out
   detailPath?: string;
-  // pill next to the name (essay progress, essay count)
+  from?: string;
   nameTag?: ReactNode;
   location?: string;
   // the row of pills under the location
@@ -24,6 +23,7 @@ interface SchoolCardProps {
 export default function SchoolCard({
   name,
   detailPath,
+  from,
   nameTag,
   location,
   tags,
@@ -57,6 +57,7 @@ export default function SchoolCard({
           {detailPath ? (
             <Link
               to={detailPath}
+              state={from ? { from } : undefined}
               className={`${nameClassName} hover:underline`}
             >
               {name}
