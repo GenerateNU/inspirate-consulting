@@ -33,11 +33,9 @@ func (r *TodoItemRepository) BulkCreateTodoItems(ctx context.Context, p models.B
 	}
 	defer func() { _ = tx.Rollback(ctx) }() // does nothing once committed
 
-	// Empty slices instead of nil, so Postgres gets empty arrays rather than NULL
-	studentIDs := p.StudentIDs
-	if studentIDs == nil {
-		studentIDs = []uuid.UUID{}
-	}
+	// The pool uses the simple protocol, which can't encode []uuid.UUID, so pass
+	// UUID arrays as strings (the SQL casts them to uuid[]).
+	studentIDs := uuidStrings(p.StudentIDs)
 	years := p.Years
 	if years == nil {
 		years = []int{}
@@ -48,13 +46,14 @@ func (r *TodoItemRepository) BulkCreateTodoItems(ctx context.Context, p models.B
 	if err != nil {
 		return uuid.Nil, nil, err
 	}
-	resolved, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+	resolvedIDs, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
 	if err != nil {
 		return uuid.Nil, nil, err
 	}
-	if len(resolved) == 0 {
+	if len(resolvedIDs) == 0 {
 		return uuid.Nil, nil, errs.BadRequest("no matching students to assign")
 	}
+	resolved := uuidStrings(resolvedIDs)
 
 	// One row per student, all sharing assignment_id
 	assignmentID := uuid.New()
@@ -80,4 +79,14 @@ func (r *TodoItemRepository) BulkCreateTodoItems(ctx context.Context, p models.B
 		return uuid.Nil, nil, err
 	}
 	return assignmentID, items, nil
+}
+
+// uuidStrings converts UUIDs to strings for use as a uuid[] query argument.
+// Returns an empty slice, never nil, so Postgres gets an empty array rather than NULL.
+func uuidStrings(ids []uuid.UUID) []string {
+	out := make([]string, len(ids))
+	for i, id := range ids {
+		out[i] = id.String()
+	}
+	return out
 }

@@ -7,6 +7,7 @@ import (
 	testutils "inspirate-consulting/internal/data/postgres/testUtils"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -16,6 +17,23 @@ func setupTestRepo(t *testing.T) (*TodoItemRepository, *pgxpool.Pool) {
 	t.Helper()
 	db := testutils.SetupTestDB(t)
 	return NewTodoItemRepository(db), db
+}
+
+// setupSimpleProtocolRepo is setupTestRepo, but the repository connects with the
+// simple protocol like production does (see db-connection.go). The simple protocol
+// encodes arguments client-side, so it catches arguments that can't be encoded,
+// such as []uuid.UUID. The returned pool is the default one, for test setup.
+func setupSimpleProtocolRepo(t *testing.T) (*TodoItemRepository, *pgxpool.Pool) {
+	t.Helper()
+	db := testutils.SetupTestDB(t)
+	cfg := db.Config().Copy()
+	cfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeSimpleProtocol
+	simplePool, err := pgxpool.NewWithConfig(context.Background(), cfg)
+	if err != nil {
+		t.Fatalf("failed to create simple protocol pool: %v", err)
+	}
+	t.Cleanup(simplePool.Close)
+	return NewTodoItemRepository(simplePool), db
 }
 
 // createTestCounselor inserts a user and a counselor, returning the counselor id and user id.

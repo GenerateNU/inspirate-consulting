@@ -16,7 +16,10 @@ export interface CreateEssayBody {
   college_id?: number | null;
   /** optional group this essay belongs to */
   essay_group_id?: string;
-  /** @minLength 10 */
+  /**
+     * @minLength 10
+     * @pattern ^https://docs\.google\.com/document/(u/[0-9]+/)?d/[A-Za-z0-9_-]+
+     */
   link_to_content: string;
   /**
      * Display name for the essay
