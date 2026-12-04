@@ -26,6 +26,8 @@ export function useCollegeEditForm(
     draftFromCycles(college?.cycles),
   );
   const [validationError, setValidationError] = useState<string | null>(null);
+  // true once any field is edited, so Discard knows whether to ask first
+  const [changed, setChanged] = useState(false);
 
   const create = useCreateGlobalCollege();
   const update = useUpdateGlobalCollege();
@@ -66,6 +68,7 @@ export function useCollegeEditForm(
     <T>(set: (value: T) => void) =>
     (value: T) => {
       setValidationError(null);
+      setChanged(true);
       set(value);
     };
 
@@ -76,6 +79,7 @@ export function useCollegeEditForm(
     setLocation: edited(setLocation),
     cycles,
     setCycles: edited(setCycles),
+    changed,
     save,
     saving: mutation.isPending,
     validationError,
