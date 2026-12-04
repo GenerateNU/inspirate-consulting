@@ -2311,7 +2311,6 @@ export const createUserBodyNameMax = 200;
 
 
 export const CreateUserBody = /*#__PURE__*/ zod.object({
-  "counselor_id": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('counselor the student is assigned to; required when role is student')),
   "email": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('email of user for supabase signup')),
   "expires_at": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.datetime({"offset":true})).check(/*#__PURE__*/ zod.describe('when the account expires; omit for no expiration')),
   "gpa": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(createUserBodyGpaMin)).check(/*#__PURE__*/ zod.lte(createUserBodyGpaMax))).check(/*#__PURE__*/ zod.describe('unweighted gpa of the student (0 to 4); optional, the student can add it later')),
