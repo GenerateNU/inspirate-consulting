@@ -22,6 +22,10 @@ type ConfirmDialogProps = {
   error?: unknown;
   // Lead-in for the error, e.g. "Couldn't delete".
   errorPrefix?: string;
+  // Text shown instead of the error's own message, e.g. why it can't be deleted.
+  errorMessage?: ReactNode;
+  // Disables the confirm button, e.g. when the action is known to be blocked.
+  confirmDisabled?: boolean;
   onConfirm: () => void;
 };
 
@@ -53,6 +57,8 @@ function ConfirmDialog({
   pending = false,
   error,
   errorPrefix,
+  errorMessage,
+  confirmDisabled = false,
   onConfirm,
 }: ConfirmDialogProps) {
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -92,7 +98,11 @@ function ConfirmDialog({
                 </AlertDialog.Description>
               )}
             </div>
-            <ErrorMessage error={error} prefix={errorPrefix} />
+            <ErrorMessage
+              error={error}
+              message={errorMessage}
+              prefix={errorMessage ? undefined : errorPrefix}
+            />
             <div className="flex items-center gap-2">
               <AlertDialog.Cancel asChild>
                 <button
@@ -108,7 +118,7 @@ function ConfirmDialog({
               <button
                 type="button"
                 onClick={onConfirm}
-                disabled={pending}
+                disabled={pending || confirmDisabled}
                 className={cn(
                   "flex-1 rounded-lg border px-4 py-2 text-xs text-white shadow-[0px_2px_4px_rgba(0,0,0,0.16)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50",
                   variant === "destructive"

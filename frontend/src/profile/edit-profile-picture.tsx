@@ -12,6 +12,7 @@ import UserAvatar from "@/components/user-avatar";
 import { Button } from "@/components/ui/button";
 import { compressPfp, pfpAccept, uploadPfp } from "./pfp-file";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export default function EditProfilePicture() {
   const queryClient = useQueryClient();
@@ -21,6 +22,7 @@ export default function EditProfilePicture() {
   const [fileInputKey, setFileInputKey] = useState(0);
   const [status, setStatus] = useState("");
   const [selectError, setSelectError] = useState("");
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
 
   useEffect(() => {
     if (!image) {
@@ -56,6 +58,7 @@ export default function EditProfilePicture() {
     mutation: {
       onSuccess: () => {
         setStatus("Profile picture removed.");
+        setConfirmingRemove(false);
         void refreshCurrentUser();
       },
     },
@@ -137,7 +140,8 @@ export default function EditProfilePicture() {
               onClick={() => {
                 setStatus("");
                 clearSelection();
-                remove.mutate();
+                remove.reset();
+                setConfirmingRemove(true);
               }}
             >
               {remove.isPending ? "Removing..." : "Remove"}
@@ -149,8 +153,20 @@ export default function EditProfilePicture() {
       {status && <p>{status}</p>}
       <ErrorMessage
         message={selectError}
-        error={save.error ?? remove.error}
+        error={save.error}
         prefix={selectError ? undefined : "Couldn't update picture"}
+      />
+      <ConfirmDialog
+        open={confirmingRemove}
+        onOpenChange={setConfirmingRemove}
+        title="Are you sure you want to remove your profile picture?"
+        description="Your initials will show in its place until you upload a new picture."
+        error={remove.error}
+        errorPrefix="Couldn't remove"
+        confirmLabel="Remove Picture"
+        pendingLabel="Removing..."
+        pending={remove.isPending}
+        onConfirm={() => remove.mutate()}
       />
     </div>
   );

@@ -12,10 +12,10 @@ import {
 import AddSchoolModal from "./add-school-modal";
 import ApplicationCard from "./application-card";
 import { SchoolCardListSkeleton } from "../utils/components/school-card";
-import RemoveSchoolDialog from "./remove-school-dialog";
 import { sortOptions, type SortKey } from "../utils/sort-applications";
 import { useMyCollegeList } from "./use-my-college-list";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 // page frame with the "My List" heading; actions sit to the right of it
 function MyListShell({
@@ -147,13 +147,20 @@ export default function MyCollegeList() {
         onSave={list.addSchools}
       />
 
-      <RemoveSchoolDialog
-        collegeName={
-          list.pendingRemoval ? list.collegeName(list.pendingRemoval) : null
-        }
-        removing={list.removing}
+      <ConfirmDialog
+        open={list.pendingRemoval != null}
+        onOpenChange={(open) => !open && list.cancelRemoval()}
+        title={`Are you sure you want to remove ${
+          list.pendingRemoval
+            ? list.collegeName(list.pendingRemoval)
+            : "this school"
+        } from your list?`}
+        description="It will be removed from your list, along with the essays you started for it."
         error={list.removeError}
-        onCancel={list.cancelRemoval}
+        errorPrefix="Couldn't remove"
+        confirmLabel="Remove School"
+        pendingLabel="Removing..."
+        pending={list.removing}
         onConfirm={list.confirmRemoval}
       />
     </MyListShell>
