@@ -6,7 +6,7 @@ import {
   useGetExtracurricular,
   useUpdateExtracurricular,
 } from "../api/endpoints";
-import type { ExtracurricularDetail } from "../api/models";
+import type { Extracurricular, ExtracurricularDetail } from "../api/models";
 import { activityPageClass } from "./ActivityForm";
 import ActivityView from "./ActivityView";
 import { ActivityViewSkeleton } from "./ActivitySkeleton";
@@ -19,23 +19,23 @@ export default function ViewExtracurricular() {
     query: { enabled: Number.isInteger(numericId) },
   });
   const queryClient = useQueryClient();
-  const updateReady = useUpdateExtracurricular({
+  // the toggle and the description save separately, so each has its own
+  // pending and error state; both put the saved fields straight into the page
+  const savedOptions = {
     mutation: {
-      onSuccess: (updated) => {
+      onSuccess: (updated: Extracurricular) => {
         queryClient.setQueryData<ExtracurricularDetail>(
           getGetExtracurricularQueryKey(updated.id),
-          (current) =>
-            current && {
-              ...current,
-              ready_for_application: updated.ready_for_application,
-            },
+          (current) => current && { ...current, ...updated },
         );
         void queryClient.invalidateQueries({
           queryKey: getListExtracurricularsQueryKey(),
         });
       },
     },
-  });
+  };
+  const updateReady = useUpdateExtracurricular(savedOptions);
+  const updateDescription = useUpdateExtracurricular(savedOptions);
 
   if (isLoading) {
     return (
@@ -80,6 +80,15 @@ export default function ViewExtracurricular() {
       }
       readyPending={updateReady.isPending}
       readyError={updateReady.error}
+      onSaveDescription={(description) =>
+        updateDescription.mutate({
+          id: data.id,
+          // empty clears it, like the edit form
+          data: { application_description: description.trim() || null },
+        })
+      }
+      descriptionSaving={updateDescription.isPending}
+      descriptionError={updateDescription.error}
     />
   );
 }
