@@ -1,17 +1,32 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useForgotPassword } from "../api/endpoints";
+import { useState, type SubmitEvent } from "react";
+import { Link, useNavigate, type NavigateFunction } from "react-router-dom";
+import type { UseMutationResult } from "@tanstack/react-query";
+import {
+  useForgotPassword,
+  type ForgotPasswordMutationError,
+  type ForgotPasswordMutationResult,
+  type ForgotPasswordMutationVariables,
+} from "../api/endpoints";
 import { CLAIM_ACCOUNT_PATH, LOGIN_PATH } from "../contexts/auth-context";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { TextField } from "@/profile/components/text-field";
 import { AuthButton, AuthCard, AuthFooter } from "@/login/auth-card";
 
 export default function ForgotPassword() {
-  const [email, setEmail] = useState("");
-  const navigate = useNavigate();
-  const { mutate, data, error, isPending } = useForgotPassword();
+  const [email, setEmail] = useState<string>("");
+  const navigate: NavigateFunction = useNavigate();
+  const {
+    mutate,
+    data,
+    error,
+    isPending,
+  }: UseMutationResult<
+    ForgotPasswordMutationResult,
+    ForgotPasswordMutationError,
+    ForgotPasswordMutationVariables
+  > = useForgotPassword();
 
-  const handleSubmit = (event: React.SubmitEvent<HTMLElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
     mutate({ data: { email } });
   };
