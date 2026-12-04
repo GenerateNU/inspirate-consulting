@@ -3,12 +3,12 @@ import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import {
   ChevronDown,
-  ChevronUp,
   Clock,
   ExternalLink,
   Folder,
   FolderOpen,
   GraduationCap,
+  MessageSquareText,
 } from "lucide-react";
 
 import type { ApiError } from "../api/client";
@@ -29,7 +29,6 @@ import {
   type Essays,
 } from "../api/models";
 import calendarIcon from "@/assets/college/calendar.svg";
-import chatCircleIcon from "@/assets/college/chat-circle.svg";
 import chevronDownIcon from "@/assets/college/chevron-down.svg";
 import essayFileIcon from "@/assets/college/essay-file.svg";
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +39,7 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
+  collapsibleAnimationClassName,
 } from "@/components/ui/collapsible";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ErrorMessage } from "@/components/ui/error-message";
@@ -81,6 +81,9 @@ export function useReviewStatuses(essays: Essays[]) {
 // Review state comes only from the review ledger; essays.status is not used
 export const isReviewOpen = (review?: EssayReviewStatus) =>
   review?.status === "open";
+
+export const needsReview = (essay: Essays, review?: EssayReviewStatus) =>
+  isReviewOpen(review) || essay.status === UpdateStatusBodyStatus.in_review;
 
 export const isReviewCompleted = (review?: EssayReviewStatus) =>
   review?.status === "completed";
@@ -154,98 +157,166 @@ export function useCollegeNames(collegeIds: number[]) {
   );
 }
 
-// a college's essays are their own collapsible block, same as a folder
-function CollegeSection({
-  collegeId,
-  applicationType,
-  essays,
-  renderCard,
+function EssaySection({
+  icon,
+  openIcon = icon,
+  title,
+  count,
+  meta,
+  flagged = false,
+  children,
 }: {
-  collegeId: number;
-  applicationType?: string;
-  essays: Essays[];
-  renderCard: (essay: Essays) => ReactNode;
+  icon: ReactNode;
+  openIcon?: ReactNode;
+  title: string;
+  count: number;
+  meta?: ReactNode;
+  flagged?: boolean;
+  children: ReactNode;
 }) {
-  const { data: college } = useGetGlobalCollege(collegeId);
-  const cycle = applicationType
-    ? findCycle(college, applicationType)
-    : undefined;
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} asChild>
       <div className="overflow-hidden rounded-md border border-cream">
-        <CollapsibleTrigger className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 bg-muted px-4 py-3 text-left hover:bg-accent">
+        <CollapsibleTrigger className="relative flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 bg-muted py-3 pr-4 pl-5 text-left hover:bg-accent">
+          {flagged && (
+            <span
+              aria-hidden="true"
+              className="absolute top-0 bottom-0 left-0 w-1.5 bg-destructive"
+            />
+          )}
           <h3 className="flex items-center gap-2 text-lg font-medium">
-            <GraduationCap className="size-5" aria-hidden />
-            {college?.school_name ?? `College #${collegeId}`}
+            {open ? openIcon : icon}
+            {title}
           </h3>
           <div className="flex items-center gap-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            {applicationType && (
-              <Badge variant="outline">{cycleLabel(applicationType)}</Badge>
-            )}
-            {cycle && <span>Due: {cycleDateLabel(cycle)}</span>}
-            {open ? (
-              <ChevronUp className="size-5" aria-hidden />
-            ) : (
-              <ChevronDown className="size-5" aria-hidden />
-            )}
+            {meta}
+            <span>
+              {count} {count === 1 ? "essay" : "essays"}
+            </span>
+            <ChevronDown
+              className={cn(
+                "size-5 transition-transform duration-250 ease-in-out motion-reduce:transition-none",
+                open && "rotate-180",
+              )}
+              aria-hidden
+            />
           </div>
         </CollapsibleTrigger>
-        <CollapsibleContent className="flex flex-col gap-3 p-4">
-          <TodoAndCompleted essays={essays} renderCard={renderCard} />
+        <CollapsibleContent className={collapsibleAnimationClassName}>
+          <div className="flex flex-col gap-3 p-4">{children}</div>
         </CollapsibleContent>
       </div>
     </Collapsible>
   );
 }
 
-export function RequestedAt({ review }: { review: EssayReviewStatus }) {
+function CollegeSection({
+  collegeId,
+  applicationType,
+  essays,
+  flagged,
+  renderCard,
+}: {
+  collegeId: number;
+  applicationType?: string;
+  essays: Essays[];
+  flagged: boolean;
+  renderCard: (essay: Essays) => ReactNode;
+}) {
+  const { data: college } = useGetGlobalCollege(collegeId);
+  const cycle = applicationType
+    ? findCycle(college, applicationType)
+    : undefined;
+
   return (
-    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-      <Clock className="size-3.5" aria-hidden />
-      Requested {new Date(review.requested_at).toLocaleString()}
-    </span>
+    <EssaySection
+      icon={<GraduationCap className="size-5" aria-hidden />}
+      title={college?.school_name ?? `College #${collegeId}`}
+      count={essays.length}
+      flagged={flagged}
+      meta={
+        <>
+          {applicationType && (
+            <Badge variant="outline">{cycleLabel(applicationType)}</Badge>
+          )}
+          {cycle && <span>Due: {cycleDateLabel(cycle)}</span>}
+        </>
+      }
+    >
+      <TodoAndCompleted essays={essays} renderCard={renderCard} />
+    </EssaySection>
   );
 }
 
-function Section({
-  title,
-  count,
-  children,
+export function ReviewFeedback({
+  feedback,
+  givenAt,
 }: {
-  title: string;
-  count: number;
-  children: ReactNode;
+  feedback: string;
+  givenAt?: Date;
 }) {
-  const [open, setOpen] = useState(true);
-
   return (
-    <Collapsible open={open} onOpenChange={setOpen} asChild>
-      <Card className="gap-0 overflow-hidden py-0">
-        <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between bg-muted px-6 py-4 text-left hover:bg-accent">
-          <span className="flex items-center gap-3 text-lg font-medium tracking-wide uppercase">
-            {open ? (
-              <FolderOpen className="size-5" aria-hidden />
-            ) : (
-              <Folder className="size-5" aria-hidden />
-            )}
-            {title}
-            <Badge variant="outline" className="bg-background">
-              {count} {count === 1 ? "essay" : "essays"}
-            </Badge>
-          </span>
-          {open ? (
-            <ChevronUp className="size-5" aria-hidden />
-          ) : (
-            <ChevronDown className="size-5" aria-hidden />
-          )}
-        </CollapsibleTrigger>
-        <CollapsibleContent className="flex flex-col gap-6 p-6">
-          {children}
-        </CollapsibleContent>
-      </Card>
-    </Collapsible>
+    <div className="flex flex-col gap-1.5 rounded-md bg-lightest-green/60 p-3">
+      <p className="flex flex-wrap items-center gap-x-1.5 text-xs font-medium text-dark-green">
+        <MessageSquareText className="size-3.5" aria-hidden />
+        Review feedback
+        {givenAt && (
+          <time
+            dateTime={givenAt.toISOString()}
+            className="font-normal text-dark-greyish-brown"
+          >
+            {givenAt.toLocaleDateString(undefined, {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </time>
+        )}
+      </p>
+      <p className="text-sm whitespace-pre-wrap text-dark-greyish-brown">
+        {feedback}
+      </p>
+    </div>
+  );
+}
+
+const relativeTime = new Intl.RelativeTimeFormat(undefined, {
+  numeric: "auto",
+});
+const timeUnits: [Intl.RelativeTimeFormatUnit, number][] = [
+  ["year", 365 * 24 * 60 * 60],
+  ["month", 30 * 24 * 60 * 60],
+  ["week", 7 * 24 * 60 * 60],
+  ["day", 24 * 60 * 60],
+  ["hour", 60 * 60],
+  ["minute", 60],
+];
+
+// "2 days ago", "yesterday", "just now" etc
+function timeAgo(date: Date) {
+  const seconds = (date.getTime() - Date.now()) / 1000;
+  for (const [unit, size] of timeUnits) {
+    if (Math.abs(seconds) >= size) {
+      return relativeTime.format(Math.trunc(seconds / size), unit);
+    }
+  }
+  return "just now";
+}
+
+// how long ago a review was asked for; hover for the exact time
+export function RequestedAt({ review }: { review: EssayReviewStatus }) {
+  const requested = new Date(review.requested_at);
+  return (
+    <time
+      dateTime={review.requested_at}
+      title={requested.toLocaleString()}
+      className="flex items-center gap-1 text-xs text-muted-foreground"
+    >
+      <Clock className="size-3.5" aria-hidden />
+      Requested {timeAgo(requested)}
+    </time>
   );
 }
 
@@ -497,7 +568,7 @@ function EnrichedEssayCard({
   return (
     <li
       className={cn(
-        "relative flex min-h-[168px] w-full flex-col gap-4 overflow-clip rounded-lg border py-6 pr-6 pl-8 sm:flex-row sm:items-start sm:justify-between",
+        "relative flex w-full flex-col gap-4 overflow-clip rounded-lg border py-6 pr-6 pl-8 sm:flex-row sm:items-start sm:justify-between",
         isCompleted
           ? "border-dashed border-muted-foreground/30 bg-muted/40"
           : "border-cream bg-white",
@@ -507,12 +578,7 @@ function EnrichedEssayCard({
         aria-hidden="true"
         className={cn(
           "absolute top-[-1px] bottom-[-1px] left-[-1px] w-1.5",
-          // red for either signal that this essay needs attention: a
-          // pending review request, or the status being set to Needs Review
-          isReviewOpen(review) ||
-            essay.status === UpdateStatusBodyStatus.in_review
-            ? "bg-destructive"
-            : "bg-blue",
+          needsReview(essay, review) ? "bg-destructive" : "bg-blue",
         )}
       />
       <div
@@ -570,15 +636,16 @@ function EnrichedEssayCard({
         </div>
 
         {isReviewCompleted(review) && review?.feedback && (
-          <div className="flex items-start gap-2 rounded-md bg-lightest-green/60 p-3 text-sm text-dark-greyish-brown">
-            <img src={chatCircleIcon} alt="" width={16} height={16} />
-            <p>{review.feedback}</p>
-          </div>
+          <ReviewFeedback
+            feedback={review.feedback}
+            givenAt={
+              review.completed_at ? new Date(review.completed_at) : undefined
+            }
+          />
         )}
       </div>
 
-      <div className="flex shrink-0 flex-wrap items-center gap-2 self-start">
-        {isReviewOpen(review) && <RequestedAt review={review!} />}
+      <div className="flex shrink-0 flex-col items-end gap-1.5 self-start max-sm:items-start">
         {renderReviewAction ? (
           renderReviewAction(essay, review)
         ) : (
@@ -590,6 +657,7 @@ function EnrichedEssayCard({
             requesting={requesting}
           />
         )}
+        {isReviewOpen(review) && <RequestedAt review={review!} />}
       </div>
     </li>
   );
@@ -642,6 +710,9 @@ export function EnrichedEssaySections({
     />
   );
 
+  const anyNeedReview = (group: Essays[]) =>
+    group.some((essay) => needsReview(essay, reviews[essay.id]));
+
   // a college is always its own top-level section, never nested inside a
   // folder - folders only group the essays that aren't tied to a college
   const generalEssays = essays.filter((e) => e.college_id == null);
@@ -673,13 +744,16 @@ export function EnrichedEssaySections({
         />
       ) : (
         folderSections.map((section) => (
-          <Section
+          <EssaySection
             key={section.id}
+            icon={<Folder className="size-5" aria-hidden />}
+            openIcon={<FolderOpen className="size-5" aria-hidden />}
             title={section.name}
             count={section.essays.length}
+            flagged={anyNeedReview(section.essays)}
           >
             <TodoAndCompleted essays={section.essays} renderCard={renderCard} />
-          </Section>
+          </EssaySection>
         ))
       )}
       {[...byCollege].map(([collegeId, collegeEssays]) => (
@@ -688,6 +762,7 @@ export function EnrichedEssaySections({
           collegeId={collegeId}
           applicationType={applicationTypes?.[collegeId]}
           essays={collegeEssays}
+          flagged={anyNeedReview(collegeEssays)}
           renderCard={renderCard}
         />
       ))}

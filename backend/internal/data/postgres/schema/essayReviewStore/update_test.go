@@ -127,6 +127,47 @@ func TestMarkCompleted(t *testing.T) {
 	}
 }
 
+func TestMarkCompletedReopensEssayInReview(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	repo, db := setupTestRepo(t)
+	ctx := context.Background()
+	studentID := createTestStudent(t, db, 5)
+
+	for _, tc := range []struct {
+		before string
+		after  string
+	}{
+		{before: "in_review", after: "drafting"},
+		{before: "not_started", after: "not_started"},
+		{before: "completed", after: "completed"},
+	} {
+		essayID := createTestEssay(t, db, studentID)
+		if _, err := db.Exec(ctx,
+			`UPDATE public.essays SET status = $2::public.status WHERE id = $1`,
+			essayID, tc.before); err != nil {
+			t.Fatalf("failed to set essay status: %v", err)
+		}
+		spend := spendFor(t, repo, db, studentID, essayID, 1)
+
+		if _, err := repo.MarkCompleted(ctx, db, spend.ID, nil); err != nil {
+			t.Fatalf("MarkCompleted failed: %v", err)
+		}
+
+		var status string
+		if err := db.QueryRow(ctx,
+			`SELECT status::text FROM public.essays WHERE id = $1`, essayID).Scan(&status); err != nil {
+			t.Fatalf("failed to read essay status: %v", err)
+		}
+		if status != tc.after {
+			t.Errorf("essay that was %s: expected %s after the review, got %s", tc.before, tc.after, status)
+		}
+	}
+}
+
 // Linking a reversal must recompute status to refunded.
 func TestLinkRefund(t *testing.T) {
 	if testing.Short() {

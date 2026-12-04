@@ -18,7 +18,6 @@ import MyCollegeList from "./college/student/my-college-list";
 import SchoolDetails from "./college/student/school-details";
 import Counselor from "./counselor/counselor";
 import CounselorStudents from "./counselor/counselor-students";
-import PendingReviews from "./counselor/pending-reviews";
 import Layout from "./layout/layout";
 import StudentMediaList from "./media/student/media-list";
 import StudentMediaDetails from "./media/student/media-details";
@@ -125,7 +124,6 @@ createRoot(document.getElementById("root")!).render(
                   path="/counselor-students"
                   element={<CounselorStudents />}
                 />
-                <Route path="/pending-reviews" element={<PendingReviews />} />
                 {/* old upload page; Create Module replaced it */}
                 <Route
                   path="/upload-media"
