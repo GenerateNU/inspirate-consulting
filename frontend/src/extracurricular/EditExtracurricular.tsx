@@ -33,8 +33,8 @@ export default function EditExtracurricular() {
   if (isLoading) {
     return (
       <ActivityFormSkeleton
-        backTo="/extracurriculars"
-        backLabel="Extracurriculars"
+        backTo={`/extracurriculars/${id}`}
+        backLabel="Extracurricular"
       />
     );
   }
@@ -98,7 +98,8 @@ function EditPage({ item }: { item: ExtracurricularDetail }) {
       title={item.name}
       showTitleIcon
       notice={notice}
-      breadcrumb={{ label: item.name, to: `/extracurriculars/${item.id}` }}
+      backTo={`/extracurriculars/${item.id}`}
+      backLabel={item.name}
       initialValues={toActivityFormValues(item)}
       isPending={isPending}
       error={error}

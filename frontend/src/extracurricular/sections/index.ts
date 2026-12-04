@@ -1,5 +1,6 @@
 export { AchievementsSection, AchievementTile } from "./AchievementsSection";
 export { NotesSection, NoteRow } from "./NotesSection";
+export { ActivityHeader } from "./ActivityHeader";
 export { CategoryIcon, SectionCard } from "./SectionCard";
 export { RequiredLabel } from "./RequiredLabel";
 export { Toggle } from "./Toggle";

@@ -1,12 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
-import {
-  ArrowLeft,
-  ChevronRight,
-  Goal,
-  Palette,
-  Paperclip,
-} from "lucide-react";
+import { Goal, Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,7 +19,7 @@ import {
   wordCount,
   type ActivityFormValues,
 } from "./ExtracurricularShared";
-import { CategoryIcon, SectionCard, Toggle } from "./sections";
+import { ActivityHeader, SectionCard, Toggle } from "./sections";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useLeaveGuard } from "@/profile/use-leave-guard";
@@ -51,8 +44,9 @@ interface ActivityFormProps {
   notice?: string;
   // The create design stacks Achievements 8px under Details as one group.
   groupAchievementsWithDetails?: boolean;
-  // Last breadcrumb after "Extracurriculars"; links when `to` is set.
-  breadcrumb: { label: string; to?: string };
+  // Where the back arrow goes, read out as "Back to <backLabel>".
+  backTo: string;
+  backLabel: string;
   initialValues: ActivityFormValues;
   isPending: boolean;
   error: Error | null;
@@ -72,7 +66,8 @@ export default function ActivityForm({
   submitLabel = "Save",
   notice,
   groupAchievementsWithDetails = false,
-  breadcrumb,
+  backTo,
+  backLabel,
   initialValues,
   isPending,
   error,
@@ -121,43 +116,22 @@ export default function ActivityForm({
 
   return (
     <div className={activityPageClass}>
-      <nav
-        aria-label="Breadcrumb"
-        className="flex min-w-0 items-center gap-2 text-xs text-[#303436]"
-      >
-        <Link
-          to="/extracurriculars"
-          className="flex shrink-0 items-center gap-2 hover:underline"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Extracurriculars
-        </Link>
-        <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
-        {breadcrumb.to ? (
-          <Link to={breadcrumb.to} className="truncate hover:underline">
-            {breadcrumb.label}
-          </Link>
-        ) : (
-          <span aria-current="page" className="truncate">
-            {breadcrumb.label}
-          </span>
-        )}
-      </nav>
-
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-6">
-          {showTitleIcon && <CategoryIcon icon={Palette} />}
-          <h1 className={cn(edit.pageTitle, "truncate")}>{title}</h1>
-        </div>
-        <Button
-          type="submit"
-          form={FORM_ID}
-          className={edit.primaryButton}
-          disabled={isPending}
-        >
-          {isPending ? "Saving..." : submitLabel}
-        </Button>
-      </div>
+      <ActivityHeader
+        title={title}
+        backTo={backTo}
+        backLabel={backLabel}
+        showTitleIcon={showTitleIcon}
+        actions={
+          <Button
+            type="submit"
+            form={FORM_ID}
+            className={edit.primaryButton}
+            disabled={isPending}
+          >
+            {isPending ? "Saving..." : submitLabel}
+          </Button>
+        }
+      />
 
       {notice && (
         <p

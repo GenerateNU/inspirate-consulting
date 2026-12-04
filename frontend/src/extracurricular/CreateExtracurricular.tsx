@@ -115,7 +115,8 @@ export default function CreateExtracurricular() {
     <ActivityForm
       title="Add Extracurricular"
       groupAchievementsWithDetails
-      breadcrumb={{ label: "Add Extracurricular" }}
+      backTo="/extracurriculars"
+      backLabel="Extracurriculars"
       initialValues={emptyActivityValues}
       isPending={isPending || savingDrafts}
       error={error}
