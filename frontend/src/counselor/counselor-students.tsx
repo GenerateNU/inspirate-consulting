@@ -6,6 +6,7 @@ import {
   graduationYearOptions,
 } from "@/lib/graduation-year";
 import { useListCounselorStudents } from "../api/endpoints";
+import { RowListSkeleton } from "@/components/loading-skeletons";
 import {
   ListCounselorStudentsSortBy as SortBy,
   ListCounselorStudentsSortOrder as SortOrder,
@@ -91,7 +92,7 @@ export default function CounselorStudents() {
         </select>
       </div>
 
-      {isLoading && <p>Loading...</p>}
+      {isLoading && <RowListSkeleton label="Loading students" />}
       <ErrorMessage
         variant="banner"
         title="Couldn't load your students"

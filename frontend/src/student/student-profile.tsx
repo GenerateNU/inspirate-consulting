@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useGetStudent, useFetchUser, useGetTodoItems } from "../api/endpoints";
 import { graduationYearLabel } from "../lib/graduation-year";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { ProfileSkeleton } from "@/profile/components/profile-skeleton";
 
 export default function StudentProfile() {
   const { id = "" } = useParams();
@@ -25,7 +26,7 @@ export default function StudentProfile() {
   const todos = Array.isArray(todosQuery.data) ? todosQuery.data : [];
 
   if (studentQuery.isLoading || userQuery.isLoading || todosQuery.isLoading) {
-    return <p>Loading...</p>;
+    return <ProfileSkeleton own={false} />;
   }
 
   const failed = [
