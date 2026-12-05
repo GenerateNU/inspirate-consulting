@@ -43,7 +43,13 @@ func (h *Handler) StreamChatEvents(ctx context.Context, userID uuid.UUID, lastEv
 	defer maxAge.Stop()
 
 	for {
-		for _, e := range h.Events.Drain(sub) {
+		events, ok := h.Events.Drain(sub)
+		if !ok {
+			if err := send(sub.Cursor(), models.ChatResyncEvent{}); err != nil {
+				return
+			}
+		}
+		for _, e := range events {
 			id := e.ID
 			if id == 0 {
 				id = sub.Cursor()
