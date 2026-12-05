@@ -30,9 +30,10 @@ import (
 )
 
 type App struct {
-	Server *fiber.App
-	Repo   *data.Repository
-	API    huma.API
+	Server    *fiber.App
+	Repo      *data.Repository
+	API       huma.API
+	SQSClient *sqsclient.SQSClient
 }
 
 // Initialize the App union type containing a fiber app and repository.
@@ -60,9 +61,10 @@ func InitApp(config config.Config) (*App, error) {
 		return nil, err
 	}
 	return &App{
-		Server: app,
-		Repo:   repo,
-		API:    humaAPI,
+		Server:    app,
+		Repo:      repo,
+		API:       humaAPI,
+		SQSClient: sqsClient,
 	}, nil
 }
 

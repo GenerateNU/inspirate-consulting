@@ -30,4 +30,5 @@ type TaskNotification struct {
 	Deadline        time.Time `json:"deadline"`
 	TodoDescription string    `json:"todo_description"`
 	UserID          string    `json:"user_id"`
+	Email           string    `json:"email"`
 }

@@ -25,7 +25,7 @@ func newReplenishTestScheduler(t *testing.T) (*JobScheduler, *mocks.EssayReviewR
 			return fn(nil)
 		})
 
-	return NewJobScheduler(&data.Repository{EssayReview: mockRepo}, 7), mockRepo
+	return NewJobScheduler(&data.Repository{EssayReview: mockRepo}, nil, 7), mockRepo
 }
 
 func expectDue(mockRepo *mocks.EssayReviewRepository, ids []uuid.UUID, err error) {
