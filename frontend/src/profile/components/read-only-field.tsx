@@ -34,8 +34,8 @@ export function ReadOnlyField({ label, value }: ReadOnlyFieldProps) {
 export function ReadOnlyFieldSkeleton() {
   return (
     <div className="flex flex-col gap-1">
-      <Skeleton className="h-4 w-24 bg-cream" />
-      <Skeleton className="h-5 w-40 bg-cream" />
+      <Skeleton className="h-4 w-24" />
+      <Skeleton className="h-5 w-40" />
     </div>
   );
 }

@@ -49,10 +49,10 @@ export default function ChatList({
               aria-label="Loading conversations"
               className="flex items-center gap-3 px-5 py-3"
             >
-              <Skeleton className="size-10 rounded-full bg-neutral-200" />
+              <Skeleton className="size-10 rounded-full" />
               <div className="flex flex-1 flex-col gap-2">
-                <Skeleton className="h-4 w-1/2 bg-neutral-200" />
-                <Skeleton className="h-3 w-4/5 bg-neutral-200" />
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-3 w-4/5" />
               </div>
             </li>
           ))}

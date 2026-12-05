@@ -14,7 +14,7 @@ import EssayPromptsPanel from "./essay-prompts-panel";
 import { useCollegeEditForm } from "./use-college-edit-form";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Skeleton } from "@/components/ui/skeleton";
-import { InlineSkeleton, skeletonTint } from "@/components/loading-skeletons";
+import { InlineSkeleton } from "@/components/loading-skeletons";
 
 export const primaryButtonClassName =
   "rounded-lg bg-dark-green px-4 py-2 font-host text-xs leading-[normal] text-white hover:bg-dark-green/90 disabled:cursor-not-allowed disabled:opacity-50";
@@ -155,8 +155,8 @@ function SchoolViewSkeleton() {
         <div className="flex gap-6 max-md:flex-col">
           {[0, 1].map((i) => (
             <div key={i} className="flex min-w-0 flex-1 flex-col gap-2">
-              <Skeleton className={`h-3 w-20 ${skeletonTint}`} />
-              <Skeleton className={`h-5 w-48 ${skeletonTint}`} />
+              <Skeleton className={`h-3 w-20`} />
+              <Skeleton className={`h-5 w-48`} />
             </div>
           ))}
         </div>
@@ -164,7 +164,7 @@ function SchoolViewSkeleton() {
       <Panel title="Application cycles & deadlines">
         <div className="flex flex-col gap-3">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className={`h-8 w-full ${skeletonTint}`} />
+            <Skeleton key={i} className={`h-8 w-full`} />
           ))}
         </div>
       </Panel>

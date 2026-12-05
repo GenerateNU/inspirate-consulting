@@ -127,8 +127,8 @@ export default function NewChatSearch({ isCounselor }: NewChatSearchProps) {
             <ul aria-label="Loading people" className="flex flex-col">
               {Array.from({ length: 3 }, (_, i) => (
                 <li key={i} className="flex items-center gap-2 px-3 py-2">
-                  <Skeleton className="size-6 rounded-full bg-neutral-200" />
-                  <Skeleton className="h-3 w-1/2 bg-neutral-200" />
+                  <Skeleton className="size-6 rounded-full" />
+                  <Skeleton className="h-3 w-1/2" />
                 </li>
               ))}
             </ul>

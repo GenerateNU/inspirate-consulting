@@ -76,7 +76,7 @@ export default function AssistantConversation() {
             <AssistantReply>
               <Skeleton
                 aria-label="Assistant is thinking"
-                className="h-12 w-56 rounded-lg bg-neutral-200"
+                className="h-12 w-56 rounded-lg"
               />
             </AssistantReply>
           )}

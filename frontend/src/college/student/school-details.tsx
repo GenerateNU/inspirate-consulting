@@ -36,7 +36,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   AccentCardListSkeleton,
   InlineSkeleton,
-  skeletonTint,
 } from "@/components/loading-skeletons";
 
 // the fields the student edits here; each change saves right away
@@ -324,7 +323,7 @@ function CycleDropdownSkeleton() {
       <span className="font-host text-sm leading-5 text-charcoal">
         Application Cycle
       </span>
-      <Skeleton className={`h-[46px] w-full rounded-lg ${skeletonTint}`} />
+      <Skeleton className={`h-[46px] w-full rounded-lg`} />
     </div>
   );
 }
@@ -350,20 +349,15 @@ function SchoolDetailsSkeleton() {
         className="flex flex-col gap-6 rounded-lg border border-cream bg-white p-6 shadow-card"
       >
         <div className="flex flex-col gap-2">
-          <Skeleton className={`h-6 w-56 ${skeletonTint}`} />
-          <Skeleton className={`h-4 w-80 max-w-full ${skeletonTint}`} />
+          <Skeleton className={`h-6 w-56`} />
+          <Skeleton className={`h-4 w-80 max-w-full`} />
         </div>
-        <Skeleton
-          className={`h-[46px] w-[408px] max-w-full rounded-lg ${skeletonTint}`}
-        />
+        <Skeleton className={`h-[46px] w-[408px] max-w-full rounded-lg`} />
         <div className="flex flex-wrap gap-x-[65px] gap-y-6">
           {[3, 3].map((chips, i) => (
             <div key={i} className="flex gap-2">
               {Array.from({ length: chips }, (_, j) => (
-                <Skeleton
-                  key={j}
-                  className={`h-8 w-[60px] rounded-full ${skeletonTint}`}
-                />
+                <Skeleton key={j} className={`h-8 w-[60px] rounded-full`} />
               ))}
             </div>
           ))}
