@@ -104,12 +104,13 @@ The droplet — provisioning, DNS, Caddy, the preview database — is covered in
 Connect the repository. Netlify reads [netlify.toml](netlify.toml), so build
 settings configure themselves.
 
-Set one environment variable under **Site configuration → Environment
+Set these environment variables under **Site configuration → Environment
 variables**:
 
 | Variable | Value |
 | --- | --- |
 | `API_PROXY_TARGET` | `https://api.<your-domain>`, no trailing slash |
+| `VITE_SUPPORT_EMAIL` | Support address shown to users whose account has expired |
 
 Then note the **Site ID** and create a personal access token under **User
 settings → Applications**.

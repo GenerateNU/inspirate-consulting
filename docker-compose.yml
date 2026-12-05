@@ -30,6 +30,7 @@ services:
       # Vite proxy target; inside the container localhost is the frontend itself
       VITE_DEV_API_URL: http://backend:8080
       VITE_AGENT_ENABLED: ${AGENT_ENABLED:-false}
+      VITE_SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
     ports:
       - "5173:5173"
     volumes:

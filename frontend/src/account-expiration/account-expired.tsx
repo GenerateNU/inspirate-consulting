@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useAuthContext } from "../contexts/use-auth-context";
+import { Button } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/error-message";
+
+const SUPPORT_EMAIL: string | undefined = import.meta.env.VITE_SUPPORT_EMAIL;
 
 export default function AccountExpired() {
   const { logout } = useAuthContext();
@@ -19,18 +22,25 @@ export default function AccountExpired() {
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-md rounded-lg bg-white p-8 text-center shadow-sm">
         <h1 className="text-2xl font-semibold text-gray-900">
-          Account access expired
+          Your account is no longer active
         </h1>
         <p className="mt-4 text-gray-600">
-          Access to your account has expired. If you believe this is an error,
-          please contact support.
+          If you think this is a mistake, please contact{" "}
+          {SUPPORT_EMAIL ? (
+            <a
+              href={`mailto:${SUPPORT_EMAIL}`}
+              className="font-medium text-blue-700 underline hover:text-blue-800"
+            >
+              {SUPPORT_EMAIL}
+            </a>
+          ) : (
+            "support"
+          )}
+          .
         </p>
-        <button
-          onClick={handleLogout}
-          className="mt-6 rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
-        >
+        <Button onClick={handleLogout} className="mt-6">
           Log out
-        </button>
+        </Button>
         <ErrorMessage
           error={error}
           prefix="Couldn't log out"
