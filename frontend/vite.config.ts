@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 
 // https://vite.dev/config/
 export default defineConfig({
+  //Read VITE_ variables from the repo's top-level .env
+  envDir: "..",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

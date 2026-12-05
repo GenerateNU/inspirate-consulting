@@ -41,8 +41,8 @@ export default function LogIn({ audience }: LogInProps) {
 
   return (
     <AuthCard title="Login">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-[30px]">
-        <div className="flex flex-col gap-[30px]">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-7.5">
+        <div className="flex flex-col gap-7.5">
           <TextField
             label={emailLabel[audience ?? "default"]}
             type="email"
@@ -69,7 +69,7 @@ export default function LogIn({ audience }: LogInProps) {
             </Link>
           </div>
         </div>
-        <div className="flex flex-col gap-[18px]">
+        <div className="flex flex-col gap-4.5">
           <AuthButton type="submit" disabled={isSubmitting}>
             {isSubmitting ? "Logging in..." : "Log In"}
           </AuthButton>
