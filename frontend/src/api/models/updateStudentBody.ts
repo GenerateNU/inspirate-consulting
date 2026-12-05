@@ -9,6 +9,11 @@
 export interface UpdateStudentBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
+  /**
+     * Preferred campus setting, such as City or Rural, or the student's own words
+     * @maxLength 200
+     */
+  campus_setting?: string;
   /** Geographic preferences for colleges */
   geographic_preferences?: string;
   /**

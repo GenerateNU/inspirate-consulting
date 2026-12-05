@@ -14,6 +14,7 @@ interface SelectFieldProps {
   options: SelectOption[];
   placeholder: string;
   disabled?: boolean;
+  autoFocus?: boolean;
 }
 
 export function SelectField({ label, ...selectProps }: SelectFieldProps) {
@@ -40,6 +41,7 @@ function Select({
   options,
   placeholder,
   disabled,
+  autoFocus,
 }: SelectProps) {
   return (
     <div className="relative">
@@ -48,6 +50,7 @@ function Select({
         data-slot="profile-select"
         value={value}
         disabled={disabled}
+        autoFocus={autoFocus}
         onChange={(e) => onChange(e.target.value)}
         className={cn(fieldClass, "appearance-none pr-12")}
       >

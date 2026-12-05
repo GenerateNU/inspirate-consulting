@@ -9,7 +9,8 @@ SET
     intended_major = COALESCE($8, intended_major),
     intended_minor = COALESCE($9, intended_minor),
     geographic_preferences = COALESCE($10, geographic_preferences),
+    campus_setting = COALESCE($11, campus_setting),
     updated_at = NOW()
 WHERE id = $1
 RETURNING id, user_id, graduation_year, organization, gpa, review_balance, counselor_id, student_interest,
-    high_school, standardized_test_score, intended_major, intended_minor, geographic_preferences
+    high_school, standardized_test_score, intended_major, intended_minor, geographic_preferences, campus_setting

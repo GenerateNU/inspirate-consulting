@@ -1,3 +1,4 @@
+import { CampusSettingField } from "@/profile/components/campus-setting-field";
 import { Panel } from "@/profile/components/panel";
 import { SelectField } from "@/profile/components/select-field";
 import { TextField } from "@/profile/components/text-field";
@@ -42,6 +43,10 @@ export function CollegePreferenceFields({
         onChange={setValue("region")}
         placeholder="Select region"
         options={REGION_OPTIONS}
+      />
+      <CampusSettingField
+        value={values.campusSetting}
+        onChange={setValue("campusSetting")}
       />
     </Panel>
   );

@@ -10,6 +10,11 @@ import type { CreateUserInputBodyRole } from './createUserInputBodyRole';
 export interface CreateUserInputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
+  /**
+     * preferred campus setting, such as City or Rural, or the student's own words
+     * @maxLength 200
+     */
+  campus_setting?: string;
   /** email of user for supabase signup */
   email: string;
   /** when the account expires; omit for no expiration */
