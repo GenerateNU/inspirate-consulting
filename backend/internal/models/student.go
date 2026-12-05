@@ -22,6 +22,7 @@ type UpdateStudentBody struct {
 	IntendedMajor         *string  `json:"intended_major,omitempty" required:"false" doc:"Intended major of the student"`
 	IntendedMinor         *string  `json:"intended_minor,omitempty" required:"false" doc:"Intended minor of the student"`
 	GeographicPreferences *string  `json:"geographic_preferences,omitempty" required:"false" doc:"Geographic preferences for colleges"`
+	CampusSetting         *string  `json:"campus_setting,omitempty" required:"false" maxLength:"200" doc:"Preferred campus setting, such as City or Rural, or the student's own words"`
 }
 
 type UpdateStudentInput struct {

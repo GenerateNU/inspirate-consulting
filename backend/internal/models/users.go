@@ -39,6 +39,7 @@ type Student struct {
 	IntendedMajor         *string    `json:"intended_major"`
 	IntendedMinor         *string    `json:"intended_minor"`
 	GeographicPreferences *string    `json:"geographic_preferences"`
+	CampusSetting         *string    `json:"campus_setting" doc:"Preferred campus setting, such as City or Rural, or the student's own words"`
 }
 
 type Counselor struct {
@@ -59,6 +60,7 @@ type CreateUserInput struct {
 		GPA            *float64 `json:"gpa,omitempty" required:"false" minimum:"0" maximum:"4" doc:"unweighted gpa of the student (0 to 4); optional, the student can add it later"`
 		Organization   *string  `json:"organization,omitempty" required:"false" doc:"organization of the student"`
 		Interest       *string  `json:"student_interest,omitempty" required:"false" doc:"interest of the student"`
+		CampusSetting  *string  `json:"campus_setting,omitempty" required:"false" maxLength:"200" doc:"preferred campus setting, such as City or Rural, or the student's own words"`
 	}
 }
 
@@ -127,6 +129,7 @@ type StudentListItem struct {
 	GPA            *float64   `json:"gpa"`
 	ReviewBalance  int        `json:"review_balance"`
 	CounselorID    *uuid.UUID `json:"counselor_id"`
+	CampusSetting  *string    `json:"campus_setting"`
 }
 
 type FetchStudentsBody struct {

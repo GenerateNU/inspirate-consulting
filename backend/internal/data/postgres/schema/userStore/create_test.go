@@ -140,6 +140,7 @@ func TestCreateUser_Student(t *testing.T) {
 	gpa := 3.85
 	organization := "Debate Club"
 	interest := "Computer Science"
+	campusSetting := "City"
 
 	input := models.CreateUserInput{}
 	input.Body.Name = "New Student"
@@ -149,6 +150,7 @@ func TestCreateUser_Student(t *testing.T) {
 	input.Body.GPA = &gpa
 	input.Body.Organization = &organization
 	input.Body.Interest = &interest
+	input.Body.CampusSetting = &campusSetting
 
 	output, err := repo.CreateUser(ctx, input, uuid.New())
 	if err != nil {
@@ -157,9 +159,9 @@ func TestCreateUser_Student(t *testing.T) {
 
 	var student models.Student
 	err = db.QueryRow(ctx,
-		`SELECT graduation_year, gpa, organization, student_interest, review_balance, counselor_id FROM public.student WHERE user_id = $1`,
+		`SELECT graduation_year, gpa, organization, student_interest, campus_setting, review_balance, counselor_id FROM public.student WHERE user_id = $1`,
 		output.Body.User.ID,
-	).Scan(&student.GraduationYear, &student.GPA, &student.Organization, &student.Interest, &student.ReviewBalance, &student.CounselorID)
+	).Scan(&student.GraduationYear, &student.GPA, &student.Organization, &student.Interest, &student.CampusSetting, &student.ReviewBalance, &student.CounselorID)
 	if err != nil {
 		t.Fatalf("student lookup failed: %v", err)
 	}
@@ -175,6 +177,9 @@ func TestCreateUser_Student(t *testing.T) {
 	}
 	if student.Interest == nil || *student.Interest != interest {
 		t.Errorf("expected student_interest %q, got %v", interest, student.Interest)
+	}
+	if student.CampusSetting == nil || *student.CampusSetting != campusSetting {
+		t.Errorf("expected campus_setting %q, got %v", campusSetting, student.CampusSetting)
 	}
 	if student.ReviewBalance != 3 {
 		t.Errorf("expected review_balance 3, got %d", student.ReviewBalance)

@@ -64,6 +64,10 @@ export default function StudentDetailsCard({
             label="Geographic region preference"
             value={student.geographic_preferences}
           />
+          <Detail
+            label="Campus setting preference"
+            value={student.campus_setting}
+          />
         </dl>
       </section>
     </Card>

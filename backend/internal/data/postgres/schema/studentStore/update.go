@@ -34,11 +34,12 @@ func (r *StudentRepository) UpdateStudent(ctx context.Context, id uuid.UUID, inp
 		input.IntendedMajor,
 		input.IntendedMinor,
 		input.GeographicPreferences,
+		input.CampusSetting,
 	).Scan(
 		&Student.ID, &Student.UserID, &Student.GraduationYear, &Student.Organization, &Student.GPA,
 		&Student.ReviewBalance, &Student.CounselorID, &Student.Interest,
 		&Student.HighSchool, &Student.StandardizedTestScore, &Student.IntendedMajor,
-		&Student.IntendedMinor, &Student.GeographicPreferences,
+		&Student.IntendedMinor, &Student.GeographicPreferences, &Student.CampusSetting,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
