@@ -6,10 +6,7 @@ import { SelectField } from "@/profile/components/select-field";
 
 const LABEL = "Campus Setting Preference";
 
-// the kind of place a campus is in; where in the country is the region preference's job
 const CAMPUS_SETTINGS = ["City", "Suburbs", "Small town", "Rural"];
-
-// stands in for "Something else" in the select, so it can't clash with a written-in value
 const WRITE_IN = "__write_in__";
 
 const OPTIONS = [
@@ -22,29 +19,23 @@ interface CampusSettingFieldProps {
   onChange: (value: string) => void;
 }
 
-// a dropdown of common campus settings; picking "Something else" turns it into
-// a text box for the student's own words, with a button to go back to the list
 export function CampusSettingField({
   value,
   onChange,
 }: CampusSettingFieldProps) {
-  // what they last switched to; null until they switch, so nothing grabs focus on page load
   const [mode, setMode] = useState<"list" | "write-in" | null>(null);
-  // a saved value that isn't one of the options was written in
   const writingIn =
     !CAMPUS_SETTINGS.includes(value) && (value !== "" || mode === "write-in");
 
   const select = (selected: string) => {
     if (selected === WRITE_IN) {
       setMode("write-in");
-      // start the text box empty, not with the option they just left
       if (CAMPUS_SETTINGS.includes(value)) onChange("");
     } else {
       onChange(selected);
     }
   };
 
-  // keep the text box while they type, even if they clear it
   const write = (text: string) => {
     setMode("write-in");
     onChange(text);
