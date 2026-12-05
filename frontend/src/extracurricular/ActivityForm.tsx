@@ -16,10 +16,11 @@ import {
   edit,
   isCategory,
   isStatus,
+  todayDateInput,
   wordCount,
   type ActivityFormValues,
 } from "./ExtracurricularShared";
-import { ActivityHeader, SectionCard, Toggle } from "./sections";
+import { ActivityHeader, RequiredLabel, SectionCard, Toggle } from "./sections";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useLeaveGuard } from "@/profile/use-leave-guard";
@@ -94,6 +95,9 @@ export default function ActivityForm({
 
   const words = wordCount(values.application_description);
   const overWordLimit = words > APPLICATION_WORD_LIMIT;
+  const today = todayDateInput();
+  const startInFuture = values.start_date !== "" && values.start_date > today;
+  const endInFuture = values.end_date !== "" && values.end_date > today;
   const endsBeforeStart =
     values.end_date !== "" &&
     values.start_date !== "" &&
@@ -101,6 +105,14 @@ export default function ActivityForm({
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (startInFuture) {
+      setFormError("Start date can't be in the future.");
+      return;
+    }
+    if (endInFuture) {
+      setFormError("End date can't be in the future.");
+      return;
+    }
     if (endsBeforeStart) {
       setFormError("End date can't be before the start date.");
       return;
@@ -163,7 +175,7 @@ export default function ActivityForm({
         >
           <h2 className={edit.cardTitle}>Details</h2>
           <div className="grid gap-x-4 gap-y-6 rounded-xl border border-cream bg-white p-6 md:grid-cols-3">
-            <Field id="ec-name" label="Activity / Sport Name">
+            <Field id="ec-name" label="Activity / Sport Name" required>
               <Input
                 id="ec-name"
                 className={edit.input}
@@ -183,7 +195,7 @@ export default function ActivityForm({
                 onChange={(e) => update({ leadership_role: e.target.value })}
               />
             </Field>
-            <Field id="ec-org" label="Organization">
+            <Field id="ec-org" label="Organization" required>
               <Input
                 id="ec-org"
                 className={edit.input}
@@ -254,13 +266,15 @@ export default function ActivityForm({
                 ))}
               </NativeSelect>
             </Field>
-            <Field id="ec-start" label="Start Date">
+            <Field id="ec-start" label="Start Date" required>
               <Input
                 id="ec-start"
                 type="date"
+                max={today}
                 className={cn(edit.input, !values.start_date && edit.emptyDate)}
                 value={values.start_date}
                 onChange={(e) => update({ start_date: e.target.value })}
+                aria-invalid={startInFuture || undefined}
                 required
               />
             </Field>
@@ -269,10 +283,11 @@ export default function ActivityForm({
                 id="ec-end"
                 type="date"
                 min={values.start_date || undefined}
+                max={today}
                 className={cn(edit.input, !values.end_date && edit.emptyDate)}
                 value={values.end_date}
                 onChange={(e) => update({ end_date: e.target.value })}
-                aria-invalid={endsBeforeStart || undefined}
+                aria-invalid={endsBeforeStart || endInFuture || undefined}
               />
             </Field>
           </div>
@@ -359,17 +374,20 @@ export default function ActivityForm({
 function Field({
   id,
   label,
+  required = false,
   children,
 }: {
   id: string;
   label: string;
+  required?: boolean;
   children: ReactNode;
 }) {
+  const LabelComponent = required ? RequiredLabel : Label;
   return (
     <div className="flex flex-col gap-2 [&_[data-slot=native-select-wrapper]]:w-full">
-      <Label htmlFor={id} className={edit.label}>
+      <LabelComponent htmlFor={id} className={edit.label}>
         {label}
-      </Label>
+      </LabelComponent>
       {children}
     </div>
   );
