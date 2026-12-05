@@ -211,18 +211,13 @@ function MessagesSkeleton({ rows }: { rows: number }) {
       {Array.from({ length: rows }, (_, i) =>
         i % 2 === 0 ? (
           <div key={i} className="flex items-end gap-3">
-            <Skeleton className="size-10 rounded-full bg-neutral-200" />
-            <Skeleton
-              className={cn("h-12 rounded-lg bg-neutral-200", widths[i % 5])}
-            />
+            <Skeleton className="size-10 rounded-full" />
+            <Skeleton className={cn("h-12 rounded-lg", widths[i % 5])} />
           </div>
         ) : (
           <Skeleton
             key={i}
-            className={cn(
-              "h-12 self-end rounded-lg bg-neutral-200",
-              widths[i % 5],
-            )}
+            className={cn("h-12 self-end rounded-lg", widths[i % 5])}
           />
         ),
       )}

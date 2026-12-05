@@ -1,8 +1,5 @@
 import { cn } from "cn";
-import { Skeleton } from "@/components/ui/skeleton";
-
-// warm tint that reads on both off-white pages and white cards
-export const skeletonTint = "bg-cream/60";
+import { Skeleton, skeletonColor } from "@/components/ui/skeleton";
 
 interface AccentCardListSkeletonProps {
   label: string;
@@ -44,15 +41,13 @@ export function AccentCardListSkeleton({
             aria-hidden="true"
             className={cn("absolute inset-y-0 left-0 w-1.5", accentClassName)}
           />
-          <Skeleton
-            className={cn("size-11 shrink-0 rounded-lg", skeletonTint)}
-          />
+          <Skeleton className="size-11 shrink-0 rounded-lg" />
           <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <Skeleton className={cn("h-6 w-2/5", skeletonTint)} />
+            <Skeleton className="h-6 w-2/5" />
             <div className="flex gap-2">
-              <Skeleton className={cn("h-5 w-20 rounded-full", skeletonTint)} />
-              <Skeleton className={cn("h-5 w-24 rounded-full", skeletonTint)} />
-              <Skeleton className={cn("h-5 w-16 rounded-full", skeletonTint)} />
+              <Skeleton className="h-5 w-20 rounded-full" />
+              <Skeleton className="h-5 w-24 rounded-full" />
+              <Skeleton className="h-5 w-16 rounded-full" />
             </div>
           </div>
         </div>
@@ -83,10 +78,7 @@ export function RowListSkeleton({
       className={cn("flex w-full flex-col gap-2", className)}
     >
       {Array.from({ length: count }, (_, i) => (
-        <Skeleton
-          key={i}
-          className={cn("w-full", skeletonTint, rowClassName)}
-        />
+        <Skeleton key={i} className={cn("w-full", rowClassName)} />
       ))}
     </div>
   );
@@ -112,11 +104,11 @@ export function FormSkeleton({
     >
       {Array.from({ length: fields }, (_, i) => (
         <div key={i} className="flex flex-col gap-2">
-          <Skeleton className={cn("h-4 w-28", skeletonTint)} />
-          <Skeleton className={cn("h-10 w-full rounded-lg", skeletonTint)} />
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-10 w-full rounded-lg" />
         </div>
       ))}
-      <Skeleton className={cn("h-10 w-32 self-end rounded-lg", skeletonTint)} />
+      <Skeleton className="h-10 w-32 self-end rounded-lg" />
     </div>
   );
 }
@@ -129,7 +121,7 @@ export function InlineSkeleton({ className }: { className?: string }) {
         aria-hidden="true"
         className={cn(
           "inline-block h-8 w-10 animate-pulse rounded-md align-middle",
-          skeletonTint,
+          skeletonColor,
           className,
         )}
       />

@@ -232,7 +232,7 @@ export default function Counselor() {
             {isLoading &&
               Array.from({ length: 4 }, (_, i) => (
                 <li key={i}>
-                  <Skeleton className="h-24.5 w-full rounded-lg bg-cream/60" />
+                  <Skeleton className="h-24.5 w-full rounded-lg" />
                 </li>
               ))}
             {students.map((student) => (

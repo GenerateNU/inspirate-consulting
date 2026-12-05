@@ -94,10 +94,10 @@ export default function RecentActivity() {
         {activitiesLoading &&
           Array.from({ length: 4 }, (_, i) => (
             <div key={i} className="flex items-center gap-3 py-3">
-              <Skeleton className="size-9 rounded-full bg-cream/60" />
+              <Skeleton className="size-9 rounded-full" />
               <div className="flex flex-1 flex-col gap-2">
-                <Skeleton className="h-4 w-3/4 bg-cream/60" />
-                <Skeleton className="h-3 w-1/3 bg-cream/60" />
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/3" />
               </div>
             </div>
           ))}

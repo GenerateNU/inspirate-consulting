@@ -222,7 +222,7 @@ export function ClaimStudentTable({
 
 // rows on the table's 12-column grid, in the table's own cool grey
 function StudentRowsSkeleton({ count = 4 }: { count?: number }) {
-  const bar = "rounded-none bg-[#eaeef4]";
+  const bar = "rounded-none";
   return (
     <div role="status" aria-label="Loading students">
       {Array.from({ length: count }, (_, i) => (
