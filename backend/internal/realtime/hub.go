@@ -10,11 +10,9 @@ import (
 )
 
 const (
-	// How many durable events each user's inbox keeps, and for how long
 	inboxSize = 100
 	inboxTTL  = 5 * time.Minute
 
-	// How often inboxes without an open connection are checked for expiry
 	sweepEvery = time.Minute
 )
 
@@ -25,23 +23,17 @@ type Event struct {
 }
 
 type Hub struct {
-	mu    sync.Mutex
-	now   func() time.Time
-	start int
-	seq   int
-	users map[uuid.UUID]*inbox
-	// The highest event ID an inbox had dropped when the hub stopped tracking
-	// its user. A returning user's new inbox can't tell which of their events
-	// up to here are gone, so cursors below it get a resync. Inboxes are only
-	// let go once everything in them has expired, so this stays at least
-	// inboxTTL behind the newest events.
+	mu        sync.Mutex
+	now       func() time.Time
+	start     int
+	seq       int
+	users     map[uuid.UUID]*inbox
 	forgotten int
 	lastSweep time.Time
 }
 
 type inbox struct {
-	events []Event
-	// the highest event ID dropped from this inbox
+	events  []Event
 	evicted int
 	subs    map[*Subscription]struct{}
 }
@@ -113,10 +105,6 @@ func (h *Hub) Unsubscribe(sub *Subscription) {
 }
 
 // Drain returns the events the subscription hasn't seen yet, oldest first.
-// Its cursor then moves to the newest event in the hub, since every event up
-// to there that concerns this user has been returned; that keeps an idle
-// user's cursor current. ok is false when events it hadn't seen were dropped
-// before it could drain them, and the client should refetch.
 func (h *Hub) Drain(sub *Subscription) (events []Event, ok bool) {
 	h.mu.Lock()
 	defer h.mu.Unlock()

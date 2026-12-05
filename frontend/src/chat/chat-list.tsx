@@ -12,10 +12,8 @@ import NewChatSearch from "./new-chat-search";
 interface ChatListProps {
   chats: ChatSummary[];
   currentUserId: string | null;
-  // counselors can start a chat with anyone, students only with counselors
   isCounselor: boolean;
   showAssistant: boolean;
-  // users typing to the current user right now
   typingUserIds: ReadonlySet<string>;
   isLoading: boolean;
   error: unknown;

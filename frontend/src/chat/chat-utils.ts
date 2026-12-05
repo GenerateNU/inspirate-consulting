@@ -9,18 +9,13 @@ import type { ChatMessage, ChatMessagePage } from "../api/models";
 
 export const POLL_INTERVAL_MS = 5000;
 
-// Feature flag for the assistant, set from AGENT_ENABLED at build time.
 export const AGENT_ENABLED = import.meta.env.VITE_AGENT_ENABLED === "true";
-
-// Route id for the assistant conversation at /chats/assistant.
 export const ASSISTANT_CHAT_ID = "assistant";
 
-// Consecutive messages from one sender within this window share a bubble group.
 const GROUP_GAP_MS = 5 * 60 * 1000;
-// A gap this long (or a new day) starts a new section with a timestamp header.
 const SECTION_GAP_MS = 60 * 60 * 1000;
 
-// The open conversation's paged history.
+// The open conversation's paged history
 export const getConversationQueryKey = (otherUserId: string) => [
   ...getListChatMessagesQueryKey(otherUserId),
   "infinite",
@@ -28,9 +23,7 @@ export const getConversationQueryKey = (otherUserId: string) => [
 
 /**
  * Writes a new or edited message straight into the open conversation, without
- * waiting for a refetch, then runs `andThen` in the same frame the message
- * shows. That lets the typing indicator or the composer text give way to the
- * message in one step, rather than one frame apart.
+ * waiting for a refetch
  */
 export function showMessage(
   queryClient: QueryClient,
@@ -62,8 +55,7 @@ export function showMessage(
         return { ...data, pages };
       },
     );
-    // Queued behind the cache's own notifications, and flushed synchronously
-    // so React renders both together.
+    // Queued behind the cache's own notifications
     notifyManager.schedule(() => flushSync(andThen));
   });
 }
@@ -82,7 +74,6 @@ const isSameDay = (a: Date, b: Date) =>
   a.getMonth() === b.getMonth() &&
   a.getDate() === b.getDate();
 
-// Expects messages oldest first.
 export function buildTimeline(messages: ChatMessage[]): TimelineItem[] {
   const items: TimelineItem[] = [];
   let group: MessageGroup | null = null;

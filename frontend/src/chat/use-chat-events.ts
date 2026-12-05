@@ -18,9 +18,6 @@ const EVENTS_URL = "/api/chats/events";
 const RECONNECT_MIN_MS = 1000;
 const RECONNECT_MAX_MS = 30_000;
 
-// The server sends chat_heartbeat every 15 seconds on a quiet stream. Hearing
-// nothing for longer means the connection is dead even if the browser hasn't
-// noticed (a proxy can leave it hanging), so start a new one.
 const HEARTBEAT_MS = 15_000;
 const SILENT_LIMIT_MS = 2 * HEARTBEAT_MS + 5000;
 

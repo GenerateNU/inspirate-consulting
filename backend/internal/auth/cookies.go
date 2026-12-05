@@ -37,7 +37,7 @@ func (c setCookieContext) StreamBody(fn func(io.Writer)) {
 		s.StreamBody(fn)
 		return
 	}
-	fn(c.humaContext.BodyWriter())
+	fn(c.BodyWriter())
 }
 
 func SetCookieMiddleware(ctx huma.Context, next func(huma.Context)) {
