@@ -6,10 +6,12 @@ interface AuthCardProps {
   children: ReactNode;
 }
 
+const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL ?? "";
+
 export function AuthCard({ title, children }: AuthCardProps) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-off-white px-4 py-12">
-      <section className="flex w-full max-w-[482px] flex-col gap-5 rounded-lg border border-[#c6c6cd] bg-white px-6 pt-8 pb-9">
+      <section className="flex w-full max-w-120.5 flex-col gap-5 rounded-lg border border-[#c6c6cd] bg-white px-6 pt-8 pb-9">
         <h1 className="font-jakarta text-2xl leading-[normal] font-bold text-[#171c20]">
           {title}
         </h1>
@@ -38,7 +40,13 @@ export function AuthFooter() {
   return (
     <p className="border-t border-[#c6c6cd] pt-2 font-host text-xs text-[#171c20]">
       Don&apos;t have an account yet?{" "}
-      <span className="leading-4 underline">Contact an administrator</span>
+      {CONTACT_EMAIL ? (
+        <a href={`mailto:${CONTACT_EMAIL}`} className="leading-4 underline">
+          Contact our team
+        </a>
+      ) : (
+        <span className="leading-4 underline">Contact our team</span>
+      )}
     </p>
   );
 }
