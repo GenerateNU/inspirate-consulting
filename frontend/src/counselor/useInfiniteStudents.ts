@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { type FetchStudentsParams } from "../api/models";
 import { fetchStudents, getFetchStudentsQueryKey } from "../api/endpoints";
 
@@ -30,6 +30,8 @@ export function useInfiniteStudents(params: StudentFilters) {
     initialPageParam: undefined as string | undefined,
     // no next_cursor means this was the last page
     getNextPageParam: (lastPage) => lastPage.next_cursor ?? undefined,
+    // keep showing the last results while a new search loads, so the list doesn't blank out
+    placeholderData: keepPreviousData,
   });
 
   return {

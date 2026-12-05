@@ -185,7 +185,7 @@ export default function Counselor() {
             <h2 className={sectionHeadingClassName}>
               My Students{" "}
               <span className="ml-2 font-host text-base font-normal text-warm-grey-dark">
-                {isLoading ? "" : students.length}
+                {isLoading ? <InlineSkeleton /> : students.length}
               </span>
             </h2>
             <div className="flex items-center gap-3">
