@@ -1,4 +1,5 @@
 import { ErrorMessage } from "@/components/ui/error-message";
+import { RowListSkeleton } from "@/components/loading-skeletons";
 import { useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 
@@ -109,7 +110,7 @@ export default function EssayPromptsPanel({
   return (
     <>
       {promptsQuery.isLoading ? (
-        <p className="font-host text-sm">Loading...</p>
+        <RowListSkeleton label="Loading essay prompts" />
       ) : promptsQuery.error ? (
         <ErrorMessage
           variant="banner"

@@ -5,6 +5,7 @@ import {
 } from "../api/endpoints";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Button } from "@/components/ui/button";
+import { FormSkeleton } from "@/components/loading-skeletons";
 
 export default function UpdateNotificationPreferences() {
   const {
@@ -55,7 +56,7 @@ export default function UpdateNotificationPreferences() {
     return (
       <div className="form-container">
         <h2>Notification Preferences</h2>
-        <p>Loading...</p>
+        <FormSkeleton label="Loading notification preferences" />
       </div>
     );
   }
