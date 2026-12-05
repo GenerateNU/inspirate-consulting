@@ -3,7 +3,12 @@ import { Pencil, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "cn";
-import { edit, longDateLabel, toDateInput } from "../ExtracurricularShared";
+import {
+  edit,
+  longDateLabel,
+  toDateInput,
+  todayDateInput,
+} from "../ExtracurricularShared";
 import { byNewest, FormActions, runThen } from "./FormActions";
 import type { AchievementItem, AchievementStore } from "./itemSources";
 import { RequiredLabel } from "./RequiredLabel";
@@ -21,11 +26,15 @@ export function AchievementsSection({
   const [editingId, setEditingId] = useState<number | null>(null);
   const [entryDate, setEntryDate] = useState("");
   const [body, setBody] = useState("");
+  const [dateError, setDateError] = useState<string | null>(null);
+  const today = todayDateInput();
+  const entryDateInFuture = entryDate !== "" && entryDate > today;
 
   const reset = () => {
     setEditingId(null);
     setEntryDate("");
     setBody("");
+    setDateError(null);
   };
 
   // The pencil toggles: clicking it again on the same item stops editing,
@@ -39,6 +48,11 @@ export function AchievementsSection({
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (entryDateInFuture) {
+      setDateError("Date can't be in the future.");
+      return;
+    }
+    setDateError(null);
     void runThen(
       store.save({ body: body.trim(), entry_date: entryDate }, editingId),
       reset,
@@ -78,9 +92,14 @@ export function AchievementsSection({
           <Input
             id="ec-achievement-date"
             type="date"
+            max={today}
             className={cn(edit.input, !entryDate && edit.emptyDate)}
             value={entryDate}
-            onChange={(e) => setEntryDate(e.target.value)}
+            onChange={(e) => {
+              setEntryDate(e.target.value);
+              setDateError(null);
+            }}
+            aria-invalid={entryDateInFuture || undefined}
             required
           />
         </div>
@@ -97,7 +116,11 @@ export function AchievementsSection({
             required
           />
         </div>
-        <ErrorMessage error={store.error} prefix="Couldn't save achievement" />
+        <ErrorMessage
+          error={store.error}
+          message={dateError}
+          prefix={dateError ? undefined : "Couldn't save achievement"}
+        />
         <FormActions
           itemLabel="Achievement"
           isEditing={editingId !== null}
