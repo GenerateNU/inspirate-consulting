@@ -21,7 +21,7 @@ import { graduationYearLabel } from "../lib/graduation-year";
 import { useTodoPages } from "../task/useTodoList";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Skeleton } from "@/components/ui/skeleton";
-import { InlineSkeleton, skeletonTint } from "@/components/loading-skeletons";
+import { InlineSkeleton } from "@/components/loading-skeletons";
 import StudentPageHeader from "./student-page-header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -378,10 +378,7 @@ function TaskRowsSkeleton() {
       className="flex flex-col gap-2"
     >
       {[0, 1, 2, 3].map((i) => (
-        <Skeleton
-          key={i}
-          className={`h-[62px] w-full rounded-md ${skeletonTint}`}
-        />
+        <Skeleton key={i} className={`h-[62px] w-full rounded-md`} />
       ))}
     </div>
   );
@@ -404,19 +401,19 @@ function CounselorStudentTasksSkeleton({ studentId }: { studentId: string }) {
           className={cn(panelClassName, "w-60 shrink-0 gap-5 max-lg:w-full")}
         >
           <div className="flex flex-col items-center gap-3">
-            <Skeleton className={`size-20 rounded-full ${skeletonTint}`} />
-            <Skeleton className={`h-4 w-28 ${skeletonTint}`} />
+            <Skeleton className={`size-20 rounded-full`} />
+            <Skeleton className={`h-4 w-28`} />
           </div>
           <div className="flex flex-col gap-3">
             {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} className={`h-7 w-full ${skeletonTint}`} />
+              <Skeleton key={i} className={`h-7 w-full`} />
             ))}
           </div>
         </Card>
         <Card
           className={cn(panelClassName, "min-w-0 flex-1 gap-4 self-stretch")}
         >
-          <Skeleton className={`h-7 w-full rounded ${skeletonTint}`} />
+          <Skeleton className={`h-7 w-full rounded`} />
           <TaskRowsSkeleton />
         </Card>
       </div>

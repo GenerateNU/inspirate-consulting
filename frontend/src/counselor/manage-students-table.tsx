@@ -173,10 +173,10 @@ function StudentRowsSkeleton() {
     <div role="status" aria-label="Loading students">
       {Array.from({ length: 5 }, (_, i) => (
         <div key={i} className={cn(rowClassName, "border-b border-cream py-4")}>
-          <Skeleton className="col-span-4 h-4 w-40 rounded-md bg-cream" />
-          <Skeleton className="col-span-3 h-4 w-10 rounded-md bg-cream" />
-          <Skeleton className="col-span-3 h-5 w-24 rounded-full bg-cream" />
-          <Skeleton className="col-span-2 h-7 w-20 rounded-lg bg-cream" />
+          <Skeleton className="col-span-4 h-4 w-40 rounded-md" />
+          <Skeleton className="col-span-3 h-4 w-10 rounded-md" />
+          <Skeleton className="col-span-3 h-5 w-24 rounded-full" />
+          <Skeleton className="col-span-2 h-7 w-20 rounded-lg" />
         </div>
       ))}
     </div>
