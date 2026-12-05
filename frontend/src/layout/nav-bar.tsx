@@ -1,3 +1,4 @@
+import type { ComponentType } from "react";
 import { NavLink, matchPath, useLocation } from "react-router-dom";
 import {
   CircleUserRound,
@@ -10,10 +11,10 @@ import {
   PanelLeftOpen,
   School,
   SquarePlay,
-  type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Sidebar,
   SidebarContent,
@@ -31,16 +32,19 @@ import {
 } from "@/components/ui/tooltip";
 import inspirateLogo from "@/assets/inspirate-logo.svg";
 import inspirateIcon from "@/assets/inspirate-icon.svg";
+import { useGetCurrentUser } from "@/api/endpoints";
 import { useAuthContext } from "@/contexts/use-auth-context";
+import { usePfpSrc } from "@/lib/pfp-cache";
 import { useActiveIndicator } from "./use-active-indicator";
+
+type NavIcon = ComponentType<{ className?: string; strokeWidth?: number }>;
 
 type NavItemConfig = {
   to: string;
   label: string;
-  icon: LucideIcon;
-  // other paths that should highlight this item, e.g. the pages under it
+  icon: NavIcon;
   alsoActiveOn?: string[];
-  // only highlight on this exact path, not the pages under it
+
   end?: boolean;
 };
 
@@ -74,8 +78,27 @@ const counselorLinks: NavItemConfig[] = [
   { to: "/chats", label: "Messages", icon: MessageCircle },
 ];
 
+function ProfileIcon({
+  className,
+  strokeWidth,
+}: {
+  className?: string;
+  strokeWidth?: number;
+}) {
+  const { data: user } = useGetCurrentUser();
+  const src = usePfpSrc(user?.id, user?.pfp_key, user?.pfp_url);
+  return (
+    <Avatar aria-hidden className={cn(className, src && "-mx-0.5 size-7")}>
+      {src && <AvatarImage src={src} alt="" className="object-cover" />}
+      <AvatarFallback className="bg-transparent text-current">
+        <CircleUserRound className="size-6" strokeWidth={strokeWidth} />
+      </AvatarFallback>
+    </Avatar>
+  );
+}
+
 const footerLinks: NavItemConfig[] = [
-  { to: "/profile", label: "Profile", icon: CircleUserRound },
+  { to: "/profile", label: "Profile", icon: ProfileIcon },
 ];
 
 const isActivePath = (item: NavItemConfig, pathname: string) =>
