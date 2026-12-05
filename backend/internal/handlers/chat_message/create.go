@@ -13,21 +13,18 @@ func (h *Handler) CreateChatMessage(ctx context.Context, body models.CreateChatM
 	if err != nil {
 		return nil, err
 	}
-	if body.RecipientID == senderID {
-		return nil, errs.BadRequest("cannot send a message to yourself")
-	}
 	if strings.TrimSpace(body.Message) == "" {
 		return nil, errs.BadRequest("message cannot be blank")
 	}
-	if _, ok := messagingCounselorID(ctx); !ok {
-		role, err := h.ChatMessageRepository.GetUserRole(ctx, body.RecipientID)
-		if err != nil {
-			return nil, err
-		}
-		if role != models.CounselorRole {
-			return nil, errs.Forbidden("students can only message counselors")
-		}
+	if err := h.checkCanMessage(ctx, senderID, body.RecipientID); err != nil {
+		return nil, err
 	}
 
-	return h.ChatMessageRepository.CreateChatMessage(ctx, senderID, body)
+	created, err := h.ChatMessageRepository.CreateChatMessage(ctx, senderID, body)
+	if err != nil {
+		return nil, err
+	}
+
+	h.Events.Publish(*created, created.SenderID, created.RecipientID)
+	return created, nil
 }

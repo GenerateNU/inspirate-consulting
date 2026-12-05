@@ -257,6 +257,9 @@ components:
         - pfp_key
         - role
       type: object
+    ChatHeartbeatEvent:
+      additionalProperties: false
+      type: object
     ChatMessage:
       additionalProperties: false
       properties:
@@ -325,6 +328,22 @@ components:
         - messages
         - next_cursor
       type: object
+    ChatReadEvent:
+      additionalProperties: false
+      properties:
+        other_user_id:
+          description: The other user in the conversation
+          type: string
+        reader_id:
+          description: The user who read the conversation
+          type: string
+      required:
+        - reader_id
+        - other_user_id
+      type: object
+    ChatResyncEvent:
+      additionalProperties: false
+      type: object
     ChatSummary:
       additionalProperties: false
       properties:
@@ -364,6 +383,15 @@ components:
         - last_message_at
         - last_message_read_at
         - unread_count
+      type: object
+    ChatTypingEvent:
+      additionalProperties: false
+      properties:
+        user_id:
+          description: The user who is typing
+          type: string
+      required:
+        - user_id
       type: object
     CollegeApplicationCycle:
       additionalProperties: false
@@ -3860,6 +3888,127 @@ paths:
           description: Error
       tags:
         - Chat
+  /chats/events:
+    get:
+      description: "Server-sent events for the current user's chats: new, edited and read messages, and typing. The stream stays open, with a chat_heartbeat every 15 seconds when there is nothing else to send, and ends after about 10 minutes; reconnect with Last-Event-ID to resume. chat_resync means events may have been missed and chats should be refetched."
+      operationId: stream-chat-events
+      parameters:
+        - description: "Sent by EventSource on reconnect: the id of the last event received"
+          in: header
+          name: Last-Event-ID
+          schema:
+            description: "Sent by EventSource on reconnect: the id of the last event received"
+            format: int64
+            type: integer
+      responses:
+        "200":
+          content:
+            text/event-stream:
+              schema:
+                description: Each oneOf object in the array represents one possible Server Sent Events (SSE) message, serialized as UTF-8 text according to the SSE specification.
+                items:
+                  oneOf:
+                    - properties:
+                        data:
+                          $ref: "#/components/schemas/ChatHeartbeatEvent"
+                        event:
+                          const: chat_heartbeat
+                          description: The event name.
+                          type: string
+                        id:
+                          description: The event ID.
+                          type: integer
+                        retry:
+                          description: The retry time in milliseconds.
+                          type: integer
+                      required:
+                        - data
+                        - event
+                      title: Event chat_heartbeat
+                      type: object
+                    - properties:
+                        data:
+                          $ref: "#/components/schemas/ChatMessage"
+                        event:
+                          const: chat_message
+                          description: The event name.
+                          type: string
+                        id:
+                          description: The event ID.
+                          type: integer
+                        retry:
+                          description: The retry time in milliseconds.
+                          type: integer
+                      required:
+                        - data
+                        - event
+                      title: Event chat_message
+                      type: object
+                    - properties:
+                        data:
+                          $ref: "#/components/schemas/ChatReadEvent"
+                        event:
+                          const: chat_read
+                          description: The event name.
+                          type: string
+                        id:
+                          description: The event ID.
+                          type: integer
+                        retry:
+                          description: The retry time in milliseconds.
+                          type: integer
+                      required:
+                        - data
+                        - event
+                      title: Event chat_read
+                      type: object
+                    - properties:
+                        data:
+                          $ref: "#/components/schemas/ChatResyncEvent"
+                        event:
+                          const: chat_resync
+                          description: The event name.
+                          type: string
+                        id:
+                          description: The event ID.
+                          type: integer
+                        retry:
+                          description: The retry time in milliseconds.
+                          type: integer
+                      required:
+                        - data
+                        - event
+                      title: Event chat_resync
+                      type: object
+                    - properties:
+                        data:
+                          $ref: "#/components/schemas/ChatTypingEvent"
+                        event:
+                          const: chat_typing
+                          description: The event name.
+                          type: string
+                        id:
+                          description: The event ID.
+                          type: integer
+                        retry:
+                          description: The retry time in milliseconds.
+                          type: integer
+                      required:
+                        - data
+                        - event
+                      title: Event chat_typing
+                      type: object
+                title: Server Sent Events
+                type: array
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - Chat
   /chats/{user_id}/messages:
     get:
       description: Get a page of messages between the current user and another user, newest first.
@@ -3914,6 +4063,29 @@ paths:
           required: true
           schema:
             description: The other user in the conversation
+            type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      tags:
+        - Chat
+  /chats/{user_id}/typing:
+    post:
+      description: Tell the other user the current user is typing. Clients should send this at most every few seconds while typing; the indicator expires on its own.
+      operationId: send-chat-typing
+      parameters:
+        - description: The user being typed to
+          in: path
+          name: user_id
+          required: true
+          schema:
+            description: The user being typed to
             type: string
       responses:
         "204":

@@ -1,17 +1,64 @@
-import type { ChatMessage } from "../api/models";
+import { flushSync } from "react-dom";
+import {
+  notifyManager,
+  type InfiniteData,
+  type QueryClient,
+} from "@tanstack/react-query";
+import { getListChatMessagesQueryKey } from "../api/endpoints";
+import type { ChatMessage, ChatMessagePage } from "../api/models";
 
 export const POLL_INTERVAL_MS = 5000;
 
-// Feature flag for the assistant, set from AGENT_ENABLED at build time.
 export const AGENT_ENABLED = import.meta.env.VITE_AGENT_ENABLED === "true";
-
-// Route id for the assistant conversation at /chats/assistant.
 export const ASSISTANT_CHAT_ID = "assistant";
 
-// Consecutive messages from one sender within this window share a bubble group.
 const GROUP_GAP_MS = 5 * 60 * 1000;
-// A gap this long (or a new day) starts a new section with a timestamp header.
 const SECTION_GAP_MS = 60 * 60 * 1000;
+
+// The open conversation's paged history
+export const getConversationQueryKey = (otherUserId: string) => [
+  ...getListChatMessagesQueryKey(otherUserId),
+  "infinite",
+];
+
+/**
+ * Writes a new or edited message straight into the open conversation, without
+ * waiting for a refetch
+ */
+export function showMessage(
+  queryClient: QueryClient,
+  otherUserId: string,
+  message: ChatMessage,
+  andThen: () => void,
+) {
+  notifyManager.batch(() => {
+    queryClient.setQueryData<InfiniteData<ChatMessagePage>>(
+      getConversationQueryKey(otherUserId),
+      (data) => {
+        if (!data) return data;
+        let found = false;
+        const pages = data.pages.map((page) => ({
+          ...page,
+          messages:
+            page.messages?.map((m) => {
+              if (m.id !== message.id) return m;
+              found = true;
+              return message;
+            }) ?? null,
+        }));
+        if (!found && pages[0]) {
+          pages[0] = {
+            ...pages[0],
+            messages: [message, ...(pages[0].messages ?? [])],
+          };
+        }
+        return { ...data, pages };
+      },
+    );
+    // Queued behind the cache's own notifications
+    notifyManager.schedule(() => flushSync(andThen));
+  });
+}
 
 export interface MessageGroup {
   senderId: string;
@@ -27,7 +74,6 @@ const isSameDay = (a: Date, b: Date) =>
   a.getMonth() === b.getMonth() &&
   a.getDate() === b.getDate();
 
-// Expects messages oldest first.
 export function buildTimeline(messages: ChatMessage[]): TimelineItem[] {
   const items: TimelineItem[] = [];
   let group: MessageGroup | null = null;

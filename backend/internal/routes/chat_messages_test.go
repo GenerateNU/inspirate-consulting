@@ -1,9 +1,13 @@
 package routes
 
 import (
+	"bufio"
 	"encoding/json"
 	"errors"
+	"io"
+	"net"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -11,9 +15,11 @@ import (
 	"inspirate-consulting/internal/data"
 	mocks "inspirate-consulting/internal/data/repo-mocks"
 	"inspirate-consulting/internal/errs"
+	chatmessage "inspirate-consulting/internal/handlers/chat_message"
 	"inspirate-consulting/internal/models"
 	"inspirate-consulting/internal/pagination"
 
+	"github.com/danielgtaylor/huma/v2/sse"
 	"github.com/gofiber/fiber/v3"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -501,5 +507,164 @@ func TestRoute_UpdateChatMessageRead(t *testing.T) {
 
 		resp, _ := doRequest(t, setupChatMessageTestApp(t, mockRepo), http.MethodPatch, path, map[string]any{"read": true}, headers)
 		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	})
+}
+
+func TestRoute_StreamChatEvents(t *testing.T) {
+	t.Parallel()
+
+	headers := map[string]string{"X-User-ID": uuid.NewString()}
+
+	t.Run("a stale cursor gets a resync event", func(t *testing.T) {
+		t.Parallel()
+
+		resp, body := doRequest(t, setupChatMessageTestApp(t, mocks.NewChatMessageRepository(t)), http.MethodGet, "/chats/events", nil,
+			headers, map[string]string{"Last-Event-ID": "1", "Accept-Encoding": "gzip"})
+		require.Equal(t, http.StatusOK, resp.StatusCode, string(body))
+		assert.Contains(t, resp.Header.Get("Content-Type"), "text/event-stream")
+		assert.Empty(t, resp.Header.Get("Content-Encoding"), "events must not be compressed")
+		assert.Regexp(t, `^id: \d+\nretry: 500\nevent: chat_resync\ndata: \{\}\n`, string(body))
+	})
+}
+
+// Over a real connection, the stream opens at once and delivers events as
+// they happen, rather than being buffered until the handler returns.
+func TestRoute_StreamChatEvents_Live(t *testing.T) {
+	t.Parallel()
+
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	app := setupChatMessageTestApp(t, mocks.NewChatMessageRepository(t))
+	go func() { _ = app.Listener(ln, fiber.ListenConfig{DisableStartupMessage: true}) }()
+	t.Cleanup(func() { _ = app.Shutdown() })
+	base := "http://" + ln.Addr().String()
+
+	recipientID, senderID := uuid.New(), uuid.New()
+	client := &http.Client{Timeout: 5 * time.Second}
+
+	req, err := http.NewRequest(http.MethodGet, base+"/chats/events", nil)
+	require.NoError(t, err)
+	req.Header.Set("X-User-ID", recipientID.String())
+	opened := time.Now()
+	resp, err := client.Do(req)
+	require.NoError(t, err)
+	defer func() { _ = resp.Body.Close() }()
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+	assert.Less(t, time.Since(opened), 2*time.Second, "headers should arrive before any event")
+
+	typing, err := http.NewRequest(http.MethodPost, base+"/chats/"+recipientID.String()+"/typing", nil)
+	require.NoError(t, err)
+	typing.Header.Set("X-User-ID", senderID.String())
+	typing.Header.Set("X-Counselor-ID", uuid.NewString())
+	typingResp, err := client.Do(typing)
+	require.NoError(t, err)
+	_ = typingResp.Body.Close()
+	require.Equal(t, http.StatusNoContent, typingResp.StatusCode)
+
+	var event, data string
+	scanner := bufio.NewScanner(resp.Body)
+	for scanner.Scan() {
+		line := scanner.Text()
+		if v, ok := strings.CutPrefix(line, "event: "); ok {
+			event = v
+		}
+		if v, ok := strings.CutPrefix(line, "data: "); ok {
+			data = v
+			break
+		}
+	}
+	require.NoError(t, scanner.Err())
+	assert.Equal(t, "chat_typing", event)
+	assert.JSONEq(t, `{"user_id":"`+senderID.String()+`"}`, data)
+}
+
+// listenChatTestApp serves a chat test app on a real connection and returns
+// its base URL.
+func listenChatTestApp(t *testing.T) (*fiber.App, string) {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	app := setupChatMessageTestApp(t, mocks.NewChatMessageRepository(t))
+	go func() { _ = app.Listener(ln, fiber.ListenConfig{DisableStartupMessage: true}) }()
+	t.Cleanup(func() { _ = app.Shutdown() })
+	return app, "http://" + ln.Addr().String()
+}
+
+// openChatEvents opens the event stream and reads up to its opening message.
+func openChatEvents(t *testing.T, base string) (*http.Response, *bufio.Reader) {
+	t.Helper()
+	req, err := http.NewRequest(http.MethodGet, base+"/chats/events", nil)
+	require.NoError(t, err)
+	req.Header.Set("X-User-ID", uuid.NewString())
+	resp, err := (&http.Client{Timeout: 5 * time.Second}).Do(req)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = resp.Body.Close() })
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+
+	body := bufio.NewReader(resp.Body)
+	for {
+		line, err := body.ReadString('\n')
+		require.NoError(t, err)
+		if line == "\n" {
+			return resp, body
+		}
+	}
+}
+
+// A stream that has been quiet for longer than the write deadline must still
+// end with a complete response. When it didn't, a proxy in front could leave
+// the browser waiting on a dead stream.
+func TestRoute_StreamChatEvents_EndsCleanlyAfterQuietPeriod(t *testing.T) {
+	oldTimeout, oldMaxAge := sse.WriteTimeout, chatmessage.EventStreamMaxAge
+	sse.WriteTimeout, chatmessage.EventStreamMaxAge = 100*time.Millisecond, 500*time.Millisecond
+	t.Cleanup(func() { sse.WriteTimeout, chatmessage.EventStreamMaxAge = oldTimeout, oldMaxAge })
+
+	_, base := listenChatTestApp(t)
+	_, body := openChatEvents(t, base)
+
+	rest, err := io.ReadAll(body)
+	require.NoError(t, err, "the response should end cleanly")
+	assert.Contains(t, string(rest), "event: chat_heartbeat")
+}
+
+// Shutting down ends open streams cleanly rather than waiting them out.
+func TestRoute_StreamChatEvents_EndsOnShutdown(t *testing.T) {
+	oldMaxAge := chatmessage.EventStreamMaxAge
+	chatmessage.EventStreamMaxAge = time.Minute
+	t.Cleanup(func() { chatmessage.EventStreamMaxAge = oldMaxAge })
+
+	app, base := listenChatTestApp(t)
+	_, body := openChatEvents(t, base)
+
+	shutdown := make(chan error, 1)
+	start := time.Now()
+	go func() { shutdown <- app.ShutdownWithTimeout(5 * time.Second) }()
+
+	rest, err := io.ReadAll(body)
+	require.NoError(t, err, "the response should end cleanly")
+	assert.Contains(t, string(rest), "event: chat_heartbeat")
+	require.NoError(t, <-shutdown)
+	assert.Less(t, time.Since(start), 2*time.Second)
+}
+
+// Route tests for POST /chats/{user_id}/typing.
+func TestRoute_SendChatTyping(t *testing.T) {
+	t.Parallel()
+
+	userID := uuid.New()
+	headers := map[string]string{"X-User-ID": userID.String(), "X-Counselor-ID": uuid.New().String()}
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		resp, body := doRequest(t, setupChatMessageTestApp(t, mocks.NewChatMessageRepository(t)), http.MethodPost, "/chats/"+uuid.NewString()+"/typing", nil, headers)
+		assert.Equal(t, http.StatusNoContent, resp.StatusCode, string(body))
+	})
+
+	t.Run("typing to yourself is rejected", func(t *testing.T) {
+		t.Parallel()
+
+		resp, _ := doRequest(t, setupChatMessageTestApp(t, mocks.NewChatMessageRepository(t)), http.MethodPost, "/chats/"+userID.String()+"/typing", nil, headers)
+		assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
 	})
 }

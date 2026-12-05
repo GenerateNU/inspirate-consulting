@@ -10,6 +10,7 @@ import (
 	mocks "inspirate-consulting/internal/data/repo-mocks"
 	"inspirate-consulting/internal/models"
 	"inspirate-consulting/internal/pagination"
+	"inspirate-consulting/internal/realtime"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -49,7 +50,7 @@ func TestHandler_ListChatMessages(t *testing.T) {
 		// The handler asks for one extra row to detect another page.
 		mockRepo.On("ListChatMessages", ctx, userID, otherID, nilKey, 4).Return(rows, nil)
 
-		page, err := NewHandler(mockRepo).ListChatMessages(ctx, otherID, "", 3)
+		page, err := NewHandler(mockRepo, realtime.NewHub()).ListChatMessages(ctx, otherID, "", 3)
 
 		require.NoError(t, err)
 		assert.Equal(t, rows, page.Messages)
@@ -63,7 +64,7 @@ func TestHandler_ListChatMessages(t *testing.T) {
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("ListChatMessages", ctx, userID, otherID, nilKey, 4).Return(rows, nil)
 
-		page, err := NewHandler(mockRepo).ListChatMessages(ctx, otherID, "", 3)
+		page, err := NewHandler(mockRepo, realtime.NewHub()).ListChatMessages(ctx, otherID, "", 3)
 
 		require.NoError(t, err)
 		assert.Len(t, page.Messages, 3)
@@ -77,7 +78,7 @@ func TestHandler_ListChatMessages(t *testing.T) {
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("ListChatMessages", ctx, userID, otherID, nilKey, 4).Return(rows, nil)
 
-		page, err := NewHandler(mockRepo).ListChatMessages(ctx, otherID, "", 3)
+		page, err := NewHandler(mockRepo, realtime.NewHub()).ListChatMessages(ctx, otherID, "", 3)
 
 		require.NoError(t, err)
 		assert.Equal(t, rows[:3], page.Messages)
@@ -101,7 +102,7 @@ func TestHandler_ListChatMessages(t *testing.T) {
 			return k != nil && k.ID == want.ID && k.CreatedAt.Equal(want.CreatedAt)
 		}), 11).Return([]models.ChatMessage{}, nil)
 
-		page, err := NewHandler(mockRepo).ListChatMessages(ctx, otherID, cursor, 10)
+		page, err := NewHandler(mockRepo, realtime.NewHub()).ListChatMessages(ctx, otherID, cursor, 10)
 
 		require.NoError(t, err)
 		assert.Empty(t, page.Messages)
@@ -112,7 +113,7 @@ func TestHandler_ListChatMessages(t *testing.T) {
 		t.Parallel()
 
 		mockRepo := mocks.NewChatMessageRepository(t)
-		page, err := NewHandler(mockRepo).ListChatMessages(ctx, otherID, "not-a-valid-cursor!", 10)
+		page, err := NewHandler(mockRepo, realtime.NewHub()).ListChatMessages(ctx, otherID, "not-a-valid-cursor!", 10)
 
 		assert.Nil(t, page)
 		assertHTTPStatus(t, err, http.StatusBadRequest)

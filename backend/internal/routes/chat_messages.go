@@ -4,15 +4,94 @@ import (
 	"context"
 	"net/http"
 
+	"inspirate-consulting/internal/auth"
 	"inspirate-consulting/internal/data"
+	"inspirate-consulting/internal/errs"
 	chatmessage "inspirate-consulting/internal/handlers/chat_message"
 	"inspirate-consulting/internal/models"
+	"inspirate-consulting/internal/realtime"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/danielgtaylor/huma/v2/adapters/humafiber"
+	"github.com/danielgtaylor/huma/v2/sse"
+	"github.com/google/uuid"
 )
 
+const ChatEventsPath = "/chats/events"
+
+// How long the browser waits before reconnecting
+const chatEventsRetryMs = 500
+
+type chatEventsInput struct {
+	LastEventID int `header:"Last-Event-ID" required:"false" doc:"Sent by EventSource on reconnect: the id of the last event received"`
+
+	userID uuid.UUID
+	// closed when the server starts shutting down
+	serverDone <-chan struct{}
+}
+
+func (i *chatEventsInput) Resolve(ctx huma.Context) []error {
+	id, err := auth.GetUserID(ctx.Context())
+	if err != nil {
+		return []error{errs.Unauthorized()}
+	}
+	i.userID = id
+	// Fiber's request context is never canceled, so watch the server itself.
+	i.serverDone = humafiber.Unwrap(ctx).RequestCtx().Done()
+	return nil
+}
+
 func SetUpChatMessageRoutes(api huma.API, repository *data.Repository) {
-	chatMessageHandler := chatmessage.NewHandler(repository.ChatMessage)
+	chatMessageHandler := chatmessage.NewHandler(repository.ChatMessage, realtime.NewHub())
+
+	sse.Register(api, huma.Operation{
+		OperationID: "stream-chat-events",
+		Method:      http.MethodGet,
+		Path:        ChatEventsPath,
+		Description: "Server-sent events for the current user's chats: new, edited and read messages, and typing. " +
+			"The stream stays open, with a chat_heartbeat every 15 seconds when there is nothing else to send, " +
+			"and ends after about 10 minutes; reconnect with Last-Event-ID to resume. " +
+			"chat_resync means events may have been missed and chats should be refetched.",
+		Tags: []string{"Chat"},
+	}, map[string]any{
+		"chat_message":   models.ChatMessage{},
+		"chat_read":      models.ChatReadEvent{},
+		"chat_typing":    models.ChatTypingEvent{},
+		"chat_resync":    models.ChatResyncEvent{},
+		"chat_heartbeat": models.ChatHeartbeatEvent{},
+	}, func(ctx context.Context, input *chatEventsInput, send sse.Sender) {
+		ctx, cancel := context.WithCancel(ctx)
+		defer cancel()
+		go func() {
+			select {
+			case <-input.serverDone:
+				cancel()
+			case <-ctx.Done():
+			}
+		}()
+
+		chatMessageHandler.StreamChatEvents(ctx, input.userID, input.LastEventID, func(id int, data any) error {
+			msg := sse.Message{ID: id, Data: data, Retry: chatEventsRetryMs}
+			if data == nil {
+				msg.Comment = "cursor"
+			}
+			return send(msg)
+		})
+	})
+
+	huma.Register(api, huma.Operation{
+		OperationID:   "send-chat-typing",
+		Method:        http.MethodPost,
+		Path:          "/chats/{user_id}/typing",
+		Description:   "Tell the other user the current user is typing. Clients should send this at most every few seconds while typing; the indicator expires on its own.",
+		Tags:          []string{"Chat"},
+		DefaultStatus: http.StatusNoContent,
+	}, func(ctx context.Context, input *models.SendChatTypingInput) (*models.SendChatTypingOutput, error) {
+		if err := chatMessageHandler.SendTyping(ctx, input.UserID); err != nil {
+			return nil, err
+		}
+		return &models.SendChatTypingOutput{}, nil
+	})
 
 	// Register POST /messages handler.
 	huma.Register(api, huma.Operation{

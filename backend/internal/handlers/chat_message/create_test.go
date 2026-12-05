@@ -10,6 +10,7 @@ import (
 	mocks "inspirate-consulting/internal/data/repo-mocks"
 	"inspirate-consulting/internal/errs"
 	"inspirate-consulting/internal/models"
+	"inspirate-consulting/internal/realtime"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -42,7 +43,7 @@ func TestHandler_CreateChatMessage(t *testing.T) {
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("CreateChatMessage", ctx, senderID, body).Return(expected, nil)
 
-		res, err := NewHandler(mockRepo).CreateChatMessage(ctx, body)
+		res, err := NewHandler(mockRepo, realtime.NewHub()).CreateChatMessage(ctx, body)
 
 		require.NoError(t, err)
 		assert.Equal(t, expected, res)
@@ -52,7 +53,7 @@ func TestHandler_CreateChatMessage(t *testing.T) {
 		t.Parallel()
 
 		mockRepo := mocks.NewChatMessageRepository(t)
-		res, err := NewHandler(mockRepo).CreateChatMessage(ctx, models.CreateChatMessageRequestBody{RecipientID: senderID, Message: "Hi me"})
+		res, err := NewHandler(mockRepo, realtime.NewHub()).CreateChatMessage(ctx, models.CreateChatMessageRequestBody{RecipientID: senderID, Message: "Hi me"})
 
 		assert.Nil(t, res)
 		assertHTTPStatus(t, err, http.StatusBadRequest)
@@ -63,7 +64,7 @@ func TestHandler_CreateChatMessage(t *testing.T) {
 			t.Parallel()
 
 			mockRepo := mocks.NewChatMessageRepository(t)
-			res, err := NewHandler(mockRepo).CreateChatMessage(ctx, models.CreateChatMessageRequestBody{RecipientID: recipientID, Message: message})
+			res, err := NewHandler(mockRepo, realtime.NewHub()).CreateChatMessage(ctx, models.CreateChatMessageRequestBody{RecipientID: recipientID, Message: message})
 
 			assert.Nil(t, res)
 			assertHTTPStatus(t, err, http.StatusBadRequest)
@@ -76,7 +77,7 @@ func TestHandler_CreateChatMessage(t *testing.T) {
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("CreateChatMessage", ctx, senderID, body).Return(nil, errors.New("database error"))
 
-		res, err := NewHandler(mockRepo).CreateChatMessage(ctx, body)
+		res, err := NewHandler(mockRepo, realtime.NewHub()).CreateChatMessage(ctx, body)
 
 		assert.Nil(t, res)
 		assert.EqualError(t, err, "database error")
@@ -90,7 +91,7 @@ func TestHandler_CreateChatMessage(t *testing.T) {
 		mockRepo.On("GetUserRole", studentCtx, recipientID).Return(models.CounselorRole, nil)
 		mockRepo.On("CreateChatMessage", studentCtx, senderID, body).Return(expected, nil)
 
-		res, err := NewHandler(mockRepo).CreateChatMessage(studentCtx, body)
+		res, err := NewHandler(mockRepo, realtime.NewHub()).CreateChatMessage(studentCtx, body)
 
 		require.NoError(t, err)
 		assert.Equal(t, expected, res)
@@ -102,7 +103,7 @@ func TestHandler_CreateChatMessage(t *testing.T) {
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("GetUserRole", studentCtx, recipientID).Return(models.StudentRole, nil)
 
-		res, err := NewHandler(mockRepo).CreateChatMessage(studentCtx, body)
+		res, err := NewHandler(mockRepo, realtime.NewHub()).CreateChatMessage(studentCtx, body)
 
 		assert.Nil(t, res)
 		assertHTTPStatus(t, err, http.StatusForbidden)
@@ -116,7 +117,7 @@ func TestHandler_CreateChatMessage(t *testing.T) {
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("GetUserRole", roleCtx, recipientID).Return(models.StudentRole, nil)
 
-		res, err := NewHandler(mockRepo).CreateChatMessage(roleCtx, body)
+		res, err := NewHandler(mockRepo, realtime.NewHub()).CreateChatMessage(roleCtx, body)
 
 		assert.Nil(t, res)
 		assertHTTPStatus(t, err, http.StatusForbidden)
@@ -128,7 +129,7 @@ func TestHandler_CreateChatMessage(t *testing.T) {
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("GetUserRole", studentCtx, recipientID).Return(models.Role(""), errs.NotFound("user", "id", recipientID))
 
-		res, err := NewHandler(mockRepo).CreateChatMessage(studentCtx, body)
+		res, err := NewHandler(mockRepo, realtime.NewHub()).CreateChatMessage(studentCtx, body)
 
 		assert.Nil(t, res)
 		assertHTTPStatus(t, err, http.StatusNotFound)
@@ -138,7 +139,7 @@ func TestHandler_CreateChatMessage(t *testing.T) {
 		t.Parallel()
 
 		mockRepo := mocks.NewChatMessageRepository(t)
-		res, err := NewHandler(mockRepo).CreateChatMessage(context.Background(), body)
+		res, err := NewHandler(mockRepo, realtime.NewHub()).CreateChatMessage(context.Background(), body)
 
 		assert.Nil(t, res)
 		assertHTTPStatus(t, err, http.StatusUnauthorized)

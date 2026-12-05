@@ -171,6 +171,8 @@ var routeTable = []routeAccess{
 	{http.MethodGet, "/chats/contacts", anyRole, nil},
 	{http.MethodGet, "/chats/{user_id}/messages", anyRole, nil},
 	{http.MethodPost, "/chats/{user_id}/read", anyRole, nil},
+	{http.MethodGet, "/chats/events", anyRole, nil},
+	{http.MethodPost, "/chats/{user_id}/typing", anyRole, nil},
 	{http.MethodPatch, "/messages/{id}", anyRole, nil},
 	{http.MethodPatch, "/messages/{id}/read", anyRole, nil},
 
