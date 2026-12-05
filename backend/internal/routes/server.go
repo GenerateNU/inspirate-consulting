@@ -30,19 +30,16 @@ import (
 )
 
 type App struct {
-	Server    *fiber.App
-	Repo      *data.Repository
-	API       huma.API
-	SQSClient *sqsclient.SQSClient
+	Server *fiber.App
+	Repo   *data.Repository
+	API    huma.API
 }
 
 // Initialize the App union type containing a fiber app and repository.
-func InitApp(config config.Config) (*App, error) {
+func InitApp(config config.Config, sqsClient *sqsclient.SQSClient, accountSQSClient *sqsclient.SQSClient) (*App, error) {
 	ctx := context.Background()
 	repo := postgres.NewRepository(ctx, config.DB)
 	awsRepo := aws.NewRepository(ctx, config.S3)
-	sqsClient := sqsclient.NewSQSConnection(ctx, config.SQS)
-	accountSQSClient := sqsclient.NewAccountSQSConnection(ctx, config.SQS)
 
 	// Assign the AWS repositories to the main repository
 	repo.Video = awsRepo.Video
@@ -61,10 +58,9 @@ func InitApp(config config.Config) (*App, error) {
 		return nil, err
 	}
 	return &App{
-		Server:    app,
-		Repo:      repo,
-		API:       humaAPI,
-		SQSClient: sqsClient,
+		Server: app,
+		Repo:   repo,
+		API:    humaAPI,
 	}, nil
 }
 
