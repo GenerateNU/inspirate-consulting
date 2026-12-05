@@ -24,6 +24,7 @@ services:
       args:
         VITE_API_URL: ${PUBLIC_API_URL:-http://localhost:8080}
         VITE_AGENT_ENABLED: ${AGENT_ENABLED:-false}
+        VITE_SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
     ports:
       - "3000:80"
     restart: unless-stopped
