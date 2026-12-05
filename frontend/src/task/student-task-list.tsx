@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
-
+import { useGetTodoItemStats } from "@/api/endpoints";
 import type { TodoItem } from "../api/models";
 import PageLinks, { type PageLink } from "@/components/page-links";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,18 +20,29 @@ const pageLinks: PageLink[] = [
 // how long a just-completed task stays visible (to finish its animation) before hiding
 const COMPLETE_LINGER_MS = 900;
 
-// PLACEHOLDER: the numbers come from the todo stats endpoint (#221); wire them in once it lands
 function TaskStatCards() {
+  const { data: todoStats } = useGetTodoItemStats();
+  const TODOSTATS = {
+    incomplete: todoStats?.incomplete_count as number,
+    total: todoStats?.total_count as number,
+    due: todoStats?.due_this_week_count as number,
+  };
+
+  const completed = TODOSTATS.total - TODOSTATS.incomplete;
+  const percentageCompleted: number = isNaN((completed / TODOSTATS.total) * 100)
+    ? 0
+    : (completed / TODOSTATS.total) * 100;
+
   return (
     <div className="flex flex-wrap gap-4">
       <TaskStatCard
         label="This Week's Tasks"
-        value="–"
-        valueSuffix="/– Completed"
+        value={completed}
+        valueSuffix={`/${TODOSTATS.total} Completed`}
         progress={0}
-        caption="–% finished"
+        caption={`${percentageCompleted}% finished`}
       />
-      <TaskStatCard label="Applications due this week" value="–" />
+      <TaskStatCard label="Applications due this week" value={TODOSTATS.due} />
     </div>
   );
 }
