@@ -7,9 +7,16 @@ import (
 	"time"
 )
 
-// stub until the SQS integration is built
-func SendToSqs(task models.TaskNotification, notificationType models.NotificationType) error {
-	return nil
+func (j *JobScheduler) SendToSqs(ctx context.Context, task models.TaskNotification, notificationType models.NotificationType) error {
+	notification := &models.QueueEmailNotificationRequestBody{
+		UserEmail: task.Email,
+		Kind:      models.EmailKindTaskReminder,
+		TaskName:  task.TodoDescription,
+		DueDate:   task.Deadline,
+		IsOverdue: notificationType == models.NotificationPastDue,
+	}
+	_, err := j.sqsClient.SendEmailNotification(ctx, notification)
+	return err
 }
 
 func (j *JobScheduler) TaskNotificationsJob() {
@@ -38,12 +45,12 @@ func (j *JobScheduler) TaskNotificationsJob() {
 
 func (j *JobScheduler) notifyTasks(ctx context.Context, tasks []models.TaskNotification, notificationType models.NotificationType) {
 	for _, task := range tasks {
-		if err := SendToSqs(task, notificationType); err != nil {
+		if err := j.SendToSqs(ctx, task, notificationType); err != nil {
 			slog.Error("failed to send task notification to SQS", "task_id", task.TaskID, "error", err)
 			continue
 		}
 
-		input, err := j.repo.NotificationLog.CreateNotificationLog(ctx, &models.CreateNotificationLogInput{
+		_, err := j.repo.NotificationLog.CreateNotificationLog(ctx, &models.CreateNotificationLogInput{
 			UserID:           task.UserID,
 			TaskID:           task.TaskID,
 			NotificationType: notificationType,
@@ -51,11 +58,6 @@ func (j *JobScheduler) notifyTasks(ctx context.Context, tasks []models.TaskNotif
 		})
 		if err != nil {
 			slog.Error("failed to create notification log", "task_id", task.TaskID, "error", err)
-		}
-
-		err = SendToSqs(task, input.NotificationType)
-		if err != nil {
-			slog.Error("failed to send to sqs")
 		}
 	}
 }
