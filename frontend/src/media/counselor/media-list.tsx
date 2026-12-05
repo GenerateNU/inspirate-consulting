@@ -118,7 +118,6 @@ export default function CounselorMediaList() {
         error={deleteMedia.error}
         errorPrefix="Couldn't delete this module"
         confirmLabel="Delete Module"
-        pendingLabel="Deleting..."
         pending={deleteMedia.isPending}
         onConfirm={confirmDelete}
       />

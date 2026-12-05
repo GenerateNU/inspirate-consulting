@@ -165,7 +165,6 @@ export default function EssayPromptsPanel({
         title="Are you sure you want to delete this prompt?"
         description={`${pendingDelete?.name ?? "This prompt"} will be deleted. Once deleted, this cannot be recovered.`}
         confirmLabel="Delete Prompt"
-        pendingLabel="Deleting..."
         pending={deletePrompt.isPending}
         error={deletePrompt.error}
         errorPrefix="Couldn't delete this prompt"

@@ -126,9 +126,9 @@ export default function ActivityForm({
             type="submit"
             form={FORM_ID}
             className={edit.primaryButton}
-            disabled={isPending}
+            loading={isPending}
           >
-            {isPending ? "Saving..." : submitLabel}
+            {submitLabel}
           </Button>
         }
       />

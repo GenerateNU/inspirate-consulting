@@ -164,7 +164,6 @@ export default function EditTaskForm() {
       heading="Edit Task"
       initialValues={initialValues}
       submitLabel="Save task"
-      pendingLabel="Saving..."
       isPending={save.isPending}
       error={save.error}
       assigneeReadOnly

@@ -4,6 +4,7 @@ import {
   useUpdateNotificationPreferences,
 } from "../api/endpoints";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { Button } from "@/components/ui/button";
 
 export default function UpdateNotificationPreferences() {
   const {
@@ -133,9 +134,9 @@ export default function UpdateNotificationPreferences() {
           </label>
         </div>
 
-        <button type="submit" disabled={update.isPending}>
-          {update.isPending ? "Saving..." : "Save Preferences"}
-        </button>
+        <Button type="submit" loading={update.isPending}>
+          Save Preferences
+        </Button>
       </form>
       {status && <p>{status}</p>}
       <ErrorMessage error={update.error} prefix="Couldn't save preferences" />

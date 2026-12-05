@@ -171,8 +171,8 @@ export default function CreateUser() {
             )}
           </CardContent>
           <CardFooter className="mt-4 flex flex-col items-stretch gap-2">
-            <Button type="submit" disabled={isPending}>
-              {isPending ? "Creating User..." : "Create User"}
+            <Button type="submit" loading={isPending}>
+              Create User
             </Button>
             {status && !tempPassword && (
               <p className="text-sm text-muted-foreground">{status}</p>

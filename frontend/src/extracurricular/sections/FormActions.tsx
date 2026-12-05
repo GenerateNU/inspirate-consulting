@@ -61,7 +61,6 @@ export function FormActions({
         title={`Are you sure you want to delete this ${itemLabel.toLowerCase()}?`}
         description="Once deleted, this cannot be recovered."
         confirmLabel={`Delete ${itemLabel}`}
-        pendingLabel="Deleting..."
         pending={busy}
         onConfirm={() =>
           void onConfirmDelete().finally(() => setConfirming(false))

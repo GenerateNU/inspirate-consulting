@@ -42,7 +42,6 @@ interface TaskFormProps {
   heading: string;
   initialValues: TaskFormValues;
   submitLabel: string;
-  pendingLabel: string;
   isPending: boolean;
   error: unknown;
   // editing a task: who it's assigned to can't change
@@ -79,7 +78,6 @@ export default function TaskForm({
   heading,
   initialValues,
   submitLabel,
-  pendingLabel,
   isPending,
   error,
   assigneeReadOnly = false,
@@ -247,10 +245,11 @@ export default function TaskForm({
                 <Button
                   type="submit"
                   size="sm"
+                  loading={isPending}
                   disabled={!canSubmit}
                   className="h-7 rounded-md bg-dark-green px-5 font-host text-xs font-normal text-white hover:bg-forest"
                 >
-                  {isPending ? pendingLabel : submitLabel}
+                  {submitLabel}
                 </Button>
               </div>
               {missing.length > 0 && (

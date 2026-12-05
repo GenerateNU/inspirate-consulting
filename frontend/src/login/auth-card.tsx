@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 interface AuthCardProps {
   title: string;
@@ -21,18 +22,29 @@ export function AuthCard({ title, children }: AuthCardProps) {
   );
 }
 
-export function AuthButton({ className, ...props }: ComponentProps<"button">) {
+export function AuthButton({
+  className,
+  loading = false,
+  disabled,
+  children,
+  ...props
+}: ComponentProps<"button"> & { loading?: boolean }) {
   return (
     <button
       data-slot="auth-button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cn(
-        "flex h-9 w-full items-center justify-center rounded-lg bg-dark-green px-6 py-2 font-host text-sm leading-5 text-off-white outline-none",
+        "flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-dark-green px-6 py-2 font-host text-sm leading-5 text-off-white outline-none",
         "hover:bg-dark-green/90 focus-visible:ring-[3px] focus-visible:ring-dark-green/30",
         "disabled:cursor-not-allowed disabled:opacity-60",
         className,
       )}
       {...props}
-    />
+    >
+      {loading && <Spinner />}
+      {children}
+    </button>
   );
 }
 
