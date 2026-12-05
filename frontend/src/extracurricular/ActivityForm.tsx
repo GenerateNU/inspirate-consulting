@@ -20,12 +20,7 @@ import {
   wordCount,
   type ActivityFormValues,
 } from "./ExtracurricularShared";
-import {
-  ActivityHeader,
-  RequiredLabel,
-  SectionCard,
-  Toggle,
-} from "./sections";
+import { ActivityHeader, RequiredLabel, SectionCard, Toggle } from "./sections";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useLeaveGuard } from "@/profile/use-leave-guard";
@@ -292,7 +287,7 @@ export default function ActivityForm({
                 className={cn(edit.input, !values.end_date && edit.emptyDate)}
                 value={values.end_date}
                 onChange={(e) => update({ end_date: e.target.value })}
-                aria-invalid={(endsBeforeStart || endInFuture) || undefined}
+                aria-invalid={endsBeforeStart || endInFuture || undefined}
               />
             </Field>
           </div>
