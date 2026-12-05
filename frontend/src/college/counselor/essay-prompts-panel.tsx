@@ -1,4 +1,5 @@
 import { ErrorMessage } from "@/components/ui/error-message";
+import { RowListSkeleton } from "@/components/loading-skeletons";
 import { useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 
@@ -109,7 +110,7 @@ export default function EssayPromptsPanel({
   return (
     <>
       {promptsQuery.isLoading ? (
-        <p className="font-host text-sm">Loading...</p>
+        <RowListSkeleton label="Loading essay prompts" />
       ) : promptsQuery.error ? (
         <ErrorMessage
           variant="banner"
@@ -165,7 +166,6 @@ export default function EssayPromptsPanel({
         title="Are you sure you want to delete this prompt?"
         description={`${pendingDelete?.name ?? "This prompt"} will be deleted. Once deleted, this cannot be recovered.`}
         confirmLabel="Delete Prompt"
-        pendingLabel="Deleting..."
         pending={deletePrompt.isPending}
         error={deletePrompt.error}
         errorPrefix="Couldn't delete this prompt"

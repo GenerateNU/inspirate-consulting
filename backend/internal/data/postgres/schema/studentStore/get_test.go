@@ -30,6 +30,7 @@ func TestGetStudent(t *testing.T) {
 	major := "Data Science"
 	minor := "Business Administration"
 	geography := "Northeast"
+	campusSetting := "Suburbs"
 
 	created := createTestStudent(t, db, models.Student{
 		UserID:                createTestUser(t, db, "Findable Student"),
@@ -44,6 +45,7 @@ func TestGetStudent(t *testing.T) {
 		IntendedMajor:         &major,
 		IntendedMinor:         &minor,
 		GeographicPreferences: &geography,
+		CampusSetting:         &campusSetting,
 	})
 
 	fetched, err := repo.GetStudent(ctx, created.ID)
@@ -89,6 +91,9 @@ func TestGetStudent(t *testing.T) {
 	}
 	if fetched.GeographicPreferences == nil || *fetched.GeographicPreferences != geography {
 		t.Errorf("expected GeographicPreferences %q, got %v", geography, fetched.GeographicPreferences)
+	}
+	if fetched.CampusSetting == nil || *fetched.CampusSetting != campusSetting {
+		t.Errorf("expected CampusSetting %q, got %v", campusSetting, fetched.CampusSetting)
 	}
 }
 
@@ -136,6 +141,9 @@ func TestGetStudent_NullableFields(t *testing.T) {
 	}
 	if fetched.GeographicPreferences != nil {
 		t.Errorf("expected nil GeographicPreferences, got %q", *fetched.GeographicPreferences)
+	}
+	if fetched.CampusSetting != nil {
+		t.Errorf("expected nil CampusSetting, got %q", *fetched.CampusSetting)
 	}
 	if fetched.ReviewBalance != 0 {
 		t.Errorf("expected ReviewBalance 0, got %d", fetched.ReviewBalance)

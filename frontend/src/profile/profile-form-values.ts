@@ -16,6 +16,7 @@ export interface ProfileValues {
   intendedMajor: string;
   intendedMinor: string;
   region: string;
+  campusSetting: string;
   customLink: string;
   expiresAt: string;
 }
@@ -69,6 +70,7 @@ export const toProfileValues = (
   intendedMajor: student?.intended_major ?? "",
   intendedMinor: student?.intended_minor ?? "",
   region: student?.geographic_preferences ?? "",
+  campusSetting: student?.campus_setting ?? "",
   customLink: counselor?.custom_link ?? "",
   expiresAt: toDateInput(counselor?.expires_at),
 });
@@ -152,6 +154,7 @@ const toStudentBody = (values: ProfileValues): UpdateStudentBody => ({
   intended_major: values.intendedMajor.trim(),
   intended_minor: values.intendedMinor.trim(),
   geographic_preferences: values.region,
+  campus_setting: values.campusSetting.trim(),
 });
 
 export function studentChanges(

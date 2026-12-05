@@ -77,8 +77,8 @@ export default function ForgotPassword() {
           </Link>
         </div>
         <div className="flex flex-col gap-[18px]">
-          <AuthButton type="submit" disabled={isPending}>
-            {isPending ? "Sending..." : "Send Temporary Password"}
+          <AuthButton type="submit" loading={isPending}>
+            Send Temporary Password
           </AuthButton>
           <ErrorMessage
             prefix="Couldn't send a temporary password"

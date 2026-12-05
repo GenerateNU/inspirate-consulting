@@ -185,3 +185,37 @@ func TestListStudents_LastPage(t *testing.T) {
 	}
 	equalNames(t, []string{"Joanna Smith"}, listedNames(page2))
 }
+
+// each listed student carries their campus setting, null when they haven't picked one
+func TestListStudents_CampusSetting(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	repo, db := setupTestRepo(t)
+	ctx := context.Background()
+
+	_, counselorID := createNamedTestCounselor(t, db, "Campus Counselor")
+	rural := "Rural"
+	createTestStudent(t, db, models.Student{
+		UserID:         createTestUser(t, db, "Anna Lee"),
+		GraduationYear: ptr(2028),
+		CounselorID:    &counselorID,
+		CampusSetting:  &rural,
+	})
+	createAssignedTestStudent(t, db, "Ben Cho", counselorID)
+
+	rows, err := repo.ListStudents(ctx, nil, nil, 5, nameSearchThreshold, &counselorID)
+	if err != nil {
+		t.Fatalf("ListStudents failed: %v", err)
+	}
+	equalNames(t, []string{"Anna Lee", "Ben Cho"}, listedNames(rows))
+
+	if rows[0].CampusSetting == nil || *rows[0].CampusSetting != rural {
+		t.Errorf("expected CampusSetting %q, got %v", rural, rows[0].CampusSetting)
+	}
+	if rows[1].CampusSetting != nil {
+		t.Errorf("expected nil CampusSetting, got %q", *rows[1].CampusSetting)
+	}
+}

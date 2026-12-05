@@ -348,10 +348,10 @@ function StudentTaskRows({ studentId }: { studentId: string }) {
           type="button"
           variant="outline"
           onClick={() => void loadMore()}
-          disabled={isLoadingMore}
+          loading={isLoadingMore}
           className={cn(outlineButtonClassName, "self-start")}
         >
-          {isLoadingMore ? "Loading..." : "Load more"}
+          Load more
         </Button>
       )}
 
@@ -363,7 +363,6 @@ function StudentTaskRows({ studentId }: { studentId: string }) {
         error={deleteTask.error}
         errorPrefix="Couldn't delete the task"
         confirmLabel="Delete"
-        pendingLabel="Deleting..."
         pending={deleteTask.isPending}
         onConfirm={confirmDelete}
       />

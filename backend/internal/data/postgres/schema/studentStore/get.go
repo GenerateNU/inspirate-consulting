@@ -29,7 +29,7 @@ func (r *StudentRepository) GetStudent(ctx context.Context, id uuid.UUID) (*mode
 	).Scan(&Student.ID, &Student.UserID, &Student.GraduationYear, &Student.Organization, &Student.GPA,
 		&Student.ReviewBalance, &Student.CounselorID, &Student.Interest,
 		&Student.HighSchool, &Student.StandardizedTestScore, &Student.IntendedMajor,
-		&Student.IntendedMinor, &Student.GeographicPreferences, &replenishedAt)
+		&Student.IntendedMinor, &Student.GeographicPreferences, &Student.CampusSetting, &replenishedAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, errs.NotFound("student", "id", id.String())

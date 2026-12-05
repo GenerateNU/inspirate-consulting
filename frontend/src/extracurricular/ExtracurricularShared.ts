@@ -35,6 +35,16 @@ export const statusLabel = (value: string) =>
 export const toDateInput = (value?: string | null) =>
   value ? value.slice(0, 10) : "";
 
+// Today as yyyy-MM-dd in the user's local timezone, for capping date inputs
+// that can't be in the future (e.g. when an activity started or an
+// achievement happened).
+export const todayDateInput = () => {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+};
+
 export function dateRangeLabel(item: Extracurricular) {
   const start = item.start_date?.slice(0, 4);
   if (!start) return "";

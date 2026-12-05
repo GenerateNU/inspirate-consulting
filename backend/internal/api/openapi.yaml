@@ -1023,6 +1023,10 @@ components:
           format: uri
           readOnly: true
           type: string
+        campus_setting:
+          description: preferred campus setting, such as City or Rural, or the student's own words
+          maxLength: 200
+          type: string
         email:
           description: email of user for supabase signup
           type: string
@@ -2614,6 +2618,11 @@ components:
           format: uri
           readOnly: true
           type: string
+        campus_setting:
+          description: Preferred campus setting, such as City or Rural, or the student's own words
+          type:
+            - string
+            - "null"
         counselor_id:
           type: string
         geographic_preferences:
@@ -2678,10 +2687,15 @@ components:
         - intended_major
         - intended_minor
         - geographic_preferences
+        - campus_setting
       type: object
     StudentListItem:
       additionalProperties: false
       properties:
+        campus_setting:
+          type:
+            - string
+            - "null"
         counselor_id:
           type: string
         gpa:
@@ -2721,6 +2735,7 @@ components:
         - gpa
         - review_balance
         - counselor_id
+        - campus_setting
       type: object
     TodoItem:
       additionalProperties: false
@@ -3282,6 +3297,10 @@ components:
             - http://localhost:8080/schemas/UpdateStudentBody.json
           format: uri
           readOnly: true
+          type: string
+        campus_setting:
+          description: Preferred campus setting, such as City or Rural, or the student's own words
+          maxLength: 200
           type: string
         geographic_preferences:
           description: Geographic preferences for colleges

@@ -9,6 +9,11 @@
 export interface Student {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
+  /**
+     * Preferred campus setting, such as City or Rural, or the student's own words
+     * @nullable
+     */
+  campus_setting: string | null;
   counselor_id: string;
   /** @nullable */
   geographic_preferences: string | null;

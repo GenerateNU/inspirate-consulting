@@ -17,6 +17,8 @@ import {
 } from "./todoShared";
 import { useTaskFilterParams, useTodoPages } from "./useTodoList";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { Button } from "@/components/ui/button";
+import { RowListSkeleton } from "@/components/loading-skeletons";
 
 const SORT_LABELS: Record<GetTodoItemsSortBy, string> = {
   created_at: "Date created",
@@ -167,7 +169,7 @@ export default function TaskList() {
         </select>
       </div>
 
-      {isLoading && <p>Loading...</p>}
+      {isLoading && <RowListSkeleton label="Loading tasks" />}
       <ErrorMessage
         variant="banner"
         title="Couldn't load tasks"
@@ -188,9 +190,14 @@ export default function TaskList() {
         ))}
       </ul>
       {hasMore && (
-        <button onClick={loadMore} disabled={isLoadingMore}>
-          {isLoadingMore ? "Loading..." : "Load more"}
-        </button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => void loadMore()}
+          loading={isLoadingMore}
+        >
+          Load more
+        </Button>
       )}
     </div>
   );
