@@ -9,6 +9,7 @@ import {
   type LinkType,
 } from "./todoShared";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { Button } from "@/components/ui/button";
 
 export default function CreateTask() {
   const [title, setTitle] = useState("");
@@ -127,9 +128,9 @@ export default function CreateTask() {
             </select>
           )}
         </div>
-        <button type="submit" disabled={isPending}>
-          {isPending ? "Creating Task..." : "Create Task"}
-        </button>
+        <Button type="submit" loading={isPending}>
+          Create Task
+        </Button>
       </form>
       {status && <p>{status}</p>}
       <ErrorMessage error={error} prefix="Couldn't create task" />

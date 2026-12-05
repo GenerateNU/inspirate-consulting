@@ -3,6 +3,7 @@ import { AlertDialog } from "radix-ui";
 import { XIcon } from "lucide-react";
 import { cn } from "cn";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { Spinner } from "@/components/ui/spinner";
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -10,8 +11,6 @@ type ConfirmDialogProps = {
   title: ReactNode;
   description?: ReactNode;
   confirmLabel: string;
-  // Shown on the confirm button while `pending`, e.g. "Deleting...".
-  pendingLabel?: string;
   cancelLabel?: string;
   // "destructive" (red) for deletes and other irreversible actions.
   variant?: "destructive" | "default";
@@ -40,7 +39,6 @@ type ConfirmDialogProps = {
  *   title="Are you sure you want to delete this note?"
  *   description="Once deleted, this cannot be recovered."
  *   confirmLabel="Delete Note"
- *   pendingLabel="Deleting..."
  *   pending={isDeleting}
  *   onConfirm={handleDelete}
  * />
@@ -51,7 +49,6 @@ function ConfirmDialog({
   title,
   description,
   confirmLabel,
-  pendingLabel,
   cancelLabel = "Cancel",
   variant = "destructive",
   pending = false,
@@ -119,14 +116,16 @@ function ConfirmDialog({
                 type="button"
                 onClick={onConfirm}
                 disabled={pending || confirmDisabled}
+                aria-busy={pending || undefined}
                 className={cn(
-                  "flex-1 rounded-lg border px-4 py-2 text-xs text-white shadow-[0px_2px_4px_rgba(0,0,0,0.16)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50",
+                  "flex flex-1 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-xs text-white shadow-[0px_2px_4px_rgba(0,0,0,0.16)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50",
                   variant === "destructive"
                     ? "border-[#c78a86] bg-[#a6261f] hover:bg-[#a6261f]/90"
                     : "border-transparent bg-[#19664c] hover:bg-[#19664c]/90",
                 )}
               >
-                {pending && pendingLabel ? pendingLabel : confirmLabel}
+                {pending && <Spinner />}
+                {confirmLabel}
               </button>
             </div>
           </div>

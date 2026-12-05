@@ -229,8 +229,8 @@ function ProfileDetails({ studentID }: { studentID: string }) {
           <TextField label="Intended Major" value={major} onChange={setMajor} />
         </div>
         <div className="flex flex-col gap-[18px]">
-          <AuthButton type="submit" disabled={isPending}>
-            {isPending ? "Saving..." : "Continue"}
+          <AuthButton type="submit" loading={isPending}>
+            Continue
           </AuthButton>
           <ErrorMessage prefix="Couldn't save your profile" error={error} />
         </div>

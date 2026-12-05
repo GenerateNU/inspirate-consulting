@@ -142,10 +142,10 @@ export default function CounselorExtracurricularsOverview() {
             type="button"
             variant="outline"
             className="self-center"
-            disabled={isLoadingMore}
+            loading={isLoadingMore}
             onClick={() => void loadMore()}
           >
-            {isLoadingMore ? "Loading..." : "Load more"}
+            Load more
           </Button>
         )}
       </div>

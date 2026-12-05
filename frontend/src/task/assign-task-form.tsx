@@ -99,7 +99,6 @@ export default function AssignTaskForm() {
       heading="Create Task"
       initialValues={initialValues}
       submitLabel="Assign task"
-      pendingLabel="Assigning..."
       isPending={createOne.isPending || createBulk.isPending}
       error={createOne.error ?? createBulk.error}
       onSubmit={handleSubmit}

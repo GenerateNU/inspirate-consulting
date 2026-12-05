@@ -103,7 +103,6 @@ export default function Extracurriculars() {
         error={deleteItem.error}
         errorPrefix="Couldn't delete this extracurricular"
         confirmLabel="Delete Extracurricular"
-        pendingLabel="Deleting..."
         pending={deleteItem.isPending}
         onConfirm={confirmDelete}
       />
