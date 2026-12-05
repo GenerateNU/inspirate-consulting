@@ -35,7 +35,7 @@ interface ConversationProps {
   currentUserId: string | null;
   otherUserId: string;
   otherUserName: string;
-  // the live event stream is up, so there's no need to poll
+  nameLoading: boolean;
   live: boolean;
   otherUserTyping: boolean;
 }
@@ -44,6 +44,7 @@ export default function Conversation({
   currentUserId,
   otherUserId,
   otherUserName,
+  nameLoading,
   live,
   otherUserTyping,
 }: ConversationProps) {
@@ -150,14 +151,20 @@ export default function Conversation({
             <ArrowLeft className="size-5" />
           </Link>
         </Button>
-        <UserAvatar
-          name={otherUserName}
-          className="size-12"
-          fallbackClassName="bg-mist text-sm text-neutral-600"
-        />
-        <h2 className="truncate text-2xl font-semibold">
-          {otherUserName || " "}
-        </h2>
+        {nameLoading ? (
+          <HeaderSkeleton />
+        ) : (
+          <>
+            <UserAvatar
+              name={otherUserName}
+              className="size-12"
+              fallbackClassName="bg-mist text-sm text-neutral-600"
+            />
+            <h2 className="truncate text-2xl font-semibold">
+              {otherUserName || " "}
+            </h2>
+          </>
+        )}
       </header>
 
       <div
@@ -176,9 +183,7 @@ export default function Conversation({
               onRetry={messagesQuery.refetch}
             />
             {messagesQuery.isSuccess && messages.length === 0 && (
-              <p className="text-center text-sm text-neutral-500">
-                No messages yet. Say hello!
-              </p>
+              <ConversationStart name={otherUserName} />
             )}
 
             {timeline.map((item) =>
@@ -221,6 +226,53 @@ export default function Conversation({
           scrollToBottom();
         }}
       />
+    </div>
+  );
+}
+
+// Stands in for a whole conversation while we work out which one to open.
+export function ConversationSkeleton() {
+  return (
+    <div aria-busy className="flex min-h-0 flex-1 flex-col">
+      <header className="flex items-center gap-4 border-b border-neutral-300 px-6 py-5 md:px-10">
+        <HeaderSkeleton />
+      </header>
+      <div className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden px-6 py-6 md:px-10">
+        <MessagesSkeleton rows={5} />
+      </div>
+      <div className="px-6 pt-2 pb-6 md:px-10">
+        <Skeleton className="h-16 w-full rounded-xl bg-neutral-200" />
+      </div>
+    </div>
+  );
+}
+
+function HeaderSkeleton() {
+  return (
+    <div aria-label="Loading conversation" className="flex items-center gap-4">
+      <Skeleton className="size-12 rounded-full bg-neutral-200" />
+      <Skeleton className="h-7 w-48 bg-neutral-200" />
+    </div>
+  );
+}
+
+// Shown in place of history when two people haven't talked yet.
+function ConversationStart({ name }: { name: string }) {
+  return (
+    <div className="flex flex-col items-center py-10 text-center">
+      <UserAvatar
+        name={name}
+        className="size-16"
+        fallbackClassName="bg-mist text-lg text-neutral-600"
+      />
+      <p className="mt-4 text-lg font-semibold text-neutral-900">
+        {name || "New conversation"}
+      </p>
+      <p className="mt-1 max-w-sm text-sm text-neutral-500">
+        {name
+          ? `This is the start of your conversation with ${name}. Say hello!`
+          : "This is the start of your conversation. Say hello!"}
+      </p>
     </div>
   );
 }
@@ -400,6 +452,7 @@ function Composer({
       onChange={handleChange}
       onSend={send}
       canSend={canSend}
+      sending={createMessage.isPending}
       placeholder="Your message..."
       inputLabel="Message"
       sendLabel="Send message"

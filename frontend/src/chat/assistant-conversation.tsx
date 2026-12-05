@@ -150,6 +150,7 @@ function Composer({
       onChange={setText}
       onSend={send}
       canSend={canSend}
+      sending={isPending}
       placeholder="Ask the assistant..."
       inputLabel="Question"
       sendLabel="Ask"
