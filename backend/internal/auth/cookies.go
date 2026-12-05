@@ -1,6 +1,8 @@
 package auth
 
 import (
+	"context"
+	"io"
 	"net/http"
 	"strings"
 
@@ -24,6 +26,18 @@ func (c setCookieContext) AppendHeader(name string, value string) {
 
 func (c setCookieContext) Unwrap() huma.Context {
 	return c.humaContext
+}
+
+func (c setCookieContext) WithContext(ctx context.Context) huma.Context {
+	return setCookieContext{huma.WithContext(c.humaContext, ctx)}
+}
+
+func (c setCookieContext) StreamBody(fn func(io.Writer)) {
+	if s, ok := c.humaContext.(interface{ StreamBody(func(io.Writer)) }); ok {
+		s.StreamBody(fn)
+		return
+	}
+	fn(c.humaContext.BodyWriter())
 }
 
 func SetCookieMiddleware(ctx huma.Context, next func(huma.Context)) {

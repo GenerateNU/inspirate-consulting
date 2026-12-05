@@ -522,6 +522,90 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       > => {
       return useMutation(getMarkChatReadMutationOptions(options), queryClient);
     }
+    export const getSendChatTypingUrl = (userId: string,) => {
+
+
+
+
+  return `/api/chats/${userId}/typing`
+}
+
+/**
+ * Tell the other user the current user is typing. Clients should send this at most every few seconds while typing; the indicator expires on its own.
+ */
+export const sendChatTyping = async (userId: string, options?: RequestInit): Promise<void> => {
+
+  const res = await fetch(getSendChatTypingUrl(userId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: void, status?: number} = new globalThis.Error();
+    const data : void = body ? JSON.parse(body) : {}
+    err.info = data;
+    err.status = res.status;
+    throw err;
+  }
+  const data: void = body ? JSON.parse(body) : undefined
+  return data
+}
+
+
+
+
+
+export const getSendChatTypingMutationKey = () => ['sendChatTyping'] as const;
+
+export const getSendChatTypingMutationOptions = <TError = globalThis.Error & { info?: ErrorModel; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendChatTyping>>, TError,SendChatTypingMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof sendChatTyping>>, TError,SendChatTypingMutationVariables, TContext> => {
+
+const mutationKey = getSendChatTypingMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendChatTyping>>, SendChatTypingMutationVariables> = (props) => {
+          const {userId} = props ?? {};
+
+          return  sendChatTyping(userId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendChatTypingMutationResult = NonNullable<Awaited<ReturnType<typeof sendChatTyping>>>
+
+    export type SendChatTypingMutationError = globalThis.Error & { info?: ErrorModel; status?: number }
+    export type SendChatTypingMutationVariables = {userId: string}
+
+    export const useSendChatTyping = <TError = globalThis.Error & { info?: ErrorModel; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendChatTyping>>, TError,SendChatTypingMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof sendChatTyping>>,
+        TError,
+        SendChatTypingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSendChatTypingMutationOptions(options), queryClient);
+    }
     export const getCreateChatMessageUrl = () => {
 
 

@@ -1,4 +1,11 @@
-import type { ChatMessage } from "../api/models";
+import { flushSync } from "react-dom";
+import {
+  notifyManager,
+  type InfiniteData,
+  type QueryClient,
+} from "@tanstack/react-query";
+import { getListChatMessagesQueryKey } from "../api/endpoints";
+import type { ChatMessage, ChatMessagePage } from "../api/models";
 
 export const POLL_INTERVAL_MS = 5000;
 
@@ -12,6 +19,54 @@ export const ASSISTANT_CHAT_ID = "assistant";
 const GROUP_GAP_MS = 5 * 60 * 1000;
 // A gap this long (or a new day) starts a new section with a timestamp header.
 const SECTION_GAP_MS = 60 * 60 * 1000;
+
+// The open conversation's paged history.
+export const getConversationQueryKey = (otherUserId: string) => [
+  ...getListChatMessagesQueryKey(otherUserId),
+  "infinite",
+];
+
+/**
+ * Writes a new or edited message straight into the open conversation, without
+ * waiting for a refetch, then runs `andThen` in the same frame the message
+ * shows. That lets the typing indicator or the composer text give way to the
+ * message in one step, rather than one frame apart.
+ */
+export function showMessage(
+  queryClient: QueryClient,
+  otherUserId: string,
+  message: ChatMessage,
+  andThen: () => void,
+) {
+  notifyManager.batch(() => {
+    queryClient.setQueryData<InfiniteData<ChatMessagePage>>(
+      getConversationQueryKey(otherUserId),
+      (data) => {
+        if (!data) return data;
+        let found = false;
+        const pages = data.pages.map((page) => ({
+          ...page,
+          messages:
+            page.messages?.map((m) => {
+              if (m.id !== message.id) return m;
+              found = true;
+              return message;
+            }) ?? null,
+        }));
+        if (!found && pages[0]) {
+          pages[0] = {
+            ...pages[0],
+            messages: [message, ...(pages[0].messages ?? [])],
+          };
+        }
+        return { ...data, pages };
+      },
+    );
+    // Queued behind the cache's own notifications, and flushed synchronously
+    // so React renders both together.
+    notifyManager.schedule(() => flushSync(andThen));
+  });
+}
 
 export interface MessageGroup {
   senderId: string;

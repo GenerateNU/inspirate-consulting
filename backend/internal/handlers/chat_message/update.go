@@ -20,7 +20,12 @@ func (h *Handler) EditChatMessage(ctx context.Context, id uuid.UUID, message str
 		return nil, errs.BadRequest("message cannot be blank")
 	}
 
-	return h.ChatMessageRepository.EditChatMessage(ctx, id, userID, message)
+	edited, err := h.ChatMessageRepository.EditChatMessage(ctx, id, userID, message)
+	if err != nil {
+		return nil, err
+	}
+	h.Events.Publish(*edited, edited.SenderID, edited.RecipientID)
+	return edited, nil
 }
 
 func (h *Handler) UpdateChatMessageReadAt(ctx context.Context, id uuid.UUID, read bool) (*models.ChatMessage, error) {
@@ -35,7 +40,12 @@ func (h *Handler) UpdateChatMessageReadAt(ctx context.Context, id uuid.UUID, rea
 		readAt = &now
 	}
 
-	return h.ChatMessageRepository.UpdateChatMessageReadAt(ctx, id, userID, readAt)
+	updated, err := h.ChatMessageRepository.UpdateChatMessageReadAt(ctx, id, userID, readAt)
+	if err != nil {
+		return nil, err
+	}
+	h.Events.Publish(*updated, updated.SenderID, updated.RecipientID)
+	return updated, nil
 }
 
 func (h *Handler) MarkChatRead(ctx context.Context, otherUserID uuid.UUID) error {
@@ -44,5 +54,9 @@ func (h *Handler) MarkChatRead(ctx context.Context, otherUserID uuid.UUID) error
 		return err
 	}
 
-	return h.ChatMessageRepository.MarkChatRead(ctx, userID, otherUserID)
+	if err := h.ChatMessageRepository.MarkChatRead(ctx, userID, otherUserID); err != nil {
+		return err
+	}
+	h.Events.Publish(models.ChatReadEvent{ReaderID: userID, OtherUserID: otherUserID}, userID, otherUserID)
+	return nil
 }

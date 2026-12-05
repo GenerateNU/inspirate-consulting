@@ -11,6 +11,7 @@ import {
   ASSISTANT_CHAT_ID,
   POLL_INTERVAL_MS,
 } from "./chat-utils";
+import { useChatEvents } from "./use-chat-events";
 
 export default function Chats() {
   const { userId } = useParams();
@@ -20,8 +21,11 @@ export default function Chats() {
   const showAssistant = AGENT_ENABLED && isCounselor;
   const isAssistant = userId === ASSISTANT_CHAT_ID;
 
+  const { live, typingUserIds } = useChatEvents(currentUserId);
+
+  // Live events refresh the list; poll only while the stream is down.
   const chatsQuery = useListChats({
-    query: { refetchInterval: POLL_INTERVAL_MS },
+    query: { refetchInterval: live ? false : POLL_INTERVAL_MS },
   });
   const chats = chatsQuery.data ?? [];
   const selected = chats.find((c) => c.other_user_id === userId);
@@ -57,6 +61,7 @@ export default function Chats() {
           currentUserId={currentUserId}
           isCounselor={isCounselor}
           showAssistant={showAssistant}
+          typingUserIds={typingUserIds}
           isLoading={chatsQuery.isLoading}
           error={chatsQuery.error}
           onRetry={chatsQuery.refetch}
@@ -77,6 +82,8 @@ export default function Chats() {
             currentUserId={currentUserId}
             otherUserId={userId}
             otherUserName={otherUserName}
+            live={live}
+            otherUserTyping={typingUserIds.has(userId)}
           />
         ) : (
           <div className="flex flex-1 items-center justify-center text-neutral-500">
