@@ -61,6 +61,7 @@ func (r *UserRepository) CreateUser(ctx context.Context, user models.CreateUserI
 			user.Body.GPA,
 			user.Body.Interest,
 			user.Body.CampusSetting,
+			user.Body.WeightedGPA,
 		)
 		if err != nil {
 			return nil, err
