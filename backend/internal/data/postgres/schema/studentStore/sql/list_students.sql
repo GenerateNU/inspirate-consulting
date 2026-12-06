@@ -1,4 +1,4 @@
-SELECT s.id, s.user_id, u.name, u.pfp_key, s.graduation_year, s.organization, s.gpa, s.weighted_gpa, s.review_balance, s.counselor_id, s.campus_setting
+SELECT s.id, s.user_id, u.name, u.pfp_key, s.graduation_year, s.organization, s.gpa, s.review_balance, s.counselor_id, s.campus_setting
 FROM public.student AS s
 JOIN public.users AS u
 ON s.user_id = u.id

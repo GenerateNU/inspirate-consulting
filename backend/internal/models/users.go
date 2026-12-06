@@ -31,7 +31,6 @@ type Student struct {
 	Interest              *string    `json:"student_interest"`
 	Organization          *string    `json:"organization"`
 	GPA                   *float64   `json:"gpa"`
-	WeightedGPA           *float64   `json:"weighted_gpa"`
 	ReviewBalance         int        `json:"review_balance"`
 	NextReviewReplenishAt *time.Time `json:"next_review_replenish_at,omitempty"`
 	CounselorID           *uuid.UUID `json:"counselor_id"`
@@ -59,7 +58,6 @@ type CreateUserInput struct {
 		// student profile fields, only used when role is student
 		GraduationYear *int     `json:"graduation_year,omitempty" required:"false" minimum:"2000" maximum:"2100" doc:"year the student graduates high school; optional, the student can add it later"`
 		GPA            *float64 `json:"gpa,omitempty" required:"false" minimum:"0" maximum:"4" doc:"unweighted gpa of the student (0 to 4); optional, the student can add it later"`
-		WeightedGPA    *float64 `json:"weighted_gpa,omitempty" required:"false" minimum:"0" maximum:"5" doc:"weighted gpa of the student (0 to 5); optional, the student can add it later"`
 		Organization   *string  `json:"organization,omitempty" required:"false" doc:"organization of the student"`
 		Interest       *string  `json:"student_interest,omitempty" required:"false" doc:"interest of the student"`
 		CampusSetting  *string  `json:"campus_setting,omitempty" required:"false" maxLength:"200" doc:"preferred campus setting, such as City or Rural, or the student's own words"`
@@ -130,7 +128,6 @@ type StudentListItem struct {
 	GraduationYear *int       `json:"graduation_year"`
 	Organization   *string    `json:"organization"`
 	GPA            *float64   `json:"gpa"`
-	WeightedGPA    *float64   `json:"weighted_gpa"`
 	ReviewBalance  int        `json:"review_balance"`
 	CounselorID    *uuid.UUID `json:"counselor_id"`
 	CampusSetting  *string    `json:"campus_setting"`
