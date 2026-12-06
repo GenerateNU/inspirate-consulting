@@ -1752,7 +1752,7 @@ export const UpdateStudentBody = /*#__PURE__*/ zod.object({
   "organization": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Organization of the student')),
   "standardized_test_score": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('SAT or ACT score of the student')),
   "student_interest": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Interest of the student')),
-  "weighted_gpa": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(updateStudentBodyWeightedGpaMin)).check(/*#__PURE__*/ zod.lte(updateStudentBodyWeightedGpaMax))).check(/*#__PURE__*/ zod.describe('Weighted GPA of the student (0 to 5)'))
+  "weighted_gpa": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(updateStudentBodyWeightedGpaMin)).check(/*#__PURE__*/ zod.lte(updateStudentBodyWeightedGpaMax))).check(/*#__PURE__*/ zod.describe('Weighted GPA of the student (0 to 5); send null to clear'))
 })
 
 export const UpdateStudentResponse = /*#__PURE__*/ zod.object({

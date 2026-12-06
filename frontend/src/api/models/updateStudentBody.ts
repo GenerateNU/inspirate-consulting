@@ -41,9 +41,10 @@ export interface UpdateStudentBody {
   /** Interest of the student */
   student_interest?: string;
   /**
-     * Weighted GPA of the student (0 to 5)
+     * Weighted GPA of the student (0 to 5); send null to clear
      * @minimum 0
      * @maximum 5
+     * @nullable
      */
-  weighted_gpa?: number;
+  weighted_gpa?: number | null;
 }
