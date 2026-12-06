@@ -7,7 +7,7 @@ import (
 	"inspirate-consulting/internal/models"
 )
 
-// GetTodoItemStats counts a student's to-do items: total, incomplete, and due this week (Monday to Sunday, UTC).
+// GetTodoItemStats counts a student's to-do items: total, incomplete, completed, due this week (Monday to Sunday, UTC), and percent completed.
 func (r *TodoItemRepository) GetTodoItemStats(ctx context.Context, studentID string) (*models.TodoItemStats, error) {
 	query, err := schema.ReadSQLBaseScript("get_todo_item_stats.sql", SqlTodoItemFiles)
 	if err != nil {
@@ -18,7 +18,9 @@ func (r *TodoItemRepository) GetTodoItemStats(ctx context.Context, studentID str
 	if err := r.db.QueryRow(ctx, query, studentID).Scan(
 		&stats.TotalCount,
 		&stats.IncompleteCount,
+		&stats.CompletedCount,
 		&stats.DueThisWeekCount,
+		&stats.PercentCompleted,
 	); err != nil {
 		return nil, err
 	}

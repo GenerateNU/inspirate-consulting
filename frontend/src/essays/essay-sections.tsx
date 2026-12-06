@@ -520,8 +520,8 @@ function RequestReviewControl({
         title="Request a review?"
         description={
           balance != null
-            ? `You have ${balance} review credit${balance === 1 ? "" : "s"} remaining. This will use 1.`
-            : "This will use one of your review credits."
+            ? `This uses 1 of your ${balance} remaining review credit${balance === 1 ? "" : "s"}.`
+            : "This uses 1 of your review credits."
         }
         confirmLabel="Request Review"
         variant="default"

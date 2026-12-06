@@ -26,21 +26,18 @@ function TaskStatCards() {
     incomplete: todoStats?.incomplete_count as number,
     total: todoStats?.total_count as number,
     due: todoStats?.due_this_week_count as number,
+    completed: todoStats?.completed_count as number,
+    percentageCompleted: todoStats?.percent_completed ?? 0,
   };
-
-  const completed = TODOSTATS.total - TODOSTATS.incomplete;
-  const percentageCompleted: number = isNaN((completed / TODOSTATS.total) * 100)
-    ? 0
-    : (completed / TODOSTATS.total) * 100;
 
   return (
     <div className="flex flex-wrap gap-4">
       <TaskStatCard
         label="This Week's Tasks"
-        value={completed}
+        value={TODOSTATS.completed}
         valueSuffix={`/${TODOSTATS.total} Completed`}
         progress={0}
-        caption={`${percentageCompleted}% finished`}
+        caption={`${TODOSTATS.percentageCompleted}% finished`}
       />
       <TaskStatCard label="Applications due this week" value={TODOSTATS.due} />
     </div>

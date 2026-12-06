@@ -1,6 +1,7 @@
 import type { FormEvent, KeyboardEvent, ReactNode } from "react";
 import { SendHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 
 interface ChatComposerProps {
@@ -8,6 +9,7 @@ interface ChatComposerProps {
   onChange: (value: string) => void;
   onSend: () => void;
   canSend: boolean;
+  sending?: boolean;
   placeholder: string;
   inputLabel: string;
   sendLabel: string;
@@ -20,6 +22,7 @@ export default function ChatComposer({
   onChange,
   onSend,
   canSend,
+  sending = false,
   placeholder,
   inputLabel,
   sendLabel,
@@ -53,10 +56,15 @@ export default function ChatComposer({
           type="submit"
           size="icon-lg"
           disabled={!canSend}
+          aria-busy={sending || undefined}
           aria-label={sendLabel}
           className="mb-1 rounded-full bg-forest text-white hover:bg-forest/90 disabled:bg-neutral-200 disabled:text-neutral-400 disabled:opacity-100"
         >
-          <SendHorizontal className="size-5" />
+          {sending ? (
+            <Spinner label="Sending" className="size-5" />
+          ) : (
+            <SendHorizontal className="size-5" />
+          )}
         </Button>
       </div>
       {error}

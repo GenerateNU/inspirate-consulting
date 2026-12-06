@@ -64,8 +64,14 @@ function Button({
       aria-busy={loading || undefined}
       {...props}
     >
-      {loading && !asChild && <Spinner />}
-      {children}
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {loading && <Spinner />}
+          {children}
+        </>
+      )}
     </Comp>
   );
 }
