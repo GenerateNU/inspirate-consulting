@@ -13,6 +13,7 @@ export interface ProfileValues {
   highSchool: string;
   graduationYear: string;
   gpa: string;
+  weightedGpa: string;
   intendedMajor: string;
   intendedMinor: string;
   region: string;
@@ -32,6 +33,7 @@ export interface NotificationValues {
 export interface ProfileErrors {
   name?: string;
   gpa?: string;
+  weightedGpa?: string;
   daysBeforeDue?: string;
   customLink?: string;
 }
@@ -67,6 +69,7 @@ export const toProfileValues = (
   highSchool: student?.high_school ?? "",
   graduationYear: student?.graduation_year?.toString() ?? "",
   gpa: student?.gpa?.toString() ?? "",
+  weightedGpa: student?.weighted_gpa?.toString() ?? "",
   intendedMajor: student?.intended_major ?? "",
   intendedMinor: student?.intended_minor ?? "",
   region: student?.geographic_preferences ?? "",
@@ -122,6 +125,13 @@ export function validateProfile(
   // gpa is optional, but must be 0 to 4 when given
   if (hasStudent && values.gpa !== "" && !isNumberInRange(values.gpa, 0, 4))
     errors.gpa = "Enter a GPA between 0 and 4.";
+  // weighted gpa is optional too, but must be 0 to 5 when given
+  if (
+    hasStudent &&
+    values.weightedGpa !== "" &&
+    !isNumberInRange(values.weightedGpa, 0, 5)
+  )
+    errors.weightedGpa = "Enter a weighted GPA between 0 and 5.";
   if (
     daysEditable(notify) &&
     !isWholeNumberInRange(notify.daysBeforeDue, 0, 30)
@@ -151,6 +161,7 @@ const toStudentBody = (values: ProfileValues): UpdateStudentBody => ({
     ? Number(values.graduationYear)
     : undefined,
   gpa: values.gpa ? Number(values.gpa) : undefined,
+  weighted_gpa: values.weightedGpa ? Number(values.weightedGpa) : undefined,
   intended_major: values.intendedMajor.trim(),
   intended_minor: values.intendedMinor.trim(),
   geographic_preferences: values.region,

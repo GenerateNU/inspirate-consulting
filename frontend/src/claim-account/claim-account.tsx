@@ -157,9 +157,9 @@ const yearOptions = () =>
     label,
   }));
 
-const isValidGpa = (text: string) => {
+const isValidGpa = (text: string, max: number) => {
   const gpa = Number(text);
-  return Number.isFinite(gpa) && gpa >= 0 && gpa <= 4;
+  return Number.isFinite(gpa) && gpa >= 0 && gpa <= max;
 };
 
 const optional = (text: string) => text.trim() || undefined;
@@ -169,18 +169,23 @@ function ProfileDetails({ studentID }: { studentID: string }) {
   const [highSchool, setHighSchool] = useState("");
   const [graduationYear, setGraduationYear] = useState("");
   const [gpa, setGpa] = useState("");
+  const [weightedGpa, setWeightedGpa] = useState("");
   const [major, setMajor] = useState("");
   const [gpaError, setGpaError] = useState<string>();
+  const [weightedGpaError, setWeightedGpaError] = useState<string>();
 
   const { mutate: updateStudent, isPending, error } = useUpdateStudent();
 
   const handleSubmit = (event: React.SubmitEvent<HTMLElement>) => {
     event.preventDefault();
-    if (gpa !== "" && !isValidGpa(gpa)) {
-      setGpaError("Enter a GPA between 0 and 4.");
-      return;
-    }
-    setGpaError(undefined);
+    const gpaInvalid = gpa !== "" && !isValidGpa(gpa, 4);
+    const weightedGpaInvalid =
+      weightedGpa !== "" && !isValidGpa(weightedGpa, 5);
+    setGpaError(gpaInvalid ? "Enter a GPA between 0 and 4." : undefined);
+    setWeightedGpaError(
+      weightedGpaInvalid ? "Enter a weighted GPA between 0 and 5." : undefined,
+    );
+    if (gpaInvalid || weightedGpaInvalid) return;
     updateStudent(
       {
         id: studentID,
@@ -188,6 +193,7 @@ function ProfileDetails({ studentID }: { studentID: string }) {
           high_school: optional(highSchool),
           graduation_year: graduationYear ? Number(graduationYear) : undefined,
           gpa: gpa ? Number(gpa) : undefined,
+          weighted_gpa: weightedGpa ? Number(weightedGpa) : undefined,
           intended_major: optional(major),
         },
       },
@@ -214,7 +220,7 @@ function ProfileDetails({ studentID }: { studentID: string }) {
               options={yearOptions()}
             />
             <TextField
-              label="GPA (out of 4)"
+              label="Unweighted GPA (out of 4)"
               type="number"
               inputMode="decimal"
               min={0}
@@ -226,6 +232,18 @@ function ProfileDetails({ studentID }: { studentID: string }) {
               error={gpaError}
             />
           </div>
+          <TextField
+            label="Weighted GPA (out of 5)"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            max={5}
+            step={0.01}
+            placeholder="4.2"
+            value={weightedGpa}
+            onChange={setWeightedGpa}
+            error={weightedGpaError}
+          />
           <TextField label="Intended Major" value={major} onChange={setMajor} />
         </div>
         <div className="flex flex-col gap-[18px]">

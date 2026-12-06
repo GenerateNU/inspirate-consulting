@@ -16,6 +16,7 @@ export function StudentSummary({ student }: StudentSummaryProps) {
           value={student.graduation_year}
         />
         <ReadOnlyField label="GPA (Unweighted)" value={student.gpa} />
+        <ReadOnlyField label="GPA (Weighted)" value={student.weighted_gpa} />
       </Panel>
 
       <Panel title="College Preferences & Specializations" readOnly>
