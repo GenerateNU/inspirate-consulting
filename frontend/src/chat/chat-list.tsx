@@ -1,7 +1,14 @@
 import { NavLink } from "react-router-dom";
+import { MessagesSquare, SquarePen, X } from "lucide-react";
 import type { ChatSummary } from "../api/models";
 import { cn } from "../lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Skeleton } from "@/components/ui/skeleton";
 import UserAvatar from "@/components/user-avatar";
 import { AssistantAvatar } from "./assistant-conversation";
@@ -18,6 +25,8 @@ interface ChatListProps {
   isLoading: boolean;
   error: unknown;
   onRetry: () => unknown;
+  composing: boolean;
+  onComposingChange: (composing: boolean) => void;
 }
 
 export default function ChatList({
@@ -29,59 +38,109 @@ export default function ChatList({
   isLoading,
   error,
   onRetry,
+  composing,
+  onComposingChange,
 }: ChatListProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="border-b border-neutral-200 px-5 py-5">
-        <h1 className="text-2xl font-semibold">Messages</h1>
-        <NewChatSearch isCounselor={isCounselor} />
+      <div className="flex items-center justify-between gap-3 border-b border-neutral-200 px-5 py-5">
+        <h1 className="text-2xl font-semibold">
+          {composing ? "New message" : "Messages"}
+        </h1>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={composing ? "Cancel new message" : "New message"}
+              onClick={() => onComposingChange(!composing)}
+              className="text-neutral-600"
+            >
+              {composing ? (
+                <X className="size-5" />
+              ) : (
+                <SquarePen className="size-5" />
+              )}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" sideOffset={4}>
+            {composing ? "Cancel" : "New message"}
+          </TooltipContent>
+        </Tooltip>
       </div>
 
-      <ul className="min-h-0 flex-1 overflow-y-auto">
-        {showAssistant && (
-          <li>
-            <AssistantListItem />
-          </li>
-        )}
-        {isLoading &&
-          Array.from({ length: 4 }, (_, i) => (
-            <li
-              key={i}
-              aria-label="Loading conversations"
-              className="flex items-center gap-3 px-5 py-3"
-            >
-              <Skeleton className="size-10 rounded-full bg-neutral-200" />
-              <div className="flex flex-1 flex-col gap-2">
-                <Skeleton className="h-4 w-1/2 bg-neutral-200" />
-                <Skeleton className="h-3 w-4/5 bg-neutral-200" />
-              </div>
+      {composing ? (
+        <NewChatSearch
+          isCounselor={isCounselor}
+          onClose={() => onComposingChange(false)}
+        />
+      ) : (
+        <ul className="min-h-0 flex-1 overflow-y-auto">
+          {showAssistant && (
+            <li>
+              <AssistantListItem />
+            </li>
+          )}
+          {isLoading &&
+            Array.from({ length: 4 }, (_, i) => (
+              <li
+                key={i}
+                aria-label="Loading conversations"
+                className="flex items-center gap-3 px-5 py-3"
+              >
+                <Skeleton className="size-10 rounded-full bg-neutral-200" />
+                <div className="flex flex-1 flex-col gap-2">
+                  <Skeleton className="h-4 w-1/2 bg-neutral-200" />
+                  <Skeleton className="h-3 w-4/5 bg-neutral-200" />
+                </div>
+              </li>
+            ))}
+          {error != null && (
+            <li className="p-5">
+              <ErrorMessage
+                variant="banner"
+                title="Couldn't load conversations"
+                error={error}
+                onRetry={onRetry}
+              />
+            </li>
+          )}
+          {!isLoading && error == null && chats.length === 0 && (
+            <li>
+              <NoChats onNewMessage={() => onComposingChange(true)} />
+            </li>
+          )}
+          {chats.map((chat) => (
+            <li key={chat.other_user_id}>
+              <ChatListItem
+                chat={chat}
+                currentUserId={currentUserId}
+                typing={typingUserIds.has(chat.other_user_id)}
+              />
             </li>
           ))}
-        {error != null && (
-          <li className="p-5">
-            <ErrorMessage
-              variant="banner"
-              title="Couldn't load conversations"
-              error={error}
-              onRetry={onRetry}
-            />
-          </li>
-        )}
-        {!isLoading && error == null && chats.length === 0 && (
-          <li className="p-5 text-sm text-neutral-500">
-            No conversations yet.
-          </li>
-        )}
-        {chats.map((chat) => (
-          <li key={chat.other_user_id}>
-            <ChatListItem
-              chat={chat}
-              currentUserId={currentUserId}
-              typing={typingUserIds.has(chat.other_user_id)}
-            />
-          </li>
-        ))}
-      </ul>
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function NoChats({ onNewMessage }: { onNewMessage: () => void }) {
+  return (
+    <div className="flex flex-col items-center px-8 py-12 text-center">
+      <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-mist/40 text-forest">
+        <MessagesSquare className="size-6" />
+      </div>
+      <p className="font-medium text-neutral-900">No conversations yet</p>
+      <Button
+        variant="outline"
+        size="sm"
+        className="mt-5"
+        onClick={onNewMessage}
+      >
+        <SquarePen />
+        New message
+      </Button>
     </div>
   );
 }
