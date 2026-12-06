@@ -2,12 +2,17 @@ package jobs
 
 import (
 	"context"
+	"errors"
 	"inspirate-consulting/internal/models"
 	"log/slog"
 	"time"
 )
 
 func (j *JobScheduler) SendToSqs(ctx context.Context, task models.TaskNotification, notificationType models.NotificationType) error {
+	if task.Email == "" {
+		return errors.New("task has no recipient email")
+	}
+
 	notification := &models.QueueEmailNotificationRequestBody{
 		UserEmail: task.Email,
 		Kind:      models.EmailKindTaskReminder,
