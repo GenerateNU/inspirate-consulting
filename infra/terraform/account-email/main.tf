@@ -17,95 +17,73 @@ provider "aws" {
   region = var.aws_region
 }
 
-resource "aws_sqs_queue" "account_email_dlq" {
-  name                      = "${var.name_prefix}-account-email-queue-dlq"
-  message_retention_seconds = 1209600
+# these just point the existing resources at their new home inside the
+# shared module - nothing here actually changes in aws, it's purely a state
+# reshuffle so `plan` should come back clean.
+moved {
+  from = data.archive_file.account_email_lambda
+  to   = module.account_email.data.archive_file.lambda
+}
+moved {
+  from = aws_sqs_queue.account_email_dlq
+  to   = module.account_email.aws_sqs_queue.dlq
+}
+moved {
+  from = aws_sqs_queue.account_email
+  to   = module.account_email.aws_sqs_queue.queue
+}
+moved {
+  from = aws_iam_role.account_email_lambda
+  to   = module.account_email.aws_iam_role.lambda
+}
+moved {
+  from = aws_iam_role_policy_attachment.basic_execution
+  to   = module.account_email.aws_iam_role_policy_attachment.basic_execution
+}
+moved {
+  from = aws_iam_role_policy.account_email_lambda
+  to   = module.account_email.aws_iam_role_policy.inline
+}
+moved {
+  from = aws_lambda_function.account_email
+  to   = module.account_email.aws_lambda_function.this
+}
+moved {
+  from = aws_lambda_event_source_mapping.account_email
+  to   = module.account_email.aws_lambda_event_source_mapping.this
 }
 
-resource "aws_sqs_queue" "account_email" {
-  name                       = "${var.name_prefix}-account-email-queue"
+module "account_email" {
+  source = "../modules/email-lambda"
+
+  function_name = "${var.name_prefix}-account-email-lambda"
+  queue_name    = "${var.name_prefix}-account-email-queue"
+  dlq_name      = "${var.name_prefix}-account-email-queue-dlq"
+  role_name     = "${var.name_prefix}-account-email-lambda-role"
+
+  inline_policy_name = "${var.name_prefix}-account-email-lambda-policy"
+  consume_queue_sid  = "ConsumeAccountEmailQueue"
+  extra_policy_statements = [
+    {
+      Sid      = "SendAccountEmail"
+      Effect   = "Allow"
+      Action   = ["ses:SendEmail", "ses:SendRawEmail"]
+      Resource = "*"
+    },
+  ]
+
+  # keeps the zip at its original path/filename so moving this into the
+  # shared module doesn't force a pointless redeploy of unchanged code.
+  lambda_zip_path        = var.lambda_zip_path
+  lambda_zip_output_path = "${path.module}/build/account-email.zip"
+  architectures          = ["arm64"]
+
+  environment_variables = {
+    SENDER_EMAIL = var.sender_email
+    APP_URL      = var.app_url
+  }
+
+  lambda_timeout_seconds     = var.lambda_timeout_seconds
   visibility_timeout_seconds = var.visibility_timeout_seconds
   message_retention_seconds  = var.message_retention_seconds
-
-  redrive_policy = jsonencode({
-    deadLetterTargetArn = aws_sqs_queue.account_email_dlq.arn
-    maxReceiveCount     = 5
-  })
-}
-
-data "archive_file" "account_email_lambda" {
-  type        = "zip"
-  source_file = var.lambda_zip_path
-  output_path = "${path.module}/build/account-email.zip"
-}
-
-resource "aws_iam_role" "account_email_lambda" {
-  name = "${var.name_prefix}-account-email-lambda-role"
-
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect    = "Allow"
-      Principal = { Service = "lambda.amazonaws.com" }
-      Action    = "sts:AssumeRole"
-    }]
-  })
-}
-
-resource "aws_iam_role_policy_attachment" "basic_execution" {
-  role       = aws_iam_role.account_email_lambda.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
-}
-
-resource "aws_iam_role_policy" "account_email_lambda" {
-  name = "${var.name_prefix}-account-email-lambda-policy"
-  role = aws_iam_role.account_email_lambda.id
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid    = "ConsumeAccountEmailQueue"
-        Effect = "Allow"
-        Action = [
-          "sqs:ReceiveMessage",
-          "sqs:DeleteMessage",
-          "sqs:GetQueueAttributes",
-        ]
-        Resource = aws_sqs_queue.account_email.arn
-      },
-      {
-        Sid      = "SendAccountEmail"
-        Effect   = "Allow"
-        Action   = ["ses:SendEmail", "ses:SendRawEmail"]
-        Resource = "*"
-      },
-    ]
-  })
-}
-
-resource "aws_lambda_function" "account_email" {
-  function_name = "${var.name_prefix}-account-email-lambda"
-  role          = aws_iam_role.account_email_lambda.arn
-
-  filename         = data.archive_file.account_email_lambda.output_path
-  source_code_hash = data.archive_file.account_email_lambda.output_base64sha256
-
-  handler       = "bootstrap"
-  runtime       = "provided.al2023"
-  architectures = ["arm64"]
-  timeout       = var.lambda_timeout_seconds
-
-  environment {
-    variables = {
-      SENDER_EMAIL = var.sender_email
-      APP_URL      = var.app_url
-    }
-  }
-}
-
-resource "aws_lambda_event_source_mapping" "account_email" {
-  event_source_arn = aws_sqs_queue.account_email.arn
-  function_name    = aws_lambda_function.account_email.arn
-  batch_size       = 10
 }

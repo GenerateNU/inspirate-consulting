@@ -8,33 +8,40 @@ import (
 func wrapEmail(heading, intro, tempPassword, loginURL, footnote string) string {
 	return fmt.Sprintf(`<!doctype html>
 <html>
-<body style="margin:0;padding:0;background-color:#f4f5f7;font-family:Helvetica,Arial,sans-serif;">
-<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="background-color:#f4f5f7;padding:32px 16px;">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700&family=Host+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body style="margin:0;padding:0;background-color:#fbfaf7;font-family:'Host Grotesk',Arial,sans-serif;">
+<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="background-color:#fbfaf7;padding:32px 16px;">
 <tr><td align="center">
 <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:480px;background-color:#ffffff;border-radius:12px;overflow:hidden;">
-<tr><td style="background-color:#1f2a44;padding:24px 32px;">
-<span style="color:#ffffff;font-size:18px;font-weight:bold;">Inspirate Consulting</span>
+<tr><td style="background-color:#0e3e2f;padding:26px 32px 30px;">
+<span style="font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:18px;font-weight:bold;letter-spacing:0.01em;">
+<span style="color:#a9d4c3;">[</span><span style="color:#f2fbf7;">inspirate</span><span style="color:#a9d4c3;">]</span>
+</span>
+<h1 style="margin:16px 0 0;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:20px;font-weight:bold;color:#f2fbf7;">%s</h1>
 </td></tr>
-<tr><td style="padding:32px;">
-<h1 style="margin:0 0 16px;font-size:20px;color:#1f2a44;">%s</h1>
-<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3c4257;">%s</p>
-<p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#3c4257;">
-<strong>Step 1.</strong> Copy your temporary password below.
+<tr><td style="padding:28px 32px;">
+<p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#3c4257;">%s</p>
+<p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#3c4257;">
+<strong style="color:#14181b;">Step 1.</strong> Copy your temporary password below.
 </p>
-<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
-<tr><td style="background-color:#f4f5f7;border-radius:8px;padding:16px;text-align:center;">
-<span style="font-family:'Courier New',monospace;font-size:18px;font-weight:bold;color:#1f2a44;letter-spacing:1px;">%s</span>
+<table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;">
+<tr><td style="background-color:#f4f5f4;border-radius:8px;padding:15px;text-align:center;">
+<span style="font-family:'Courier New',monospace;font-size:17px;font-weight:bold;color:#14181b;letter-spacing:1px;">%s</span>
 </td></tr>
 </table>
 <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#3c4257;">
-<strong>Step 2.</strong> Go to <a href="%s" style="color:#1f2a44;">the sign-in page</a> and paste it to log in.
+<strong style="color:#14181b;">Step 2.</strong> Go to <a href="%s" style="color:#19664c;">the sign-in page</a> and paste it to log in.
 </p>
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
-<tr><td style="background-color:#1f2a44;border-radius:8px;">
-<a href="%s" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">Go to Sign In</a>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px;">
+<tr><td style="background-color:#19664c;border-radius:8px;">
+<a href="%s" style="display:inline-block;padding:13px 26px;font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:14.5px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">Go to Sign In</a>
 </td></tr>
 </table>
-<p style="margin:0;font-size:12px;line-height:1.5;color:#8792a2;">%s</p>
+<p style="margin:0;padding-top:16px;border-top:1px solid #ece5d8;font-size:12px;line-height:1.5;color:#8792a2;">%s</p>
 </td></tr>
 </table>
 </td></tr>

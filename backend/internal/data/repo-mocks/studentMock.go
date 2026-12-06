@@ -109,9 +109,9 @@ func (_m *StudentRepository) GetStudentIDByUserID(ctx context.Context, userID uu
 	return r0, r1
 }
 
-// ListStudents provides a mock function with given fields: ctx, name, after, limit, threshold, counselorID
-func (_m *StudentRepository) ListStudents(ctx context.Context, name *string, after *pagination.NameIDKey, limit int, threshold float64, counselorID *uuid.UUID) ([]models.StudentListItem, error) {
-	ret := _m.Called(ctx, name, after, limit, threshold, counselorID)
+// ListStudents provides a mock function with given fields: ctx, name, after, limit, threshold, counselorID, graduationYear
+func (_m *StudentRepository) ListStudents(ctx context.Context, name *string, after *pagination.NameIDKey, limit int, threshold float64, counselorID *uuid.UUID, graduationYear *int) ([]models.StudentListItem, error) {
+	ret := _m.Called(ctx, name, after, limit, threshold, counselorID, graduationYear)
 
 	if len(ret) == 0 {
 		panic("no return value specified for ListStudents")
@@ -119,19 +119,19 @@ func (_m *StudentRepository) ListStudents(ctx context.Context, name *string, aft
 
 	var r0 []models.StudentListItem
 	var r1 error
-	if rf, ok := ret.Get(0).(func(context.Context, *string, *pagination.NameIDKey, int, float64, *uuid.UUID) ([]models.StudentListItem, error)); ok {
-		return rf(ctx, name, after, limit, threshold, counselorID)
+	if rf, ok := ret.Get(0).(func(context.Context, *string, *pagination.NameIDKey, int, float64, *uuid.UUID, *int) ([]models.StudentListItem, error)); ok {
+		return rf(ctx, name, after, limit, threshold, counselorID, graduationYear)
 	}
-	if rf, ok := ret.Get(0).(func(context.Context, *string, *pagination.NameIDKey, int, float64, *uuid.UUID) []models.StudentListItem); ok {
-		r0 = rf(ctx, name, after, limit, threshold, counselorID)
+	if rf, ok := ret.Get(0).(func(context.Context, *string, *pagination.NameIDKey, int, float64, *uuid.UUID, *int) []models.StudentListItem); ok {
+		r0 = rf(ctx, name, after, limit, threshold, counselorID, graduationYear)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]models.StudentListItem)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(context.Context, *string, *pagination.NameIDKey, int, float64, *uuid.UUID) error); ok {
-		r1 = rf(ctx, name, after, limit, threshold, counselorID)
+	if rf, ok := ret.Get(1).(func(context.Context, *string, *pagination.NameIDKey, int, float64, *uuid.UUID, *int) error); ok {
+		r1 = rf(ctx, name, after, limit, threshold, counselorID, graduationYear)
 	} else {
 		r1 = ret.Error(1)
 	}

@@ -21,6 +21,7 @@ import (
 var (
 	sesClient   *sesv2.Client
 	senderEmail string
+	appURL      string
 )
 
 func Handler(ctx context.Context, event events.SQSEvent) error {
@@ -30,7 +31,9 @@ func Handler(ctx context.Context, event events.SQSEvent) error {
 			log.Printf("failed to parse message %s: %v", record.MessageId, err)
 			return err
 		}
-		subject, body := formatEmail(notification)
+
+		loginURL := fmt.Sprintf("%s/login", appURL)
+		subject, body := formatEmail(notification, loginURL)
 
 		if err := sendEmail(ctx, notification.UserEmail, subject, body); err != nil {
 			log.Printf("failed to send message %s: %v", record.MessageId, err)
@@ -43,33 +46,17 @@ func Handler(ctx context.Context, event events.SQSEvent) error {
 	return nil
 }
 
-func formatEmail(n models.QueueEmailNotificationRequestBody) (string, string) {
+func formatEmail(n models.QueueEmailNotificationRequestBody, loginURL string) (string, string) {
 	if n.Kind == models.EmailKindReviewCompleted {
-		subject := "Inspirate Consulting: Your essay review is complete"
-		body := "Your counselor has completed their review of your essay."
-		if n.Feedback != "" {
-			body += "\n\nFeedback:\n" + n.Feedback
-		}
-		return subject, body
+		return reviewCompletedEmail(n, loginURL)
 	}
-
-	dueDate := n.DueDate.Format("January 2, 2006")
-
 	if n.IsOverdue {
-		subject := fmt.Sprintf("Inspirate Consulting Task Overdue: %s", n.TaskName)
-		body := fmt.Sprintf("Your Insipirate Consulting task, %s, was due on %s", n.TaskName, dueDate)
-		return subject, body
+		return overdueEmail(n, loginURL)
 	}
-
-	subject := fmt.Sprintf("Inspirate Consulting Upcoming Deadline: %s", n.TaskName)
-	body := fmt.Sprintf(
-		"Hi,\n\nThis is a reminder that your Inspirate Consulting task \"%s\" is due on %s.",
-		n.TaskName, dueDate,
-	)
-	return subject, body
+	return upcomingEmail(n, loginURL)
 }
 
-func sendEmail(ctx context.Context, to, subject, body string) error {
+func sendEmail(ctx context.Context, to, subject, htmlBody string) error {
 	_, err := sesClient.SendEmail(ctx, &sesv2.SendEmailInput{
 		FromEmailAddress: aws.String(senderEmail),
 		Destination: &types.Destination{
@@ -79,7 +66,7 @@ func sendEmail(ctx context.Context, to, subject, body string) error {
 			Simple: &types.Message{
 				Subject: &types.Content{Data: aws.String(subject)},
 				Body: &types.Body{
-					Text: &types.Content{Data: aws.String(body)},
+					Html: &types.Content{Data: aws.String(htmlBody)},
 				},
 			},
 		},
@@ -101,5 +88,11 @@ func main() {
 	if senderEmail == "" {
 		log.Fatal("SENDER_EMAIL env variable not set")
 	}
+
+	appURL = os.Getenv("APP_URL")
+	if appURL == "" {
+		log.Println("WARN: APP_URL env variable not set; the Go to Sign In link will be broken")
+	}
+
 	lambda.Start(Handler)
 }

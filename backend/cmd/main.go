@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"inspirate-consulting/internal/config"
+	"inspirate-consulting/internal/data/aws/sqsclient"
 	"inspirate-consulting/internal/routes"
 	"inspirate-consulting/internal/supabase"
 	"inspirate-consulting/jobs"
@@ -23,8 +24,12 @@ func main() {
 		log.Fatalf("Failed to load config: %v", err)
 	}
 
+	// sqsClient is shared by the API handlers and the cron jobs
+	sqsClient := sqsclient.NewSQSConnection(context.Background(), cfg.SQS)
+	accountSQSClient := sqsclient.NewAccountSQSConnection(context.Background(), cfg.SQS)
+
 	// Initialize application with config
-	app, err := routes.InitApp(*cfg)
+	app, err := routes.InitApp(*cfg, sqsClient, accountSQSClient)
 	if err != nil {
 		log.Fatalf("Failed to initialize application: %v", err)
 	}
@@ -37,7 +42,7 @@ func main() {
 		}
 	}()
 
-	scheduler := jobs.NewJobScheduler(app.Repo, 7)
+	scheduler := jobs.NewJobScheduler(app.Repo, sqsClient, 7)
 	scheduler.Start()
 	defer scheduler.Stop()
 
