@@ -59,7 +59,9 @@ func TestGetTodoItemStats(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, 6, stats.TotalCount)
 		assert.Equal(t, 4, stats.IncompleteCount)
+		assert.Equal(t, 2, stats.CompletedCount)
 		assert.Equal(t, 3, stats.DueThisWeekCount)
+		assert.InDelta(t, 100.0/3, stats.PercentCompleted, 1e-9)
 	})
 
 	t.Run("student with no tasks", func(t *testing.T) {
@@ -72,7 +74,9 @@ func TestGetTodoItemStats(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, 0, stats.TotalCount)
 		assert.Equal(t, 0, stats.IncompleteCount)
+		assert.Equal(t, 0, stats.CompletedCount)
 		assert.Equal(t, 0, stats.DueThisWeekCount)
+		assert.Equal(t, 0.0, stats.PercentCompleted)
 	})
 
 	t.Run("all tasks completed and due this week", func(t *testing.T) {
@@ -93,6 +97,8 @@ func TestGetTodoItemStats(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, 3, stats.TotalCount)
 		assert.Equal(t, 0, stats.IncompleteCount)
+		assert.Equal(t, 3, stats.CompletedCount)
 		assert.Equal(t, 3, stats.DueThisWeekCount)
+		assert.Equal(t, 100.0, stats.PercentCompleted)
 	})
 }
