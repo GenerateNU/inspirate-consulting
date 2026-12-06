@@ -1,10 +1,25 @@
-import { defineConfig } from "orval";
+import { defineConfig, type InputTransformerFn } from "orval";
+
+// Server-sent event streams are read with the browser's EventSource, not a
+// generated fetch client
+const withoutEventStreams: InputTransformerFn = (spec) => {
+  for (const path of Object.values(spec.paths ?? {})) {
+    for (const method of ["get", "post"] as const) {
+      const ok = path?.[method]?.responses?.["200"];
+      if (ok && "content" in ok && ok.content?.["text/event-stream"]) {
+        delete path[method];
+      }
+    }
+  }
+  return spec;
+};
 
 export default defineConfig({
   // HTTP client generation
   clients: {
     input: {
       target: "../backend/internal/api/openapi.yaml",
+      override: { transformer: withoutEventStreams },
     },
     output: {
       mode: "tags-split",
@@ -46,6 +61,7 @@ export default defineConfig({
     input: {
       // Path or URL to our openapi spec
       target: "../backend/internal/api/openapi.yaml",
+      override: { transformer: withoutEventStreams },
     },
   },
 });

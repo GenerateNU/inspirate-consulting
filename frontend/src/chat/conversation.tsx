@@ -1,18 +1,12 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FormEvent,
-  type KeyboardEvent,
-} from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Navigation } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import {
   getListChatMessagesQueryKey,
   getListChatsQueryKey,
   listChatMessages,
+  sendChatTyping,
   useCreateChatMessage,
   useMarkChatRead,
 } from "../api/endpoints";
@@ -20,15 +14,19 @@ import type { ChatMessage } from "../api/models";
 import { cn } from "../lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
 import UserAvatar from "@/components/user-avatar";
 import {
   POLL_INTERVAL_MS,
   buildTimeline,
   formatSectionHeader,
   formatTime,
+  getConversationQueryKey,
+  showMessage,
   type MessageGroup,
 } from "./chat-utils";
+import ChatComposer from "./chat-composer";
+import { GLIDE_ANCHOR, useBottomGlide } from "./use-bottom-glide";
+import { TYPING_PING_MS } from "./use-chat-events";
 import { ErrorMessage } from "@/components/ui/error-message";
 
 const PAGE_SIZE = 30;
@@ -37,19 +35,30 @@ interface ConversationProps {
   currentUserId: string | null;
   otherUserId: string;
   otherUserName: string;
+  // the live event stream is up, so there's no need to poll
+  live: boolean;
+  otherUserTyping: boolean;
 }
 
 export default function Conversation({
   currentUserId,
   otherUserId,
   otherUserName,
+  live,
+  otherUserTyping,
 }: ConversationProps) {
   const queryClient = useQueryClient();
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const topSentinelRef = useRef<HTMLDivElement>(null);
+  useBottomGlide(scrollerRef, contentRef);
+
+  // Messages sent after the conversation opened fade in; history doesn't.
+  const [openedAt] = useState(() => Date.now());
+  const isFresh = (m: ChatMessage) => Date.parse(m.created_at) > openedAt;
 
   const messagesQuery = useInfiniteQuery({
-    queryKey: [...getListChatMessagesQueryKey(otherUserId), "infinite"],
+    queryKey: getConversationQueryKey(otherUserId),
     queryFn: ({ pageParam, signal }) =>
       listChatMessages(
         otherUserId,
@@ -58,7 +67,7 @@ export default function Conversation({
       ),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.next_cursor ?? undefined,
-    refetchInterval: POLL_INTERVAL_MS,
+    refetchInterval: live ? false : POLL_INTERVAL_MS,
   });
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = messagesQuery;
 
@@ -101,27 +110,27 @@ export default function Conversation({
     return () => observer.disconnect();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const { mutate: markRead, isPending: isMarkingRead } = useMarkChatRead();
-  const hasUnread = messages.some(
+  // Mark the chat read once per newest unread message, so the request isn't
+  // repeated while the refetch that clears read_at is still in flight.
+  const { mutate: markRead } = useMarkChatRead();
+  const markedUnreadIdRef = useRef<string | null>(null);
+  const latestUnreadId = messages.findLast(
     (m) => m.sender_id === otherUserId && m.read_at === null,
-  );
+  )?.id;
 
   useEffect(() => {
-    if (!hasUnread || isMarkingRead) return;
+    if (!latestUnreadId || markedUnreadIdRef.current === latestUnreadId) return;
+    markedUnreadIdRef.current = latestUnreadId;
     markRead(
       { userId: otherUserId },
       {
-        onSuccess: () => {
-          void queryClient.invalidateQueries({
-            queryKey: getListChatMessagesQueryKey(otherUserId),
-          });
-          void queryClient.invalidateQueries({
-            queryKey: getListChatsQueryKey(),
-          });
+        onSuccess: invalidateChat,
+        onError: () => {
+          markedUnreadIdRef.current = null;
         },
       },
     );
-  }, [hasUnread, isMarkingRead, markRead, otherUserId, queryClient]);
+  }, [latestUnreadId, markRead, otherUserId]);
 
   const scrollToBottom = () => {
     // The scroller is column-reverse, so 0 is the bottom.
@@ -155,40 +164,53 @@ export default function Conversation({
         ref={scrollerRef}
         className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto px-6 md:px-10"
       >
-        <div className="flex flex-col gap-6 py-6">
-          <div ref={topSentinelRef} />
-          {isFetchingNextPage && <MessagesSkeleton rows={2} />}
-          {messagesQuery.isLoading && <MessagesSkeleton rows={5} />}
-          <ErrorMessage
-            variant="banner"
-            title="Couldn't load messages"
-            error={messagesQuery.error}
-            onRetry={messagesQuery.refetch}
-          />
-          {messagesQuery.isSuccess && messages.length === 0 && (
-            <p className="text-center text-sm text-neutral-500">
-              No messages yet. Say hello!
-            </p>
-          )}
-
-          {timeline.map((item) =>
-            item.kind === "separator" ? (
-              <p
-                key={item.key}
-                className="text-center text-sm text-neutral-400"
-              >
-                {formatSectionHeader(item.at)}
+        <div ref={contentRef} className="flex flex-col py-6">
+          <div className="flex flex-col gap-6">
+            <div ref={topSentinelRef} />
+            {isFetchingNextPage && <MessagesSkeleton rows={2} />}
+            {messagesQuery.isLoading && <MessagesSkeleton rows={5} />}
+            <ErrorMessage
+              variant="banner"
+              title="Couldn't load messages"
+              error={messagesQuery.error}
+              onRetry={messagesQuery.refetch}
+            />
+            {messagesQuery.isSuccess && messages.length === 0 && (
+              <p className="text-center text-sm text-neutral-500">
+                No messages yet. Say hello!
               </p>
-            ) : item.group.senderId === currentUserId ? (
-              <SentGroup key={item.key} group={item.group} />
-            ) : (
-              <ReceivedGroup
-                key={item.key}
-                group={item.group}
-                senderName={otherUserName}
-              />
-            ),
-          )}
+            )}
+
+            {timeline.map((item) =>
+              item.kind === "separator" ? (
+                <p
+                  key={item.key}
+                  {...GLIDE_ANCHOR}
+                  className="text-center text-sm text-neutral-400"
+                >
+                  {formatSectionHeader(item.at)}
+                </p>
+              ) : item.group.senderId === currentUserId ? (
+                <SentGroup
+                  key={item.key}
+                  group={item.group}
+                  isFresh={isFresh}
+                />
+              ) : (
+                <ReceivedGroup
+                  key={item.key}
+                  group={item.group}
+                  senderName={otherUserName}
+                  isFresh={isFresh}
+                />
+              ),
+            )}
+          </div>
+
+          {/* Outside the gap above, so it takes no space while hidden. */}
+          <div aria-live="polite">
+            {otherUserTyping && <TypingIndicator name={otherUserName} />}
+          </div>
         </div>
       </div>
 
@@ -230,7 +252,40 @@ function MessagesSkeleton({ rows }: { rows: number }) {
   );
 }
 
-function Bubble({ message, sent }: { message: ChatMessage; sent: boolean }) {
+// Sized like a one-line message, so the reply that replaces it lands in the
+// same spot.
+function TypingIndicator({ name }: { name: string }) {
+  return (
+    <div className="flex items-end gap-3 pt-6">
+      <UserAvatar
+        name={name}
+        className="size-10"
+        fallbackClassName="bg-mist text-xs text-neutral-600"
+      />
+      <div className="flex h-12.5 origin-bottom-left animate-in items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-5 duration-200 ease-out fade-in-0 zoom-in-90 motion-reduce:animate-none">
+        {[0, 160, 320].map((delay) => (
+          <span
+            key={delay}
+            aria-hidden
+            className="size-2 animate-typing-dot rounded-full bg-neutral-400 motion-reduce:animate-none"
+            style={{ animationDelay: `${delay}ms` }}
+          />
+        ))}
+        <span className="sr-only">{name || "They"} is typing</span>
+      </div>
+    </div>
+  );
+}
+
+function Bubble({
+  message,
+  sent,
+  fresh,
+}: {
+  message: ChatMessage;
+  sent: boolean;
+  fresh: boolean;
+}) {
   return (
     <div
       className={cn(
@@ -238,6 +293,8 @@ function Bubble({ message, sent }: { message: ChatMessage; sent: boolean }) {
         sent
           ? "bg-forest text-white"
           : "border border-neutral-200 bg-white text-neutral-900",
+        fresh &&
+          "animate-in duration-200 ease-out fade-in-0 motion-reduce:animate-none",
       )}
     >
       {message.message}
@@ -248,14 +305,16 @@ function Bubble({ message, sent }: { message: ChatMessage; sent: boolean }) {
 function ReceivedGroup({
   group,
   senderName,
+  isFresh,
 }: {
   group: MessageGroup;
   senderName: string;
+  isFresh: (message: ChatMessage) => boolean;
 }) {
   const last = group.messages[group.messages.length - 1];
 
   return (
-    <div className="flex flex-col gap-1">
+    <div {...GLIDE_ANCHOR} className="flex flex-col gap-1">
       <div className="flex items-end gap-3">
         <UserAvatar
           name={senderName}
@@ -265,7 +324,7 @@ function ReceivedGroup({
         <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
           <span className="text-sm text-neutral-600">{senderName}</span>
           {group.messages.map((m) => (
-            <Bubble key={m.id} message={m} sent={false} />
+            <Bubble key={m.id} message={m} sent={false} fresh={isFresh(m)} />
           ))}
         </div>
       </div>
@@ -276,13 +335,19 @@ function ReceivedGroup({
   );
 }
 
-function SentGroup({ group }: { group: MessageGroup }) {
+function SentGroup({
+  group,
+  isFresh,
+}: {
+  group: MessageGroup;
+  isFresh: (message: ChatMessage) => boolean;
+}) {
   const last = group.messages[group.messages.length - 1];
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div {...GLIDE_ANCHOR} className="flex flex-col items-end gap-2">
       {group.messages.map((m) => (
-        <Bubble key={m.id} message={m} sent />
+        <Bubble key={m.id} message={m} sent fresh={isFresh(m)} />
       ))}
       <span className="text-xs text-neutral-400">
         {last.read_at && <span className="text-neutral-500">Read · </span>}
@@ -299,64 +364,52 @@ function Composer({
   recipientId: string;
   onSent: () => void;
 }) {
+  const queryClient = useQueryClient();
   const [text, setText] = useState("");
   const createMessage = useCreateChatMessage();
   const canSend = text.trim() !== "" && !createMessage.isPending;
 
+  const lastTypingPingRef = useRef(0);
+  const handleChange = (value: string) => {
+    setText(value);
+    const now = Date.now();
+    if (value.trim() && now - lastTypingPingRef.current >= TYPING_PING_MS) {
+      lastTypingPingRef.current = now;
+      sendChatTyping(recipientId).catch(() => {});
+    }
+  };
+
   const send = () => {
-    if (!canSend) return;
     createMessage.mutate(
       { data: { recipient_id: recipientId, message: text.trim() } },
       {
-        onSuccess: () => {
-          setText("");
-          onSent();
-        },
+        // Clear the box in the same frame the message appears.
+        onSuccess: (message) =>
+          showMessage(queryClient, recipientId, message, () => {
+            setText("");
+            lastTypingPingRef.current = 0;
+            onSent();
+          }),
       },
     );
   };
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    send();
-  };
-
-  // Enter sends; Shift+Enter inserts a newline. Skip while an IME is composing.
-  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-      e.preventDefault();
-      send();
-    }
-  };
-
   return (
-    <form onSubmit={handleSubmit} className="px-6 pt-2 pb-6 md:px-10">
-      <div className="flex items-end gap-4">
-        <Textarea
-          rows={1}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Your message..."
-          aria-label="Message"
-          className="max-h-40 min-h-0 flex-1 resize-none rounded-xl border-neutral-200 bg-white px-6 py-5 text-base shadow-none md:text-base"
+    <ChatComposer
+      value={text}
+      onChange={handleChange}
+      onSend={send}
+      canSend={canSend}
+      placeholder="Your message..."
+      inputLabel="Message"
+      sendLabel="Send message"
+      error={
+        <ErrorMessage
+          error={createMessage.error}
+          prefix="Couldn't send"
+          className="mt-2"
         />
-        <Button
-          type="submit"
-          variant="ghost"
-          size="icon-lg"
-          disabled={!canSend}
-          aria-label="Send message"
-          className="mb-3 text-forest hover:bg-transparent hover:text-forest/80 disabled:opacity-40"
-        >
-          <Navigation className="size-8 rotate-45 fill-current" />
-        </Button>
-      </div>
-      <ErrorMessage
-        error={createMessage.error}
-        prefix="Couldn't send"
-        className="mt-2"
-      />
-    </form>
+      }
+    />
   );
 }

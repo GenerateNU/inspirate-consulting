@@ -1,17 +1,12 @@
-import {
-  useState,
-  type FormEvent,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Navigation, Sparkles } from "lucide-react";
+import { ArrowLeft, Sparkles } from "lucide-react";
 import { useAskLlm } from "../api/endpoints";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { cn } from "../lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
+import ChatComposer from "./chat-composer";
 
 // Lives only in this component; the assistant conversation isn't saved.
 interface AssistantMessage {
@@ -145,52 +140,26 @@ function Composer({
   const canSend = text.trim() !== "" && !isPending;
 
   const send = () => {
-    if (!canSend) return;
     onSend(text.trim());
     setText("");
   };
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    send();
-  };
-
-  // Enter sends; Shift+Enter inserts a newline. Skip while an IME is composing.
-  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-      e.preventDefault();
-      send();
-    }
-  };
-
   return (
-    <form onSubmit={handleSubmit} className="px-6 pt-2 pb-6 md:px-10">
-      <div className="flex items-end gap-4">
-        <Textarea
-          rows={1}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Ask the assistant..."
-          aria-label="Question"
-          className="max-h-40 min-h-0 flex-1 resize-none rounded-xl border-neutral-200 bg-white px-6 py-5 text-base shadow-none md:text-base"
+    <ChatComposer
+      value={text}
+      onChange={setText}
+      onSend={send}
+      canSend={canSend}
+      placeholder="Ask the assistant..."
+      inputLabel="Question"
+      sendLabel="Ask"
+      error={
+        <ErrorMessage
+          error={error}
+          prefix="The assistant couldn't answer"
+          className="mt-2"
         />
-        <Button
-          type="submit"
-          variant="ghost"
-          size="icon-lg"
-          disabled={!canSend}
-          aria-label="Ask"
-          className="mb-3 text-forest hover:bg-transparent hover:text-forest/80 disabled:opacity-40"
-        >
-          <Navigation className="size-8 rotate-45 fill-current" />
-        </Button>
-      </div>
-      <ErrorMessage
-        error={error}
-        prefix="The assistant couldn't answer"
-        className="mt-2"
-      />
-    </form>
+      }
+    />
   );
 }

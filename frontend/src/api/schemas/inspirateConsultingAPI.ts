@@ -244,6 +244,16 @@ export const MarkChatReadResponse = /*#__PURE__*/ zod.void()
 
 
 /**
+ * Tell the other user the current user is typing. Clients should send this at most every few seconds while typing; the indicator expires on its own.
+ */
+export const SendChatTypingParams = /*#__PURE__*/ zod.object({
+  "user_id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The user being typed to'))
+})
+
+export const SendChatTypingResponse = /*#__PURE__*/ zod.void()
+
+
+/**
  * Search global colleges by name or location.
  */
 export const SearchGlobalCollegesQueryParams = /*#__PURE__*/ zod.object({

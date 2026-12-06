@@ -19,6 +19,20 @@
   --font-inter: "Inter", sans-serif;
   --font-host-grotesk: "Host Grotesk", sans-serif;
 
+  --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
+  @keyframes typing-dot {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.45;
+    }
+    30% {
+      transform: translateY(-4px);
+      opacity: 1;
+    }
+  }
+
   /* Hi-fi design tokens (Figma "Color/..." and type styles) */
   --color-dark-green: #19664c;
   --color-lightest-green: #e6f5ef;
