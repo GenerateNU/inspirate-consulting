@@ -40,4 +40,10 @@ export interface UpdateStudentBody {
   standardized_test_score?: string;
   /** Interest of the student */
   student_interest?: string;
+  /**
+     * Weighted GPA of the student (0 to 5)
+     * @minimum 0
+     * @maximum 5
+     */
+  weighted_gpa?: number;
 }

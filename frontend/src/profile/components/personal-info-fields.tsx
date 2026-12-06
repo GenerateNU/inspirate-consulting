@@ -74,6 +74,13 @@ function AcademicFields({ values, errors, setValue }: AcademicFieldsProps) {
         error={errors.gpa}
         inputMode="decimal"
       />
+      <TextField
+        label="GPA (Weighted)"
+        value={values.weightedGpa}
+        onChange={setValue("weightedGpa")}
+        error={errors.weightedGpa}
+        inputMode="decimal"
+      />
     </>
   );
 }
