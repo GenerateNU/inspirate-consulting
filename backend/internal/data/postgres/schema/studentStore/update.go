@@ -35,7 +35,7 @@ func (r *StudentRepository) UpdateStudent(ctx context.Context, id uuid.UUID, inp
 		input.IntendedMinor,
 		input.GeographicPreferences,
 		input.CampusSetting,
-		input.WeightedGPA,
+		input.WeightedGPA.Set, input.WeightedGPA.Ptr(),
 	).Scan(
 		&Student.ID, &Student.UserID, &Student.GraduationYear, &Student.Organization, &Student.GPA, &Student.WeightedGPA,
 		&Student.ReviewBalance, &Student.CounselorID, &Student.Interest,

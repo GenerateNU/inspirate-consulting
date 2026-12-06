@@ -3368,11 +3368,13 @@ components:
           description: Interest of the student
           type: string
         weighted_gpa:
-          description: Weighted GPA of the student (0 to 5)
+          description: Weighted GPA of the student (0 to 5); send null to clear
           format: double
           maximum: 5
           minimum: 0
-          type: number
+          type:
+            - number
+            - "null"
       type: object
     UpdateTodoAssignmentBody:
       additionalProperties: false

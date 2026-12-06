@@ -3,7 +3,8 @@ SET
     graduation_year = COALESCE($2, graduation_year),
     organization = COALESCE($3, organization),
     gpa = COALESCE($4, gpa),
-    weighted_gpa = COALESCE($12, weighted_gpa),
+    -- sent as a (sent boolean, value) pair so NULL clears it
+    weighted_gpa = CASE WHEN $12::boolean THEN $13::numeric ELSE weighted_gpa END,
     student_interest = COALESCE($5, student_interest),
     high_school = COALESCE($6, high_school),
     standardized_test_score = COALESCE($7, standardized_test_score),
