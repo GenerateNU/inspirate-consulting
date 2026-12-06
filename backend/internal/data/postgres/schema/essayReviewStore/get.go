@@ -28,6 +28,7 @@ func (r *EssayReviewRepository) LockStudent(ctx context.Context, db dbinterface.
 		&student.GraduationYear,
 		&student.Organization,
 		&student.GPA,
+		&student.WeightedGPA,
 		&student.ReviewBalance,
 		&student.CounselorID,
 		&student.Interest,
