@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
 
+	"inspirate-consulting/internal/config"
 	"inspirate-consulting/internal/data"
 	dbinterface "inspirate-consulting/internal/data/db-interface"
 	mocks "inspirate-consulting/internal/data/repo-mocks"
@@ -27,7 +28,7 @@ func newReplenishTestScheduler(t *testing.T) (*JobScheduler, *mocks.EssayReviewR
 			return fn(nil)
 		})
 
-	return NewJobScheduler(&data.Repository{EssayReview: mockRepo}, nil, 7, testMaxReviewBalance), mockRepo
+	return NewJobScheduler(&data.Repository{EssayReview: mockRepo}, nil, config.Jobs{StaleReviewRefundDays: 7, MaxReviewBalance: testMaxReviewBalance}), mockRepo
 }
 
 func expectDue(mockRepo *mocks.EssayReviewRepository, ids []uuid.UUID, err error) {
