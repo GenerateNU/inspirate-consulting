@@ -161,7 +161,8 @@ const toStudentBody = (values: ProfileValues): UpdateStudentBody => ({
     ? Number(values.graduationYear)
     : undefined,
   gpa: values.gpa ? Number(values.gpa) : undefined,
-  weighted_gpa: values.weightedGpa ? Number(values.weightedGpa) : undefined,
+  // an emptied weighted gpa is sent as null so the backend clears it
+  weighted_gpa: values.weightedGpa ? Number(values.weightedGpa) : null,
   intended_major: values.intendedMajor.trim(),
   intended_minor: values.intendedMinor.trim(),
   geographic_preferences: values.region,
