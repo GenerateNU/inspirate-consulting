@@ -309,9 +309,11 @@ type TodoItemLink struct {
 }
 
 type TodoItemStats struct {
-	TotalCount       int `json:"total_count" example:"10" doc:"Every to-do item the student has"`
-	IncompleteCount  int `json:"incomplete_count" example:"4" doc:"To-do items not yet completed"`
-	DueThisWeekCount int `json:"due_this_week_count" example:"3" doc:"To-do items, completed or not, with a deadline in the current Monday-to-Sunday week (UTC)"`
+	TotalCount       int     `json:"total_count" example:"10" doc:"Every to-do item the student has"`
+	IncompleteCount  int     `json:"incomplete_count" example:"4" doc:"To-do items not yet completed"`
+	CompletedCount   int     `json:"completed_count" example:"6" doc:"To-do items already completed"`
+	DueThisWeekCount int     `json:"due_this_week_count" example:"3" doc:"To-do items, completed or not, with a deadline in the current Monday-to-Sunday week (UTC)"`
+	PercentCompleted float64 `json:"percent_completed" example:"60" doc:"Share of to-do items completed, from 0 to 100; 0 when the student has none"`
 }
 
 type GetTodoItemStatsInput struct {
