@@ -21,12 +21,9 @@ func assignInput(userID uuid.UUID, counselorID *uuid.UUID) *models.AssignCounsel
 	return input
 }
 
-// expectStudentLookup mocks the handler's lookup of the student and its current
-// counselor (nil when unassigned).
-func expectStudentLookup(mockRepo *mocks.StudentRepository, ctx context.Context, userID, studentID uuid.UUID, current *uuid.UUID) {
+// expectStudentLookup mocks the handler's check that the user is a student.
+func expectStudentLookup(mockRepo *mocks.StudentRepository, ctx context.Context, userID, studentID uuid.UUID) {
 	mockRepo.On("GetStudentIDByUserID", ctx, userID).Return(studentID, nil)
-	mockRepo.On("GetStudent", ctx, studentID).
-		Return(&models.Student{ID: studentID, UserID: userID, GraduationYear: ptr(2028), CounselorID: current}, nil)
 }
 
 // denyingAuthorizer is a real Authorizer with no database. With no role in the
@@ -58,7 +55,7 @@ func TestHandler_AssignCounselor(t *testing.T) {
 		updated := &models.Student{ID: studentID, UserID: studentUserID, GraduationYear: ptr(2028), CounselorID: &counselorID}
 
 		mockRepo := mocks.NewStudentRepository(t)
-		expectStudentLookup(mockRepo, ctx, studentUserID, studentID, nil)
+		expectStudentLookup(mockRepo, ctx, studentUserID, studentID)
 		mockRepo.On("AssignCounselor", ctx, studentUserID, &counselorID).Return(updated, nil)
 
 		// The authorizer would deny, so success proves no access check ran.
@@ -69,19 +66,18 @@ func TestHandler_AssignCounselor(t *testing.T) {
 		assert.Equal(t, updated, res)
 	})
 
-	t.Run("the current counselor can reassign their student", func(t *testing.T) {
+	t.Run("any counselor can reassign another counselor's student", func(t *testing.T) {
 		t.Parallel()
 
-		studentUserID, studentID := uuid.New(), uuid.New()
-		currentID, newID := uuid.New(), uuid.New()
+		studentUserID, studentID, newID := uuid.New(), uuid.New(), uuid.New()
 		updated := &models.Student{ID: studentID, UserID: studentUserID, GraduationYear: ptr(2028), CounselorID: &newID}
 
 		mockRepo := mocks.NewStudentRepository(t)
-		expectStudentLookup(mockRepo, ctx, studentUserID, studentID, &currentID)
+		expectStudentLookup(mockRepo, ctx, studentUserID, studentID)
 		mockRepo.On("AssignCounselor", ctx, studentUserID, &newID).Return(updated, nil)
 
-		// A nil authorizer (test mode) allows access.
-		handler := NewHandler(nil, mockRepo, nil)
+		// The authorizer would deny, so success proves no ownership check ran.
+		handler := NewHandler(nil, mockRepo, denyingAuthorizer())
 		res, err := handler.AssignCounselor(ctx, assignInput(studentUserID, &newID))
 
 		require.NoError(t, err)
@@ -89,54 +85,21 @@ func TestHandler_AssignCounselor(t *testing.T) {
 		assert.Equal(t, newID, *res.CounselorID)
 	})
 
-	t.Run("reassigning another counselor's student is forbidden", func(t *testing.T) {
+	t.Run("any counselor can unassign another counselor's student", func(t *testing.T) {
 		t.Parallel()
 
 		studentUserID, studentID := uuid.New(), uuid.New()
-		currentID, newID := uuid.New(), uuid.New()
-
-		mockRepo := mocks.NewStudentRepository(t)
-		expectStudentLookup(mockRepo, ctx, studentUserID, studentID, &currentID)
-		// AssignCounselor must not be called: the access check runs before the write.
-
-		handler := NewHandler(nil, mockRepo, denyingAuthorizer())
-		res, err := handler.AssignCounselor(ctx, assignInput(studentUserID, &newID))
-
-		assert.Nil(t, res)
-		requireStatus(t, err, 403)
-	})
-
-	t.Run("the current counselor can unassign their student", func(t *testing.T) {
-		t.Parallel()
-
-		studentUserID, studentID, currentID := uuid.New(), uuid.New(), uuid.New()
 		updated := &models.Student{ID: studentID, UserID: studentUserID, GraduationYear: ptr(2028)}
 
 		mockRepo := mocks.NewStudentRepository(t)
-		expectStudentLookup(mockRepo, ctx, studentUserID, studentID, &currentID)
+		expectStudentLookup(mockRepo, ctx, studentUserID, studentID)
 		mockRepo.On("AssignCounselor", ctx, studentUserID, (*uuid.UUID)(nil)).Return(updated, nil)
 
-		handler := NewHandler(nil, mockRepo, nil)
+		handler := NewHandler(nil, mockRepo, denyingAuthorizer())
 		res, err := handler.AssignCounselor(ctx, assignInput(studentUserID, nil))
 
 		require.NoError(t, err)
 		assert.Nil(t, res.CounselorID)
-	})
-
-	t.Run("unassigning another counselor's student is forbidden", func(t *testing.T) {
-		t.Parallel()
-
-		studentUserID, studentID, currentID := uuid.New(), uuid.New(), uuid.New()
-
-		mockRepo := mocks.NewStudentRepository(t)
-		expectStudentLookup(mockRepo, ctx, studentUserID, studentID, &currentID)
-		// AssignCounselor must not be called.
-
-		handler := NewHandler(nil, mockRepo, denyingAuthorizer())
-		res, err := handler.AssignCounselor(ctx, assignInput(studentUserID, nil))
-
-		assert.Nil(t, res)
-		requireStatus(t, err, 403)
 	})
 
 	t.Run("unknown student returns not found", func(t *testing.T) {
@@ -177,7 +140,7 @@ func TestHandler_AssignCounselor(t *testing.T) {
 		studentUserID, studentID, counselorID := uuid.New(), uuid.New(), uuid.New()
 
 		mockRepo := mocks.NewStudentRepository(t)
-		expectStudentLookup(mockRepo, ctx, studentUserID, studentID, nil)
+		expectStudentLookup(mockRepo, ctx, studentUserID, studentID)
 		mockRepo.On("AssignCounselor", ctx, studentUserID, &counselorID).
 			Return(nil, errs.NotFound("counselor", "id", counselorID))
 

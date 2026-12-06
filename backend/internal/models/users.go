@@ -113,6 +113,7 @@ type FetchStudentsInput struct {
 	Cursor   string    `query:"cursor" required:"false" doc:"next_cursor from the previous page"`
 	Limit    int       `query:"limit" default:"5" minimum:"1" maximum:"10"`
 	OnlyMine bool      `query:"only_mine" required:"false" doc:"Only return the signed-in counselor's own students"`
+	GraduationYear int `query:"graduation_year" required:"false" doc:"Only return students graduating in this year"`
 }
 
 type FetchStudentsOutput struct {

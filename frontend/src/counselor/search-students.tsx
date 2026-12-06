@@ -1,68 +1,108 @@
-import { useContext, useState } from "react";
-import type { StudentListItem, FetchStudentsParams } from "../api/models";
-import { AuthContext } from "../contexts/auth-context";
-import { useDebounce } from "../../hooks/use-debounce";
+import { useState } from "react";
+import { keepPreviousData } from "@tanstack/react-query";
+
+import { useFetchStudents } from "../api/endpoints";
+import type { StudentListItem } from "../api/models";
+import { useDebouncedSearch } from "../media/shared/hooks/use-debounced-search";
 import { ClaimStudentSearchbar, type Grade } from "./claim-student-searchbar";
-import { ClaimStudentTable } from "./claim-student-table";
+import { useAllCounselors } from "./hooks/use-all-counselors";
 import { InviteUserCard } from "./invite-user-card";
-import { useInfiniteStudents } from "./useInfiniteStudents";
+import { ManageStudentsTable } from "./manage-students-table";
+import ReassignCounselorDialog from "./reassign-counselor-dialog";
 
+// the endpoint allows at most 10 students per page
+const PAGE_SIZE = 10;
+
+// counselor's "Manage Students" page: every student, who they're assigned to, and reassigning them
 export default function SearchStudents() {
-  const auth = useContext(AuthContext);
-  const counselorID = auth?.counselorID as string;
-  const [Input, setInput] = useState("");
-
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedSearch(search);
   const [grade, setGrade] = useState<Grade>("");
-  const params: FetchStudentsParams = { name: Input };
-  const {
-    students: loadedStudents,
-    error,
-    isLoading,
-    hasMore,
-    isLoadingMore,
-    loadMore,
-  } = useInfiniteStudents(params);
 
-  useDebounce({ Input, setInput });
 
-  let students: StudentListItem[] = loadedStudents;
-  // only narrow by grade when one is picked; "All Grades" ("") keeps every result
-  if (grade !== "") {
-    students = students.filter((student) => student.graduation_year === grade);
-  }
+  const [pageCursors, setPageCursors] = useState<(string | undefined)[]>([
+    undefined,
+  ]);
+  const [pageIndex, setPageIndex] = useState(0);
+
+  const studentsQuery = useFetchStudents(
+    {
+      name: debouncedSearch,
+      graduation_year: grade === "" ? undefined : grade,
+      cursor: pageCursors[pageIndex],
+      limit: PAGE_SIZE,
+    },
+
+    { query: { placeholderData: keepPreviousData } },
+  );
+  const nextCursor = studentsQuery.data?.next_cursor ?? null;
+
+  const counselorsQuery = useAllCounselors();
+  const [reassigning, setReassigning] = useState<StudentListItem | null>(null);
+
+ 
+  const backToFirstPage = () => {
+    setPageCursors([undefined]);
+    setPageIndex(0);
+  };
+  const changeSearch = (text: string) => {
+    setSearch(text);
+    backToFirstPage();
+  };
+  const changeGrade = (next: Grade) => {
+    setGrade(next);
+    backToFirstPage();
+  };
+
+  const goToNextPage = () => {
+    if (!nextCursor) return;
+    setPageCursors((cursors) => [...cursors.slice(0, pageIndex + 1), nextCursor]);
+    setPageIndex(pageIndex + 1);
+  };
+
+  const students = studentsQuery.data?.students ?? [];
+
+  let emptyMessage = "No students yet.";
+  if (debouncedSearch) emptyMessage = `No students match “${debouncedSearch}”.`;
+  else if (grade !== "") emptyMessage = "No students in that grade.";
 
   return (
     <div className="flex min-h-full w-full flex-col gap-5 bg-off-white py-12 pr-20 pl-[58px] max-lg:px-6">
-      <div className="flex w-full flex-col gap-1 pl-[59px] max-lg:pl-0">
-        <h1 className="font-jakarta text-2xl leading-[normal] font-bold text-charcoal">
-          Claim &amp; Assign Students
-        </h1>
-        <p className="font-host text-sm text-dark-greyish-brown">
-          Claim existing students into your dashboard or invite new students.
-        </p>
-      </div>
+      <h1 className="pl-[59px] font-jakarta text-2xl leading-[normal] font-bold text-charcoal max-lg:pl-0">
+        Manage Students
+      </h1>
 
       <div className="flex w-full flex-col gap-5 pl-[57px] max-lg:pl-0">
         <ClaimStudentSearchbar
-          search={Input}
-          onSearchChange={setInput}
+          search={search}
+          onSearchChange={changeSearch}
           grade={grade}
-          onGradeChange={setGrade}
+          onGradeChange={changeGrade}
         />
 
-        <ClaimStudentTable
-          input={Input}
+        <ManageStudentsTable
           students={students}
-          counselorID={counselorID}
-          error={error}
-          isLoading={isLoading}
-          hasMore={hasMore}
-          isLoadingMore={isLoadingMore}
-          onLoadMore={loadMore}
+          counselors={counselorsQuery.data ?? []}
+          isLoading={studentsQuery.isLoading}
+          error={studentsQuery.error}
+          emptyMessage={emptyMessage}
+          onReassign={setReassigning}
+          page={pageIndex + 1}
+          hasPrevious={pageIndex > 0}
+          hasNext={nextCursor !== null && !studentsQuery.isPlaceholderData}
+          onPrevious={() => setPageIndex(pageIndex - 1)}
+          onNext={goToNextPage}
         />
 
         <InviteUserCard />
       </div>
+
+      <ReassignCounselorDialog
+        key={reassigning?.id ?? "none"}
+        student={reassigning}
+        counselors={counselorsQuery.data ?? []}
+        onClose={() => setReassigning(null)}
+      />
     </div>
   );
 }

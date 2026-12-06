@@ -1659,7 +1659,8 @@ export const FetchStudentsQueryParams = /*#__PURE__*/ zod.object({
   "name": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('name of student')),
   "cursor": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('next_cursor from the previous page')),
   "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(1)).check(/*#__PURE__*/ zod.lte(fetchStudentsQueryLimitMax)), fetchStudentsQueryLimitDefault),
-  "only_mine": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('Only return the signed-in counselor\'s own students'))
+  "only_mine": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('Only return the signed-in counselor\'s own students')),
+  "graduation_year": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int()).check(/*#__PURE__*/ zod.describe('Only return students graduating in this year'))
 })
 
 export const FetchStudentsResponse = /*#__PURE__*/ zod.object({
