@@ -38,7 +38,7 @@ func TestListStudents_ByCounselor(t *testing.T) {
 	createAssignedTestStudent(t, db, "Ben Cho", mine)
 	createAssignedTestStudent(t, db, "Anna Lane", other)
 
-	rows, err := repo.ListStudents(ctx, nil, nil, 5, nameSearchThreshold, &mine)
+	rows, err := repo.ListStudents(ctx, nil, nil, 5, nameSearchThreshold, &mine, nil)
 	if err != nil {
 		t.Fatalf("ListStudents failed: %v", err)
 	}
@@ -46,11 +46,42 @@ func TestListStudents_ByCounselor(t *testing.T) {
 
 	// the counselor filter combines with the name search
 	name := "anna"
-	rows, err = repo.ListStudents(ctx, &name, nil, 5, nameSearchThreshold, &mine)
+	rows, err = repo.ListStudents(ctx, &name, nil, 5, nameSearchThreshold, &mine, nil)
 	if err != nil {
 		t.Fatalf("ListStudents by name failed: %v", err)
 	}
 	equalNames(t, []string{"Anna Lee"}, listedNames(rows))
+}
+
+func TestListStudents_ByGraduationYear(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	repo, db := setupTestRepo(t)
+	ctx := context.Background()
+
+	createTestStudent(t, db, models.Student{UserID: createTestUser(t, db, "Anna Lee"), GraduationYear: ptr(2027)})
+	createTestStudent(t, db, models.Student{UserID: createTestUser(t, db, "Ben Cho"), GraduationYear: ptr(2028)})
+	createTestStudent(t, db, models.Student{UserID: createTestUser(t, db, "Cara Diaz"), GraduationYear: ptr(2028)})
+	createTestStudent(t, db, models.Student{UserID: createTestUser(t, db, "Dan Wu")})
+
+	year := 2028
+	rows, err := repo.ListStudents(ctx, nil, nil, 5, nameSearchThreshold, nil, &year)
+	if err != nil {
+		t.Fatalf("ListStudents failed: %v", err)
+	}
+	// only 2028; the student with no graduation year is left out too
+	equalNames(t, []string{"Ben Cho", "Cara Diaz"}, listedNames(rows))
+
+	// the year filter combines with the name search
+	name := "ben"
+	rows, err = repo.ListStudents(ctx, &name, nil, 5, nameSearchThreshold, nil, &year)
+	if err != nil {
+		t.Fatalf("ListStudents by name failed: %v", err)
+	}
+	equalNames(t, []string{"Ben Cho"}, listedNames(rows))
 }
 
 func listedNames(rows []models.StudentListItem) []string {
@@ -91,7 +122,7 @@ func TestListStudents_NoFilters(t *testing.T) {
 
 	// The handler sends an empty name when the name query param is omitted.
 	empty := ""
-	rows, err := repo.ListStudents(ctx, &empty, nil, 5, nameSearchThreshold, nil)
+	rows, err := repo.ListStudents(ctx, &empty, nil, 5, nameSearchThreshold, nil, nil)
 	if err != nil {
 		t.Fatalf("ListStudents failed: %v", err)
 	}
@@ -109,7 +140,7 @@ func TestListStudents_CustomLimit(t *testing.T) {
 	ctx := context.Background()
 	seedStudents(t, db)
 
-	rows, err := repo.ListStudents(ctx, nil, nil, 2, nameSearchThreshold, nil)
+	rows, err := repo.ListStudents(ctx, nil, nil, 2, nameSearchThreshold, nil, nil)
 	if err != nil {
 		t.Fatalf("ListStudents failed: %v", err)
 	}
@@ -128,7 +159,7 @@ func TestListStudents_ByName(t *testing.T) {
 	seedStudents(t, db)
 
 	name := "ANN"
-	rows, err := repo.ListStudents(ctx, &name, nil, 5, nameSearchThreshold, nil)
+	rows, err := repo.ListStudents(ctx, &name, nil, 5, nameSearchThreshold, nil, nil)
 	if err != nil {
 		t.Fatalf("ListStudents failed: %v", err)
 	}
@@ -148,13 +179,13 @@ func TestListStudents_NextCursor(t *testing.T) {
 	ctx := context.Background()
 	seedStudents(t, db)
 
-	page1, err := repo.ListStudents(ctx, nil, nil, 3, nameSearchThreshold, nil)
+	page1, err := repo.ListStudents(ctx, nil, nil, 3, nameSearchThreshold, nil, nil)
 	if err != nil {
 		t.Fatalf("ListStudents page 1 failed: %v", err)
 	}
 	equalNames(t, []string{"Anna Lee", "Ben Cho", "Cara Diaz"}, listedNames(page1))
 
-	page2, err := repo.ListStudents(ctx, nil, lastKey(page1), 3, nameSearchThreshold, nil)
+	page2, err := repo.ListStudents(ctx, nil, lastKey(page1), 3, nameSearchThreshold, nil, nil)
 	if err != nil {
 		t.Fatalf("ListStudents page 2 failed: %v", err)
 	}
@@ -171,12 +202,12 @@ func TestListStudents_LastPage(t *testing.T) {
 	ctx := context.Background()
 	seedStudents(t, db)
 
-	page1, err := repo.ListStudents(ctx, nil, nil, 6, nameSearchThreshold, nil)
+	page1, err := repo.ListStudents(ctx, nil, nil, 6, nameSearchThreshold, nil, nil)
 	if err != nil {
 		t.Fatalf("ListStudents page 1 failed: %v", err)
 	}
 
-	page2, err := repo.ListStudents(ctx, nil, lastKey(page1), 6, nameSearchThreshold, nil)
+	page2, err := repo.ListStudents(ctx, nil, lastKey(page1), 6, nameSearchThreshold, nil, nil)
 	if err != nil {
 		t.Fatalf("ListStudents page 2 failed: %v", err)
 	}
@@ -206,7 +237,7 @@ func TestListStudents_CampusSetting(t *testing.T) {
 	})
 	createAssignedTestStudent(t, db, "Ben Cho", counselorID)
 
-	rows, err := repo.ListStudents(ctx, nil, nil, 5, nameSearchThreshold, &counselorID)
+	rows, err := repo.ListStudents(ctx, nil, nil, 5, nameSearchThreshold, &counselorID, nil)
 	if err != nil {
 		t.Fatalf("ListStudents failed: %v", err)
 	}

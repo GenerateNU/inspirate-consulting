@@ -296,12 +296,9 @@ func setupTestAppWithStudentRepo(mockRepo data.StudentRepository) (*fiber.App, e
 	return app, err
 }
 
-// expectRouteStudentLookup mocks the handler's lookup of the student and its
-// current counselor (nil when unassigned).
-func expectRouteStudentLookup(mockRepo *mocks.StudentRepository, userID, studentID uuid.UUID, current *uuid.UUID) {
+// expectRouteStudentLookup mocks the handler's check that the user is a student.
+func expectRouteStudentLookup(mockRepo *mocks.StudentRepository, userID, studentID uuid.UUID) {
 	mockRepo.On("GetStudentIDByUserID", mock.Anything, userID).Return(studentID, nil)
-	mockRepo.On("GetStudent", mock.Anything, studentID).
-		Return(&models.Student{ID: studentID, UserID: userID, GraduationYear: ptr(2028), GPA: ptr(4.0), CounselorID: current}, nil)
 }
 
 func TestRoute_AssignCounselor(t *testing.T) {
@@ -313,7 +310,7 @@ func TestRoute_AssignCounselor(t *testing.T) {
 		studentUserID, studentID, counselorID := uuid.New(), uuid.New(), uuid.New()
 
 		mockRepo := mocks.NewStudentRepository(t)
-		expectRouteStudentLookup(mockRepo, studentUserID, studentID, nil)
+		expectRouteStudentLookup(mockRepo, studentUserID, studentID)
 		mockRepo.On("AssignCounselor", mock.Anything, studentUserID, &counselorID).
 			Return(&models.Student{ID: studentID, UserID: studentUserID, GraduationYear: ptr(2028), GPA: ptr(4.0), CounselorID: &counselorID}, nil)
 
@@ -356,7 +353,7 @@ func TestRoute_AssignCounselor(t *testing.T) {
 		studentUserID, studentID, counselorID := uuid.New(), uuid.New(), uuid.New()
 
 		mockRepo := mocks.NewStudentRepository(t)
-		expectRouteStudentLookup(mockRepo, studentUserID, studentID, nil)
+		expectRouteStudentLookup(mockRepo, studentUserID, studentID)
 		mockRepo.On("AssignCounselor", mock.Anything, studentUserID, &counselorID).
 			Return(nil, errs.NotFound("counselor", "id", counselorID))
 
@@ -391,10 +388,10 @@ func TestRoute_AssignCounselor(t *testing.T) {
 	t.Run("null counselor unassigns the student", func(t *testing.T) {
 		t.Parallel()
 
-		studentUserID, studentID, currentID := uuid.New(), uuid.New(), uuid.New()
+		studentUserID, studentID := uuid.New(), uuid.New()
 
 		mockRepo := mocks.NewStudentRepository(t)
-		expectRouteStudentLookup(mockRepo, studentUserID, studentID, &currentID)
+		expectRouteStudentLookup(mockRepo, studentUserID, studentID)
 		mockRepo.On("AssignCounselor", mock.Anything, studentUserID, (*uuid.UUID)(nil)).
 			Return(&models.Student{ID: studentID, UserID: studentUserID, GraduationYear: ptr(2028), GPA: ptr(4.0), CounselorID: nil}, nil)
 
@@ -460,6 +457,11 @@ func listNoCounselor() any {
 	return mock.MatchedBy(func(counselorID *uuid.UUID) bool { return counselorID == nil })
 }
 
+// without graduation_year, every year is listed
+func listNoGraduationYear() any {
+	return mock.MatchedBy(func(year *int) bool { return year == nil })
+}
+
 func listCursorAt(name string, id uuid.UUID) any {
 	return mock.MatchedBy(func(after *pagination.NameIDKey) bool {
 		return after != nil && after.Name == name && after.ID == id
@@ -495,7 +497,7 @@ func TestRoute_FetchStudents(t *testing.T) {
 		rows := studentListRows("Anna Lee", "Ben Cho", "Cara Diaz", "Dan Wu", "Eva Park", "Finn Ross")
 
 		mockRepo := mocks.NewStudentRepository(t)
-		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 6, mock.Anything, listNoCounselor()).Return(rows, nil)
+		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 6, mock.Anything, listNoCounselor(), listNoGraduationYear()).Return(rows, nil)
 
 		app, err := setupTestAppWithStudentRepo(mockRepo)
 		require.NoError(t, err)
@@ -514,7 +516,7 @@ func TestRoute_FetchStudents(t *testing.T) {
 		rows := studentListRows("Anna Lee", "Ben Cho", "Cara Diaz", "Dan Wu")
 
 		mockRepo := mocks.NewStudentRepository(t)
-		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 4, mock.Anything, listNoCounselor()).Return(rows, nil)
+		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 4, mock.Anything, listNoCounselor(), listNoGraduationYear()).Return(rows, nil)
 
 		app, err := setupTestAppWithStudentRepo(mockRepo)
 		require.NoError(t, err)
@@ -533,7 +535,7 @@ func TestRoute_FetchStudents(t *testing.T) {
 		rows := studentListRows("Anna Lee", "Hannah Kim")
 
 		mockRepo := mocks.NewStudentRepository(t)
-		mockRepo.On("ListStudents", mock.Anything, listNameIs("ann"), listNoCursor(), 6, mock.Anything, listNoCounselor()).Return(rows, nil)
+		mockRepo.On("ListStudents", mock.Anything, listNameIs("ann"), listNoCursor(), 6, mock.Anything, listNoCounselor(), listNoGraduationYear()).Return(rows, nil)
 
 		app, err := setupTestAppWithStudentRepo(mockRepo)
 		require.NoError(t, err)
@@ -553,8 +555,8 @@ func TestRoute_FetchStudents(t *testing.T) {
 		second := studentListRows("Dan Wu", "Eva Park")
 
 		mockRepo := mocks.NewStudentRepository(t)
-		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 3, mock.Anything, listNoCounselor()).Return(first, nil).Once()
-		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listCursorAt("Ben Cho", first[1].ID), 3, mock.Anything, listNoCounselor()).Return(second, nil).Once()
+		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 3, mock.Anything, listNoCounselor(), listNoGraduationYear()).Return(first, nil).Once()
+		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listCursorAt("Ben Cho", first[1].ID), 3, mock.Anything, listNoCounselor(), listNoGraduationYear()).Return(second, nil).Once()
 
 		app, err := setupTestAppWithStudentRepo(mockRepo)
 		require.NoError(t, err)
@@ -577,7 +579,7 @@ func TestRoute_FetchStudents(t *testing.T) {
 		rows := studentListRows("Dan Wu", "Eva Park", "Finn Ross")
 
 		mockRepo := mocks.NewStudentRepository(t)
-		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 6, mock.Anything, listNoCounselor()).Return(rows, nil)
+		mockRepo.On("ListStudents", mock.Anything, listNameIs(""), listNoCursor(), 6, mock.Anything, listNoCounselor(), listNoGraduationYear()).Return(rows, nil)
 
 		app, err := setupTestAppWithStudentRepo(mockRepo)
 		require.NoError(t, err)

@@ -32,7 +32,13 @@ func (h *Handler) ListStudents(ctx context.Context, input *models.FetchStudentsI
 		counselorID = &id
 	}
 
-	rows, err := h.StudentRepository.ListStudents(ctx, &input.Name, before, input.Limit+1, nameSearchThreshold, counselorID)
+	// nil (no graduation_year) keeps every year
+	var graduationYear *int
+	if input.GraduationYear != 0 {
+		graduationYear = &input.GraduationYear
+	}
+
+	rows, err := h.StudentRepository.ListStudents(ctx, &input.Name, before, input.Limit+1, nameSearchThreshold, counselorID, graduationYear)
 	if err != nil {
 		return nil, err
 	}

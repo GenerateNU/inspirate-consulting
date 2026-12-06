@@ -1,117 +1,109 @@
-import { useContext, useState } from "react";
-import type { StudentListItem, FetchStudentsParams } from "../api/models";
-import { AuthContext } from "../contexts/auth-context";
-import { useDebounce } from "../../hooks/use-debounce";
+import { useState } from "react";
+import { keepPreviousData } from "@tanstack/react-query";
+
+import { useFetchStudents } from "../api/endpoints";
+import type { StudentListItem } from "../api/models";
+import { useDebouncedSearch } from "../media/shared/hooks/use-debounced-search";
 import { ClaimStudentSearchbar, type Grade } from "./claim-student-searchbar";
-import { ClaimStudentTable } from "./claim-student-table";
-import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, UserPlus } from "lucide-react";
-import { useInfiniteStudents } from "./useInfiniteStudents";
+import { useAllCounselors } from "./hooks/use-all-counselors";
+import { InviteUserCard } from "./invite-user-card";
+import { ManageStudentsTable } from "./manage-students-table";
+import ReassignCounselorDialog from "./reassign-counselor-dialog";
 
-const EDIT_PROFILE_PATH = "/profile";
-const DASHBOARD_PATH = "/counselor/dashboard";
+// the endpoint allows at most 10 students per page
+const PAGE_SIZE = 10;
 
+// counselor's "Manage Students" page: every student, who they're assigned to, and reassigning them
 export default function SearchStudents() {
-  const auth = useContext(AuthContext);
-  const counselorID = auth?.counselorID as string;
-  const [Input, setInput] = useState("");
-
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedSearch(search);
   const [grade, setGrade] = useState<Grade>("");
-  const params: FetchStudentsParams = { name: Input };
-  const {
-    students: loadedStudents,
-    error,
-    isLoading,
-    hasMore,
-    isLoadingMore,
-    loadMore,
-  } = useInfiniteStudents(params);
 
-  useDebounce({ Input, setInput });
+  const [pageCursors, setPageCursors] = useState<(string | undefined)[]>([
+    undefined,
+  ]);
+  const [pageIndex, setPageIndex] = useState(0);
 
-  let students: StudentListItem[] = loadedStudents;
-  // only narrow by grade when one is picked; "All Grades" ("") keeps every result
-  if (grade !== "") {
-    students = students.filter((student) => student.graduation_year === grade);
-  }
+  const studentsQuery = useFetchStudents(
+    {
+      name: debouncedSearch,
+      graduation_year: grade === "" ? undefined : grade,
+      cursor: pageCursors[pageIndex],
+      limit: PAGE_SIZE,
+    },
+
+    { query: { placeholderData: keepPreviousData } },
+  );
+  const nextCursor = studentsQuery.data?.next_cursor ?? null;
+
+  const counselorsQuery = useAllCounselors();
+  const [reassigning, setReassigning] = useState<StudentListItem | null>(null);
+
+  const backToFirstPage = () => {
+    setPageCursors([undefined]);
+    setPageIndex(0);
+  };
+  const changeSearch = (text: string) => {
+    setSearch(text);
+    backToFirstPage();
+  };
+  const changeGrade = (next: Grade) => {
+    setGrade(next);
+    backToFirstPage();
+  };
+
+  const goToNextPage = () => {
+    if (!nextCursor) return;
+    setPageCursors((cursors) => [
+      ...cursors.slice(0, pageIndex + 1),
+      nextCursor,
+    ]);
+    setPageIndex(pageIndex + 1);
+  };
+
+  const students = studentsQuery.data?.students ?? [];
+
+  let emptyMessage = "No students yet.";
+  if (debouncedSearch) emptyMessage = `No students match “${debouncedSearch}”.`;
+  else if (grade !== "") emptyMessage = "No students in that grade.";
 
   return (
-    <div className="mx-auto flex w-full max-w-[1056px] flex-col px-4 pt-16 pb-16">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-inter text-2xl leading-8 font-semibold tracking-[-0.6px] text-[#171c20]">
-          Claim &amp; Assign Students
-        </h1>
-        <p className="max-w-[768px] font-inter text-sm leading-5 text-[#45464c]">
-          Claim existing students into your dashboard or invite new students.
-        </p>
-      </div>
+    <div className="flex min-h-full w-full flex-col gap-5 bg-off-white py-12 pr-20 pl-[58px] max-lg:px-6">
+      <h1 className="pl-[59px] font-jakarta text-2xl leading-[normal] font-bold text-charcoal max-lg:pl-0">
+        Manage Students
+      </h1>
 
-      <div className="mt-4">
+      <div className="flex w-full flex-col gap-5 pl-[57px] max-lg:pl-0">
         <ClaimStudentSearchbar
-          search={Input}
-          onSearchChange={setInput}
+          search={search}
+          onSearchChange={changeSearch}
           grade={grade}
-          onGradeChange={setGrade}
+          onGradeChange={changeGrade}
         />
-      </div>
 
-      <div className="mt-7">
-        <ClaimStudentTable
-          input={Input}
+        <ManageStudentsTable
           students={students}
-          counselorID={counselorID}
-          error={error}
-          isLoading={isLoading}
-          hasMore={hasMore}
-          isLoadingMore={isLoadingMore}
-          onLoadMore={loadMore}
+          counselors={counselorsQuery.data ?? []}
+          isLoading={studentsQuery.isLoading}
+          error={studentsQuery.error}
+          emptyMessage={emptyMessage}
+          onReassign={setReassigning}
+          page={pageIndex + 1}
+          hasPrevious={pageIndex > 0}
+          hasNext={nextCursor !== null && !studentsQuery.isPlaceholderData}
+          onPrevious={() => setPageIndex(pageIndex - 1)}
+          onNext={goToNextPage}
         />
+
+        <InviteUserCard />
       </div>
 
-      <div className="mt-9 flex items-center justify-between gap-4 border border-dashed border-[#76777d] bg-[rgba(240,244,250,0.5)] p-[25px]">
-        <div className="flex items-start gap-4">
-          <div className="flex size-10 shrink-0 items-center justify-center border border-[#c6c6cd] bg-white">
-            <UserPlus
-              size={20}
-              strokeWidth={1.5}
-              aria-hidden="true"
-              className="text-[#45464c]"
-            />
-          </div>
-          <div className="flex flex-col">
-            <p className="font-inter text-base leading-6 font-semibold text-[#171c20]">
-              Don&apos;t see a student in the directory?
-            </p>
-            <p className="font-inter text-sm leading-5 text-[#45464c]">
-              Invite a student to the Inspirate Consulting Hub!
-            </p>
-          </div>
-        </div>
-        {/* TODO: open the Send Student Account Invitation page once it exists (Figma node 5142:1603) */}
-        <button
-          type="button"
-          className="inline-flex h-11 shrink-0 items-center justify-center rounded-none border border-[#76777d] bg-white px-[17px] font-inter text-sm leading-5 font-medium tracking-[0.14px] text-[#171c20]"
-        >
-          + Add New Student / Send Invite
-        </button>
-      </div>
-
-      <div className="mt-9 flex items-center justify-between border-t border-[#c6c6cd] pt-[17px]">
-        <Link
-          to={EDIT_PROFILE_PATH}
-          className="inline-flex h-11 items-center justify-center gap-2 border border-[#76777d] bg-white px-[17px] font-inter text-sm leading-5 font-medium tracking-[0.14px] text-[#171c20]"
-        >
-          <ArrowLeft size={12} aria-hidden="true" />
-          Back / Edit Profile
-        </Link>
-        <Link
-          to={DASHBOARD_PATH}
-          className="inline-flex h-11 items-center justify-center gap-2 border border-black bg-black px-[25px] font-inter text-sm leading-5 font-medium tracking-[0.14px] text-white"
-        >
-          Save &amp; Proceed to Dashboard
-          <ArrowRight size={12} aria-hidden="true" />
-        </Link>
-      </div>
+      <ReassignCounselorDialog
+        key={reassigning?.id ?? "none"}
+        student={reassigning}
+        counselors={counselorsQuery.data ?? []}
+        onClose={() => setReassigning(null)}
+      />
     </div>
   );
 }

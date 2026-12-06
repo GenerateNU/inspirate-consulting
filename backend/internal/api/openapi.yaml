@@ -5841,6 +5841,14 @@ paths:
           schema:
             description: Only return the signed-in counselor's own students
             type: boolean
+        - description: Only return students graduating in this year
+          explode: false
+          in: query
+          name: graduation_year
+          schema:
+            description: Only return students graduating in this year
+            format: int64
+            type: integer
       responses:
         "200":
           content:

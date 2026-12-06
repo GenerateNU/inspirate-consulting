@@ -28,4 +28,8 @@ limit?: number;
  * Only return the signed-in counselor's own students
  */
 only_mine?: boolean;
+/**
+ * Only return students graduating in this year
+ */
+graduation_year?: number;
 };
