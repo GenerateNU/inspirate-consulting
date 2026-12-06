@@ -1,6 +1,7 @@
 package jobs
 
 import (
+	"inspirate-consulting/internal/config"
 	"inspirate-consulting/internal/data"
 	"inspirate-consulting/internal/data/aws/sqsclient"
 	"log"
@@ -14,14 +15,16 @@ type JobScheduler struct {
 	repo                  *data.Repository
 	sqsClient             *sqsclient.SQSClient
 	staleReviewRefundDays int
+	maxReviewBalance      int
 }
 
-func NewJobScheduler(repo *data.Repository, sqsClient *sqsclient.SQSClient, staleReviewRefundDays int) *JobScheduler {
+func NewJobScheduler(repo *data.Repository, sqsClient *sqsclient.SQSClient, cfg config.Jobs) *JobScheduler {
 	return &JobScheduler{
 		cron:                  cron.New(),
 		repo:                  repo,
 		sqsClient:             sqsClient,
-		staleReviewRefundDays: staleReviewRefundDays,
+		staleReviewRefundDays: cfg.StaleReviewRefundDays,
+		maxReviewBalance:      cfg.MaxReviewBalance,
 	}
 }
 

@@ -42,7 +42,7 @@ func main() {
 		}
 	}()
 
-	scheduler := jobs.NewJobScheduler(app.Repo, sqsClient, 7)
+	scheduler := jobs.NewJobScheduler(app.Repo, sqsClient, cfg.Jobs)
 	scheduler.Start()
 	defer scheduler.Stop()
 

@@ -8,11 +8,14 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
 
+	"inspirate-consulting/internal/config"
 	"inspirate-consulting/internal/data"
 	dbinterface "inspirate-consulting/internal/data/db-interface"
 	mocks "inspirate-consulting/internal/data/repo-mocks"
 	"inspirate-consulting/internal/models"
 )
+
+const testMaxReviewBalance = 5
 
 func newReplenishTestScheduler(t *testing.T) (*JobScheduler, *mocks.EssayReviewRepository) {
 	t.Helper()
@@ -25,7 +28,7 @@ func newReplenishTestScheduler(t *testing.T) (*JobScheduler, *mocks.EssayReviewR
 			return fn(nil)
 		})
 
-	return NewJobScheduler(&data.Repository{EssayReview: mockRepo}, nil, 7), mockRepo
+	return NewJobScheduler(&data.Repository{EssayReview: mockRepo}, nil, config.Jobs{StaleReviewRefundDays: 7, MaxReviewBalance: testMaxReviewBalance}), mockRepo
 }
 
 func expectDue(mockRepo *mocks.EssayReviewRepository, ids []uuid.UUID, err error) {
@@ -46,7 +49,7 @@ func TestReplenishReviewBalancesJob(t *testing.T) {
 		studentID := uuid.New()
 		scheduler, mockRepo := newReplenishTestScheduler(t)
 		expectDue(mockRepo, []uuid.UUID{studentID}, nil)
-		expectBalance(mockRepo, studentID, models.MaxReviewBalance-3)
+		expectBalance(mockRepo, studentID, testMaxReviewBalance-3)
 		mockRepo.On("AdjustStudentBalance", mock.Anything, mock.Anything, studentID, 3).Return(nil)
 		mockRepo.On("InsertAdjustment", mock.Anything, mock.Anything, studentID, 3).Return(nil)
 		mockRepo.On("MarkReplenished", mock.Anything, mock.Anything, studentID).Return(nil)
@@ -60,8 +63,8 @@ func TestReplenishReviewBalancesJob(t *testing.T) {
 		full, aboveMax := uuid.New(), uuid.New()
 		scheduler, mockRepo := newReplenishTestScheduler(t)
 		expectDue(mockRepo, []uuid.UUID{full, aboveMax}, nil)
-		expectBalance(mockRepo, full, models.MaxReviewBalance)
-		expectBalance(mockRepo, aboveMax, models.MaxReviewBalance+2)
+		expectBalance(mockRepo, full, testMaxReviewBalance)
+		expectBalance(mockRepo, aboveMax, testMaxReviewBalance+2)
 		mockRepo.On("MarkReplenished", mock.Anything, mock.Anything, full).Return(nil)
 		mockRepo.On("MarkReplenished", mock.Anything, mock.Anything, aboveMax).Return(nil)
 
@@ -79,8 +82,8 @@ func TestReplenishReviewBalancesJob(t *testing.T) {
 		expectDue(mockRepo, []uuid.UUID{failing, ok}, nil)
 		mockRepo.On("LockStudent", mock.Anything, mock.Anything, failing).Return(nil, errors.New("lock failed"))
 		expectBalance(mockRepo, ok, 0)
-		mockRepo.On("AdjustStudentBalance", mock.Anything, mock.Anything, ok, models.MaxReviewBalance).Return(nil)
-		mockRepo.On("InsertAdjustment", mock.Anything, mock.Anything, ok, models.MaxReviewBalance).Return(nil)
+		mockRepo.On("AdjustStudentBalance", mock.Anything, mock.Anything, ok, testMaxReviewBalance).Return(nil)
+		mockRepo.On("InsertAdjustment", mock.Anything, mock.Anything, ok, testMaxReviewBalance).Return(nil)
 		mockRepo.On("MarkReplenished", mock.Anything, mock.Anything, ok).Return(nil)
 
 		scheduler.ReplenishReviewBalancesJob()
@@ -95,8 +98,8 @@ func TestReplenishReviewBalancesJob(t *testing.T) {
 		scheduler, mockRepo := newReplenishTestScheduler(t)
 		expectDue(mockRepo, []uuid.UUID{studentID}, nil)
 		expectBalance(mockRepo, studentID, 1)
-		mockRepo.On("AdjustStudentBalance", mock.Anything, mock.Anything, studentID, models.MaxReviewBalance-1).Return(nil)
-		mockRepo.On("InsertAdjustment", mock.Anything, mock.Anything, studentID, models.MaxReviewBalance-1).Return(errors.New("insert failed"))
+		mockRepo.On("AdjustStudentBalance", mock.Anything, mock.Anything, studentID, testMaxReviewBalance-1).Return(nil)
+		mockRepo.On("InsertAdjustment", mock.Anything, mock.Anything, studentID, testMaxReviewBalance-1).Return(errors.New("insert failed"))
 
 		scheduler.ReplenishReviewBalancesJob()
 

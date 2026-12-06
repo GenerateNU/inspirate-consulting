@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
+	"inspirate-consulting/internal/config"
 	"inspirate-consulting/internal/data"
 	"inspirate-consulting/internal/data/aws/sqsclient"
 	mocks "inspirate-consulting/internal/data/repo-mocks"
@@ -33,7 +34,7 @@ func newTaskNotificationScheduler(t *testing.T, pastDue, withinDue []models.Task
 	repo.On("GetPastDueTasks", mock.Anything).Return(pastDue, nil)
 	repo.On("GetWithinDueTasks", mock.Anything).Return(withinDue, nil)
 	fake := &fakeSQS{}
-	scheduler := NewJobScheduler(&data.Repository{NotificationLog: repo}, sqsclient.NewSQSClientWithAPI(fake, "test-queue-url"), 7)
+	scheduler := NewJobScheduler(&data.Repository{NotificationLog: repo}, sqsclient.NewSQSClientWithAPI(fake, "test-queue-url"), config.Jobs{StaleReviewRefundDays: 7})
 	return scheduler, repo, fake
 }
 

@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
 
+	"inspirate-consulting/internal/config"
 	"inspirate-consulting/internal/data"
 	dbinterface "inspirate-consulting/internal/data/db-interface"
 	mocks "inspirate-consulting/internal/data/repo-mocks"
@@ -53,7 +54,7 @@ func TestRefundStaleReviewsJob(t *testing.T) {
 			mockRepo.On("AdjustStudentBalance", mock.Anything, mock.Anything, studentID, reversal.Subtotal).Return(nil)
 		}
 
-		scheduler := NewJobScheduler(&data.Repository{EssayReview: mockRepo}, nil, 30)
+		scheduler := NewJobScheduler(&data.Repository{EssayReview: mockRepo}, nil, config.Jobs{StaleReviewRefundDays: 30, MaxReviewBalance: testMaxReviewBalance})
 		scheduler.RefundStaleReviewsJob(30)
 
 		mockRepo.AssertExpectations(t)
@@ -73,7 +74,7 @@ func TestRefundStaleReviewsJob(t *testing.T) {
 		expectTx(mockRepo)
 		mockRepo.On("LockTransaction", mock.Anything, mock.Anything, id).Return(alreadyCompleted, nil)
 
-		scheduler := NewJobScheduler(&data.Repository{EssayReview: mockRepo}, nil, 30)
+		scheduler := NewJobScheduler(&data.Repository{EssayReview: mockRepo}, nil, config.Jobs{StaleReviewRefundDays: 30, MaxReviewBalance: testMaxReviewBalance})
 		scheduler.RefundStaleReviewsJob(30)
 
 		mockRepo.AssertNotCalled(t, "InsertRefund", mock.Anything, mock.Anything, mock.Anything)
@@ -102,7 +103,7 @@ func TestRefundStaleReviewsJob(t *testing.T) {
 		mockRepo.On("LinkRefund", mock.Anything, mock.Anything, okID, reversal.ID).Return(okCharge, nil)
 		mockRepo.On("AdjustStudentBalance", mock.Anything, mock.Anything, studentID, reversal.Subtotal).Return(nil)
 
-		scheduler := NewJobScheduler(&data.Repository{EssayReview: mockRepo}, nil, 30)
+		scheduler := NewJobScheduler(&data.Repository{EssayReview: mockRepo}, nil, config.Jobs{StaleReviewRefundDays: 30, MaxReviewBalance: testMaxReviewBalance})
 		scheduler.RefundStaleReviewsJob(30)
 
 		mockRepo.AssertExpectations(t)
@@ -114,7 +115,7 @@ func TestRefundStaleReviewsJob(t *testing.T) {
 		mockRepo := mocks.NewEssayReviewRepository(t)
 		mockRepo.On("FindStaleOpenReviews", mock.Anything, 30).Return(nil, errors.New("database error"))
 
-		scheduler := NewJobScheduler(&data.Repository{EssayReview: mockRepo}, nil, 30)
+		scheduler := NewJobScheduler(&data.Repository{EssayReview: mockRepo}, nil, config.Jobs{StaleReviewRefundDays: 30, MaxReviewBalance: testMaxReviewBalance})
 		scheduler.RefundStaleReviewsJob(30)
 
 		mockRepo.AssertExpectations(t)
