@@ -14,14 +14,16 @@ type JobScheduler struct {
 	repo                  *data.Repository
 	sqsClient             *sqsclient.SQSClient
 	staleReviewRefundDays int
+	maxReviewBalance      int
 }
 
-func NewJobScheduler(repo *data.Repository, sqsClient *sqsclient.SQSClient, staleReviewRefundDays int) *JobScheduler {
+func NewJobScheduler(repo *data.Repository, sqsClient *sqsclient.SQSClient, staleReviewRefundDays int, maxReviewBalance int) *JobScheduler {
 	return &JobScheduler{
 		cron:                  cron.New(),
 		repo:                  repo,
 		sqsClient:             sqsClient,
 		staleReviewRefundDays: staleReviewRefundDays,
+		maxReviewBalance:      maxReviewBalance,
 	}
 }
 

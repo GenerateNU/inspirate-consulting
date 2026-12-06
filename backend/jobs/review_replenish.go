@@ -10,7 +10,7 @@ import (
 	"inspirate-consulting/internal/models"
 )
 
-// ReplenishReviewBalancesJob tops each due student back up to models.MaxReviewBalance
+// ReplenishReviewBalancesJob tops each due student back up to j.maxReviewBalance
 // and restarts their cycle. Balances already at or above the max are left alone.
 func (j *JobScheduler) ReplenishReviewBalancesJob() {
 	defer func() {
@@ -49,7 +49,7 @@ func (j *JobScheduler) replenishStudent(ctx context.Context, db dbinterface.Quer
 		return err
 	}
 
-	if delta := models.MaxReviewBalance - student.ReviewBalance; delta > 0 {
+	if delta := j.maxReviewBalance - student.ReviewBalance; delta > 0 {
 		if err := reviews.AdjustStudentBalance(ctx, db, id, delta); err != nil {
 			return err
 		}

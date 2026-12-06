@@ -15,11 +15,10 @@ const (
 	ReviewEntryAdjustment ReviewEntryType = "adjustment"
 )
 
-// A student's review balance is topped back up to MaxReviewBalance every
-// ReviewReplenishIntervalDays.
+// A student's review balance is topped back up to the configured max
+// (config.Jobs.MaxReviewBalance) every ReviewReplenishIntervalDays.
 const (
 	ReviewReplenishIntervalDays = 7
-	MaxReviewBalance            = 5
 )
 
 // Derived in the database from completed_at and refund.
