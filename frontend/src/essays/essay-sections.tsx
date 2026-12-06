@@ -419,24 +419,30 @@ const statusLabel = (status: string): string =>
 function StatusDropdown({ essay }: { essay: Essays }) {
   const update = useUpdateEssayStatus();
   const queryClient = useQueryClient();
+  // shown right away while the save is in flight; cleared once the essays refetch
+  const [draftStatus, setDraftStatus] = useState<string | null>(null);
+  const shownStatus = draftStatus ?? essay.status;
 
   const onChange = (status: string) => {
+    setDraftStatus(status);
     update.mutate(
       { essayId: essay.id, data: { status: status as UpdateStatusBodyStatus } },
       {
-        onSuccess: () => {
-          void queryClient.invalidateQueries({
-            queryKey: getGetEssaysFromStudentQueryKey(essay.student_id),
-          });
+        onSuccess: async () => {
+          if (status === UpdateStatusBodyStatus.completed) {
+            celebrateCompletion();
+          }
           void queryClient.invalidateQueries({
             queryKey: getGetEssayStatusSummaryQueryKey(essay.student_id),
           });
           // the backend completes or reopens the essay's tasks to match
           void invalidateTaskQueries(queryClient);
-          if (status === UpdateStatusBodyStatus.completed) {
-            celebrateCompletion();
-          }
+          await queryClient.invalidateQueries({
+            queryKey: getGetEssaysFromStudentQueryKey(essay.student_id),
+          });
+          setDraftStatus(null);
         },
+        onError: () => setDraftStatus(null),
       },
     );
   };
@@ -450,14 +456,12 @@ function StatusDropdown({ essay }: { essay: Essays }) {
             data-slot="status-trigger"
             className="flex items-center gap-1.5 rounded-full disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <Tag tone={statusTone(essay.status)}>
-              {statusLabel(essay.status)}
-            </Tag>
+            <Tag tone={statusTone(shownStatus)}>{statusLabel(shownStatus)}</Tag>
             <img src={chevronDownIcon} alt="" width={16} height={16} />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="font-host">
-          <DropdownMenuRadioGroup value={essay.status} onValueChange={onChange}>
+          <DropdownMenuRadioGroup value={shownStatus} onValueChange={onChange}>
             {statusOptions.map((option) => (
               <DropdownMenuRadioItem key={option.value} value={option.value}>
                 {option.label}

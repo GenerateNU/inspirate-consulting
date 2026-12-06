@@ -12,9 +12,9 @@ import NewChatSearch from "./new-chat-search";
 interface ChatListProps {
   chats: ChatSummary[];
   currentUserId: string | null;
-  // counselors can start a chat with anyone, students only with counselors
   isCounselor: boolean;
   showAssistant: boolean;
+  typingUserIds: ReadonlySet<string>;
   isLoading: boolean;
   error: unknown;
   onRetry: () => unknown;
@@ -25,6 +25,7 @@ export default function ChatList({
   currentUserId,
   isCounselor,
   showAssistant,
+  typingUserIds,
   isLoading,
   error,
   onRetry,
@@ -73,7 +74,11 @@ export default function ChatList({
         )}
         {chats.map((chat) => (
           <li key={chat.other_user_id}>
-            <ChatListItem chat={chat} currentUserId={currentUserId} />
+            <ChatListItem
+              chat={chat}
+              currentUserId={currentUserId}
+              typing={typingUserIds.has(chat.other_user_id)}
+            />
           </li>
         ))}
       </ul>
@@ -84,9 +89,11 @@ export default function ChatList({
 function ChatListItem({
   chat,
   currentUserId,
+  typing,
 }: {
   chat: ChatSummary;
   currentUserId: string | null;
+  typing: boolean;
 }) {
   const unread = chat.unread_count > 0;
   const preview =
@@ -119,14 +126,18 @@ function ChatListItem({
           </span>
         </div>
         <div className="flex items-center justify-between gap-2">
-          <span
-            className={cn(
-              "truncate text-sm",
-              unread ? "text-neutral-900" : "text-neutral-500",
-            )}
-          >
-            {preview}
-          </span>
+          {typing ? (
+            <span className="truncate text-sm text-forest italic">Typing…</span>
+          ) : (
+            <span
+              className={cn(
+                "truncate text-sm",
+                unread ? "text-neutral-900" : "text-neutral-500",
+              )}
+            >
+              {preview}
+            </span>
+          )}
           {unread && (
             <Badge className="bg-forest text-white">{chat.unread_count}</Badge>
           )}

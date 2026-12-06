@@ -244,6 +244,16 @@ export const MarkChatReadResponse = /*#__PURE__*/ zod.void()
 
 
 /**
+ * Tell the other user the current user is typing. Clients should send this at most every few seconds while typing; the indicator expires on its own.
+ */
+export const SendChatTypingParams = /*#__PURE__*/ zod.object({
+  "user_id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The user being typed to'))
+})
+
+export const SendChatTypingResponse = /*#__PURE__*/ zod.void()
+
+
+/**
  * Search global colleges by name or location.
  */
 export const SearchGlobalCollegesQueryParams = /*#__PURE__*/ zod.object({
@@ -1628,6 +1638,7 @@ export const AssignCounselorBody = /*#__PURE__*/ zod.object({
 
 export const AssignCounselorResponse = /*#__PURE__*/ zod.object({
   "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
+  "campus_setting": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Preferred campus setting, such as City or Rural, or the student\'s own words')),
   "counselor_id": /*#__PURE__*/ zod.string(),
   "geographic_preferences": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()),
@@ -1665,6 +1676,7 @@ export const FetchStudentsResponse = /*#__PURE__*/ zod.object({
   "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
   "next_cursor": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Pass as cursor to get the next page; null when there are none')),
   "students": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.array(/*#__PURE__*/ zod.object({
+  "campus_setting": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "counselor_id": /*#__PURE__*/ zod.string(),
   "gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()),
   "graduation_year": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.int()),
@@ -1687,6 +1699,7 @@ export const GetStudentParams = /*#__PURE__*/ zod.object({
 
 export const GetStudentResponse = /*#__PURE__*/ zod.object({
   "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
+  "campus_setting": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Preferred campus setting, such as City or Rural, or the student\'s own words')),
   "counselor_id": /*#__PURE__*/ zod.string(),
   "geographic_preferences": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()),
@@ -1711,6 +1724,8 @@ export const UpdateStudentParams = /*#__PURE__*/ zod.object({
   "id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('ID of the student'))
 })
 
+export const updateStudentBodyCampusSettingMax = 200;
+
 export const updateStudentBodyGpaMin = 0;
 export const updateStudentBodyGpaMax = 4;
 
@@ -1720,6 +1735,7 @@ export const updateStudentBodyGraduationYearMax = 2100;
 
 
 export const UpdateStudentBody = /*#__PURE__*/ zod.object({
+  "campus_setting": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.maxLength(updateStudentBodyCampusSettingMax))).check(/*#__PURE__*/ zod.describe('Preferred campus setting, such as City or Rural, or the student\'s own words')),
   "geographic_preferences": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Geographic preferences for colleges')),
   "gpa": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(updateStudentBodyGpaMin)).check(/*#__PURE__*/ zod.lte(updateStudentBodyGpaMax))).check(/*#__PURE__*/ zod.describe('Unweighted GPA of the student (0 to 4)')),
   "graduation_year": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(updateStudentBodyGraduationYearMin)).check(/*#__PURE__*/ zod.lte(updateStudentBodyGraduationYearMax))).check(/*#__PURE__*/ zod.describe('Year the student graduates high school')),
@@ -1733,6 +1749,7 @@ export const UpdateStudentBody = /*#__PURE__*/ zod.object({
 
 export const UpdateStudentResponse = /*#__PURE__*/ zod.object({
   "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
+  "campus_setting": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Preferred campus setting, such as City or Rural, or the student\'s own words')),
   "counselor_id": /*#__PURE__*/ zod.string(),
   "geographic_preferences": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()),
@@ -1767,6 +1784,7 @@ export const SetStudentReviewBalanceBody = /*#__PURE__*/ zod.object({
 
 export const SetStudentReviewBalanceResponse = /*#__PURE__*/ zod.object({
   "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
+  "campus_setting": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Preferred campus setting, such as City or Rural, or the student\'s own words')),
   "counselor_id": /*#__PURE__*/ zod.string(),
   "geographic_preferences": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()),
@@ -1800,6 +1818,7 @@ export const GrantStudentReviewBalanceBody = /*#__PURE__*/ zod.object({
 
 export const GrantStudentReviewBalanceResponse = /*#__PURE__*/ zod.object({
   "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
+  "campus_setting": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Preferred campus setting, such as City or Rural, or the student\'s own words')),
   "counselor_id": /*#__PURE__*/ zod.string(),
   "geographic_preferences": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number()),
@@ -2326,6 +2345,8 @@ export const UpdateUserResponse = /*#__PURE__*/ zod.object({
 /**
  * Create a user (student/counselor)
  */
+export const createUserBodyCampusSettingMax = 200;
+
 export const createUserBodyGpaMin = 0;
 export const createUserBodyGpaMax = 4;
 
@@ -2337,6 +2358,7 @@ export const createUserBodyNameMax = 200;
 
 
 export const CreateUserBody = /*#__PURE__*/ zod.object({
+  "campus_setting": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.maxLength(createUserBodyCampusSettingMax))).check(/*#__PURE__*/ zod.describe('preferred campus setting, such as City or Rural, or the student\'s own words')),
   "email": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('email of user for supabase signup')),
   "expires_at": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.iso.datetime({"offset":true})).check(/*#__PURE__*/ zod.describe('when the account expires; omit for no expiration')),
   "gpa": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(createUserBodyGpaMin)).check(/*#__PURE__*/ zod.lte(createUserBodyGpaMax))).check(/*#__PURE__*/ zod.describe('unweighted gpa of the student (0 to 4); optional, the student can add it later')),

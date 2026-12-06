@@ -120,3 +120,23 @@ type ListChatContactsInput struct {
 type ListChatContactsOutput struct {
 	Body []ChatContact
 }
+
+type ChatReadEvent struct {
+	ReaderID    uuid.UUID `json:"reader_id" doc:"The user who read the conversation"`
+	OtherUserID uuid.UUID `json:"other_user_id" doc:"The other user in the conversation"`
+}
+
+type ChatTypingEvent struct {
+	UserID uuid.UUID `json:"user_id" doc:"The user who is typing"`
+}
+
+type ChatResyncEvent struct{}
+
+// ChatHeartbeatEvent is sent on a quiet stream to show it is still open.
+type ChatHeartbeatEvent struct{}
+
+type SendChatTypingInput struct {
+	UserID uuid.UUID `path:"user_id" doc:"The user being typed to"`
+}
+
+type SendChatTypingOutput struct{}

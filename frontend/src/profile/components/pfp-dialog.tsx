@@ -15,11 +15,12 @@ import {
 import { compressPfp, pfpAccept, uploadPfp } from "@/profile/pfp-file";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Spinner } from "@/components/ui/spinner";
 
 const secondaryButton =
   "rounded-lg border border-greyish-brown bg-white px-4 py-2 font-host text-xs leading-[normal] text-charcoal outline-none hover:bg-black/5 focus-visible:ring-[3px] focus-visible:ring-dark-green/30 disabled:cursor-not-allowed disabled:opacity-50";
 const primaryButton =
-  "rounded-lg bg-dark-green px-4 py-2 font-host text-xs leading-[normal] text-off-white outline-none hover:bg-dark-green/90 focus-visible:ring-[3px] focus-visible:ring-dark-green/30 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-dark-green px-4 py-2 font-host text-xs leading-[normal] text-off-white outline-none hover:bg-dark-green/90 focus-visible:ring-[3px] focus-visible:ring-dark-green/30 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function ProfilePictureField({ user }: { user: CurrentUser }) {
   const [open, setOpen] = useState(false);
@@ -218,6 +219,7 @@ function ProfilePictureDialog({
               type="button"
               data-slot="pfp-remove"
               disabled={isBusy}
+              aria-busy={remove.isPending || undefined}
               onClick={() => {
                 setImage(null);
                 setSelectError("");
@@ -225,9 +227,10 @@ function ProfilePictureDialog({
                 remove.reset();
                 setConfirmingRemove(true);
               }}
-              className="rounded-lg px-2 py-2 font-host text-xs text-danger outline-none hover:bg-danger/10 focus-visible:ring-[3px] focus-visible:ring-danger/30 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg px-2 py-2 font-host text-xs text-danger outline-none hover:bg-danger/10 focus-visible:ring-[3px] focus-visible:ring-danger/30 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {remove.isPending ? "Removing..." : "Remove picture"}
+              {remove.isPending && <Spinner />}
+              Remove picture
             </button>
           ) : (
             <span />
@@ -246,10 +249,12 @@ function ProfilePictureDialog({
               type="button"
               data-slot="pfp-save"
               disabled={!image || isBusy}
+              aria-busy={save.isPending || undefined}
               onClick={() => image && save.mutate(image)}
               className={primaryButton}
             >
-              {save.isPending ? "Saving..." : "Save"}
+              {save.isPending && <Spinner />}
+              Save
             </button>
           </div>
         </div>
@@ -261,7 +266,6 @@ function ProfilePictureDialog({
           error={remove.error}
           errorPrefix="Couldn't remove"
           confirmLabel="Remove Picture"
-          pendingLabel="Removing..."
           pending={remove.isPending}
           onConfirm={() => remove.mutate()}
         />

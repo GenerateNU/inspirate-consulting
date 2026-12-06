@@ -1,19 +1,19 @@
 output "queue_url" {
-  value = aws_sqs_queue.account_email.id
+  value = module.account_email.queue_url
 }
 
 output "queue_arn" {
-  value = aws_sqs_queue.account_email.arn
+  value = module.account_email.queue_arn
 }
 
 output "dead_letter_queue_url" {
-  value = aws_sqs_queue.account_email_dlq.id
+  value = module.account_email.dead_letter_queue_url
 }
 
 output "lambda_function_name" {
-  value = aws_lambda_function.account_email.function_name
+  value = module.account_email.lambda_function_name
 }
 
 output "lambda_function_arn" {
-  value = aws_lambda_function.account_email.arn
+  value = module.account_email.lambda_function_arn
 }

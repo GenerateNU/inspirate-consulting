@@ -7,6 +7,7 @@ import (
 	"inspirate-consulting/internal/auth"
 	mocks "inspirate-consulting/internal/data/repo-mocks"
 	"inspirate-consulting/internal/models"
+	"inspirate-consulting/internal/realtime"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -29,7 +30,7 @@ func TestHandler_ListChats(t *testing.T) {
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("ListChats", ctx, userID).Return(expected, nil)
 
-		res, err := NewHandler(mockRepo).ListChats(ctx)
+		res, err := NewHandler(mockRepo, realtime.NewHub()).ListChats(ctx)
 
 		require.NoError(t, err)
 		assert.Equal(t, expected, res)

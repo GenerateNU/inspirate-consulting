@@ -190,7 +190,6 @@ export default function CounselorCollegeList() {
         }
         confirmDisabled={deleteBlocked}
         confirmLabel="Delete College"
-        pendingLabel="Deleting..."
         pending={deleteCollege.isPending}
         onConfirm={confirmDelete}
       />

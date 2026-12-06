@@ -213,7 +213,6 @@ export function ClaimStudentTable({
         title={`Unclaim ${unclaimTarget?.name ?? "this student"}?`}
         description="They will be removed from your dashboard and can be claimed by any counselor."
         confirmLabel="Unclaim Student"
-        pendingLabel="Unclaiming..."
         pending={isUnclaiming}
         onConfirm={() => unclaimTarget && unclaimStudent(unclaimTarget)}
       />

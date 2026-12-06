@@ -77,6 +77,7 @@ func SetupApp(config config.Config, repo *data.Repository, sqsClient *sqsclient.
 	app.Use(favicon.New())
 	app.Use(compress.New(compress.Config{
 		Level: compress.LevelBestSpeed,
+		Next:  func(c fiber.Ctx) bool { return c.Path() == ChatEventsPath },
 	}))
 	app.Use(logger.New())
 

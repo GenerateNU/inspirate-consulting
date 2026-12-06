@@ -38,6 +38,7 @@ func TestUpdateStudent(t *testing.T) {
 	major := "Design"
 	minor := "Economics"
 	geoPrefs := "Northeast"
+	campusSetting := "Small college town"
 
 	updated, err := repo.UpdateStudent(ctx, created.ID, models.UpdateStudentBody{
 		GraduationYear:        &year,
@@ -49,6 +50,7 @@ func TestUpdateStudent(t *testing.T) {
 		IntendedMajor:         &major,
 		IntendedMinor:         &minor,
 		GeographicPreferences: &geoPrefs,
+		CampusSetting:         &campusSetting,
 	})
 	if err != nil {
 		t.Fatalf("UpdateStudent failed: %v", err)
@@ -80,6 +82,9 @@ func TestUpdateStudent(t *testing.T) {
 	}
 	if updated.GeographicPreferences == nil || *updated.GeographicPreferences != geoPrefs {
 		t.Errorf("expected GeographicPreferences %q, got %v", geoPrefs, updated.GeographicPreferences)
+	}
+	if updated.CampusSetting == nil || *updated.CampusSetting != campusSetting {
+		t.Errorf("expected CampusSetting %q, got %v", campusSetting, updated.CampusSetting)
 	}
 	// fields not in the update body are untouched
 	if updated.ReviewBalance != created.ReviewBalance {

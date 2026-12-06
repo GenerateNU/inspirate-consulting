@@ -78,6 +78,16 @@ export const getMarkChatReadMockHandler = (overrideResponse?: void | ((info: Par
   }, options)
 }
 
+export const getSendChatTypingMockHandler = (overrideResponse?: void | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post('*/chats/:userId/typing', async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
+
 export const getCreateChatMessageMockHandler = (overrideResponse?: ChatMessage | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ChatMessage> | ChatMessage), options?: RequestHandlerOptions) => {
   return http.post('*/messages', async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 
@@ -118,6 +128,7 @@ export const getChatMock = () => [
   getListChatContactsMockHandler(),
   getListChatMessagesMockHandler(),
   getMarkChatReadMockHandler(),
+  getSendChatTypingMockHandler(),
   getCreateChatMessageMockHandler(),
   getEditChatMessageMockHandler(),
   getUpdateChatMessageReadMockHandler()

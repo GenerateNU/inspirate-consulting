@@ -28,6 +28,10 @@ export function StudentSummary({ student }: StudentSummaryProps) {
           label="Geographic Region Preference"
           value={student.geographic_preferences}
         />
+        <ReadOnlyField
+          label="Campus Setting Preference"
+          value={student.campus_setting}
+        />
       </Panel>
     </>
   );

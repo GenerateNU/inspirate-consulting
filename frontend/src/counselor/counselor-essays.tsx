@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ChevronDown, Search } from "lucide-react";
 import { cn } from "cn";
+import { keepPreviousData } from "@tanstack/react-query";
 
 import { useListCounselorEssays } from "../api/endpoints";
 import { CurrentUserRole, type CounselorEssayListItem } from "../api/models";
@@ -147,11 +148,15 @@ export default function CounselorEssays() {
   const [cursor, setCursor] = useState<string | undefined>(undefined);
   const [rows, setRows] = useState<CounselorEssayListItem[]>([]);
 
-  const essaysQuery = useListCounselorEssays({
-    q: query || undefined,
-    cursor,
-    limit: 50,
-  });
+  const essaysQuery = useListCounselorEssays(
+    {
+      q: query || undefined,
+      cursor,
+      limit: 50,
+    },
+    // while the next page loads, keep the current one so "Load more" stays put
+    { query: { placeholderData: cursor ? keepPreviousData : undefined } },
+  );
 
   // reset pagination whenever the search term changes
   useEffect(() => {
@@ -253,10 +258,10 @@ export default function CounselorEssays() {
               <Button
                 variant="secondary"
                 className="self-center"
-                disabled={essaysQuery.isFetching}
+                loading={essaysQuery.isPlaceholderData}
                 onClick={() => setCursor(essaysQuery.data!.next_cursor!)}
               >
-                {essaysQuery.isFetching ? "Loading..." : "Load more"}
+                Load more
               </Button>
             )}
           </div>

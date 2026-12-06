@@ -129,13 +129,18 @@ export default function EditProfilePicture() {
           disabled={isBusy}
         />
         <div className="flex gap-3">
-          <Button type="submit" disabled={!image || isBusy}>
-            {save.isPending ? "Saving..." : "Save"}
+          <Button
+            type="submit"
+            loading={save.isPending}
+            disabled={!image || isBusy}
+          >
+            Save
           </Button>
           {currentUser?.pfp_url && (
             <Button
               type="button"
               variant="outline"
+              loading={remove.isPending}
               disabled={isBusy}
               onClick={() => {
                 setStatus("");
@@ -144,7 +149,7 @@ export default function EditProfilePicture() {
                 setConfirmingRemove(true);
               }}
             >
-              {remove.isPending ? "Removing..." : "Remove"}
+              Remove
             </Button>
           )}
         </div>
@@ -164,7 +169,6 @@ export default function EditProfilePicture() {
         error={remove.error}
         errorPrefix="Couldn't remove"
         confirmLabel="Remove Picture"
-        pendingLabel="Removing..."
         pending={remove.isPending}
         onConfirm={() => remove.mutate()}
       />

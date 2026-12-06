@@ -3,6 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { Check } from "lucide-react";
 
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+
+import {
   CreatePersonalCollegeApplicationRequestBodyApplicationType as ApplicationType,
   CreatePersonalCollegeApplicationRequestBodyCategory as Category,
   UpdatePersonalCollegeApplicationRequestBodyInterest as Interest,
@@ -188,37 +194,46 @@ export default function AddSchoolModal({
           {added ? (
             <Tag tone="green">On your list</Tag>
           ) : (
-            <button
-              type="button"
-              data-slot="icon-button"
-              aria-pressed={picked}
-              aria-label={
-                picked
-                  ? `Don't add ${college.school_name}`
-                  : `Add ${college.school_name} to your list`
-              }
-              title={
-                complete
+            <Tooltip>
+              <TooltipTrigger asChild>
+                {/* disabled buttons don't fire hover events in most browsers,
+                  so the span (not the button) is the actual tooltip trigger;
+                  disabled:pointer-events-none lets hover pass through to it */}
+                <span className="inline-flex shrink-0">
+                  <button
+                    type="button"
+                    data-slot="icon-button"
+                    aria-pressed={picked}
+                    aria-label={
+                      picked
+                        ? `Don't add ${college.school_name}`
+                        : `Add ${college.school_name} to your list`
+                    }
+                    disabled={!complete || adding}
+                    onClick={() => select(college.id, { picked: !picked })}
+                    className={cn(
+                      "flex size-8 shrink-0 items-center justify-center rounded-full border disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40",
+                      picked
+                        ? "border-dark-green bg-dark-green text-white hover:bg-dark-green/90"
+                        : "border-greyish-brown bg-off-white hover:bg-lightest-green disabled:hover:bg-off-white",
+                    )}
+                  >
+                    {picked ? (
+                      <Check aria-hidden="true" className="size-4" />
+                    ) : (
+                      <img src={plusIcon} alt="" width={16} height={16} />
+                    )}
+                  </button>
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>
+                {complete
                   ? picked
                     ? "Will be added when you save"
                     : "Add to your list"
-                  : "Pick a cycle and classification first"
-              }
-              disabled={!complete || adding}
-              onClick={() => select(college.id, { picked: !picked })}
-              className={cn(
-                "flex size-8 shrink-0 items-center justify-center rounded-full border disabled:cursor-not-allowed disabled:opacity-40",
-                picked
-                  ? "border-dark-green bg-dark-green text-white hover:bg-dark-green/90"
-                  : "border-greyish-brown bg-off-white hover:bg-lightest-green disabled:hover:bg-off-white",
-              )}
-            >
-              {picked ? (
-                <Check aria-hidden="true" className="size-4" />
-              ) : (
-                <img src={plusIcon} alt="" width={16} height={16} />
-              )}
-            </button>
+                  : "Selection Required"}
+              </TooltipContent>
+            </Tooltip>
           )}
         </div>
         <div aria-hidden="true" className="h-[2px] w-full bg-off-white" />

@@ -5,6 +5,7 @@ import type { ApiError } from "../../api/client";
 import { Button } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Skeleton } from "@/components/ui/skeleton";
+import { InlineSkeleton } from "@/components/loading-skeletons";
 import { useStudentProfile } from "../hooks/use-student-profile";
 import CollegeListSection from "./college-list-section";
 import ExtracurricularsSection from "./extracurriculars-section";
@@ -66,7 +67,7 @@ export default function CounselorStudentProfile() {
           <ArrowLeft strokeWidth={1.5} />
         </Button>
         <h1 className="min-w-0 flex-1 truncate font-jakarta text-2xl leading-[normal] font-bold text-charcoal">
-          {isLoading ? "" : name}
+          {isLoading ? <InlineSkeleton className="w-48" /> : name}
         </h1>
         {student && (
           <Button asChild variant="outline" className={outlineButtonClassName}>

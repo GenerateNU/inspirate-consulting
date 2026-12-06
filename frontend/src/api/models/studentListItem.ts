@@ -7,6 +7,8 @@
  */
 
 export interface StudentListItem {
+  /** @nullable */
+  campus_setting: string | null;
   counselor_id: string;
   /** @nullable */
   gpa: number | null;

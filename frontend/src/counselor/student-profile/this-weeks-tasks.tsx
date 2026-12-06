@@ -144,7 +144,6 @@ export default function ThisWeeksTasks({ studentId }: ThisWeeksTasksProps) {
         error={deleteTask.error}
         errorPrefix="Couldn't delete the task"
         confirmLabel="Delete"
-        pendingLabel="Deleting..."
         pending={deleteTask.isPending}
         onConfirm={confirmDelete}
       />

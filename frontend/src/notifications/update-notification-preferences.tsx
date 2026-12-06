@@ -4,6 +4,8 @@ import {
   useUpdateNotificationPreferences,
 } from "../api/endpoints";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { Button } from "@/components/ui/button";
+import { FormSkeleton } from "@/components/loading-skeletons";
 
 export default function UpdateNotificationPreferences() {
   const {
@@ -54,7 +56,7 @@ export default function UpdateNotificationPreferences() {
     return (
       <div className="form-container">
         <h2>Notification Preferences</h2>
-        <p>Loading...</p>
+        <FormSkeleton label="Loading notification preferences" />
       </div>
     );
   }
@@ -133,9 +135,9 @@ export default function UpdateNotificationPreferences() {
           </label>
         </div>
 
-        <button type="submit" disabled={update.isPending}>
-          {update.isPending ? "Saving..." : "Save Preferences"}
-        </button>
+        <Button type="submit" loading={update.isPending}>
+          Save Preferences
+        </Button>
       </form>
       {status && <p>{status}</p>}
       <ErrorMessage error={update.error} prefix="Couldn't save preferences" />

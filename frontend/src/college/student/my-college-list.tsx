@@ -176,7 +176,6 @@ export default function MyCollegeList() {
         error={list.removeError}
         errorPrefix="Couldn't remove"
         confirmLabel="Remove School"
-        pendingLabel="Removing..."
         pending={list.removing}
         onConfirm={list.confirmRemoval}
       />

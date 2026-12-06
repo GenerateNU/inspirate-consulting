@@ -6,6 +6,7 @@ import type { StudentListItem } from "../api/models";
 import { useInfiniteStudents } from "../counselor/useInfiniteStudents";
 import { useDebouncedSearch } from "../media/shared/hooks/use-debounced-search";
 import { Button } from "@/components/ui/button";
+import { AccentCardListSkeleton } from "@/components/loading-skeletons";
 import {
   Collapsible,
   CollapsibleContent,
@@ -28,7 +29,13 @@ function StudentFolder({ student }: { student: StudentListItem }) {
 
   let body;
   if (isLoading) {
-    body = <p className="font-host text-sm">Loading...</p>;
+    body = (
+      <AccentCardListSkeleton
+        label="Loading this student's extracurriculars"
+        accentClassName="bg-tan"
+        minHeightClassName="min-h-[136px]"
+      />
+    );
   } else if (error) {
     body = (
       <ErrorMessage
@@ -112,7 +119,13 @@ export default function CounselorExtracurricularsOverview() {
 
   let body;
   if (isLoading) {
-    body = <p className="font-host text-sm">Loading...</p>;
+    body = (
+      <AccentCardListSkeleton
+        label="Loading your students"
+        accentClassName="bg-cream"
+        minHeightClassName="min-h-[72px]"
+      />
+    );
   } else if (error) {
     body = (
       <ErrorMessage
@@ -142,10 +155,10 @@ export default function CounselorExtracurricularsOverview() {
             type="button"
             variant="outline"
             className="self-center"
-            disabled={isLoadingMore}
+            loading={isLoadingMore}
             onClick={() => void loadMore()}
           >
-            {isLoadingMore ? "Loading..." : "Load more"}
+            Load more
           </Button>
         )}
       </div>
