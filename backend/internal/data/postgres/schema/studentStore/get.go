@@ -26,7 +26,7 @@ func (r *StudentRepository) GetStudent(ctx context.Context, id uuid.UUID) (*mode
 		ctx,
 		query,
 		id,
-	).Scan(&Student.ID, &Student.UserID, &Student.GraduationYear, &Student.Organization, &Student.GPA,
+	).Scan(&Student.ID, &Student.UserID, &Student.GraduationYear, &Student.Organization, &Student.GPA, &Student.WeightedGPA,
 		&Student.ReviewBalance, &Student.CounselorID, &Student.Interest,
 		&Student.HighSchool, &Student.StandardizedTestScore, &Student.IntendedMajor,
 		&Student.IntendedMinor, &Student.GeographicPreferences, &Student.CampusSetting, &replenishedAt)
