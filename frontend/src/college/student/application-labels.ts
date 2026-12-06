@@ -8,9 +8,9 @@ import type { TagTone } from "../utils/components/tag";
 
 // order matches the School Details page
 export const categoryOptions: ChoiceOption<Category>[] = [
-  { value: Category.safety, label: "Safety" },
-  { value: Category.target, label: "Target" },
   { value: Category.reach, label: "Reach" },
+  { value: Category.target, label: "Target" },
+  { value: Category.safety, label: "Safety" },
 ];
 
 export const interestOptions: ChoiceOption<Interest>[] = [
