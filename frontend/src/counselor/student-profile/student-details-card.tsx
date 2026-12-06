@@ -43,14 +43,14 @@ export default function StudentDetailsCard({
           <Detail label="Graduation year" value={student.graduation_year} />
           <Detail
             label="Unweighted GPA"
-            value={student.gpa == null ? null : `${student.gpa.toFixed(2)}/4`}
+            value={student.gpa == null ? null : `${student.gpa as number}`}
           />
           <Detail
             label="Weighted GPA"
             value={
               student.weighted_gpa == null
                 ? null
-                : `${student.weighted_gpa.toFixed(2)}/5`
+                : `${student.weighted_gpa as number}`
             }
           />
         </dl>

@@ -102,6 +102,9 @@ const isNumberInRange = (text: string, min: number, max: number) => {
   return text.trim() !== "" && Number.isFinite(n) && n >= min && n <= max;
 };
 
+// gpa inputs take at most two decimal places, matching how the database stores them
+export const isGpaInput = (text: string) => /^\d*\.?\d{0,2}$/.test(text);
+
 const isWholeNumberInRange = (text: string, min: number, max: number) =>
   isNumberInRange(text, min, max) && Number.isInteger(Number(text));
 

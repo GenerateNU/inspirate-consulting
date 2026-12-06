@@ -64,6 +64,7 @@ function Button({
       aria-busy={loading || undefined}
       {...props}
     >
+      {/* Slot needs a single child, so the spinner only goes in a real button */}
       {asChild ? (
         children
       ) : (

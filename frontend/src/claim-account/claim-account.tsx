@@ -13,6 +13,7 @@ import { graduationYearOptions } from "@/lib/graduation-year";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { SelectField } from "@/profile/components/select-field";
 import { TextField } from "@/profile/components/text-field";
+import { isGpaInput } from "@/profile/profile-form-values";
 import { AuthButton, AuthCard, AuthFooter } from "@/login/auth-card";
 
 // Mirrors the backend's passwordclient.Validate rules, so users see what's
@@ -228,7 +229,9 @@ function ProfileDetails({ studentID }: { studentID: string }) {
               step={0.01}
               placeholder="3.8"
               value={gpa}
-              onChange={setGpa}
+              onChange={(text) => {
+                if (isGpaInput(text)) setGpa(text);
+              }}
               error={gpaError}
             />
           </div>
@@ -241,7 +244,9 @@ function ProfileDetails({ studentID }: { studentID: string }) {
             step={0.01}
             placeholder="4.2"
             value={weightedGpa}
-            onChange={setWeightedGpa}
+            onChange={(text) => {
+              if (isGpaInput(text)) setWeightedGpa(text);
+            }}
             error={weightedGpaError}
           />
           <TextField label="Intended Major" value={major} onChange={setMajor} />

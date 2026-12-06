@@ -4,10 +4,11 @@ import { Panel } from "@/profile/components/panel";
 import { ProfilePictureField } from "@/profile/components/pfp-dialog";
 import { SelectField } from "@/profile/components/select-field";
 import { TextField } from "@/profile/components/text-field";
-import type {
-  ProfileErrors,
-  ProfileValues,
-  SetProfileValue,
+import {
+  isGpaInput,
+  type ProfileErrors,
+  type ProfileValues,
+  type SetProfileValue,
 } from "@/profile/profile-form-values";
 
 interface PersonalInfoFieldsProps {
@@ -70,14 +71,18 @@ function AcademicFields({ values, errors, setValue }: AcademicFieldsProps) {
       <TextField
         label="GPA (Unweighted)"
         value={values.gpa}
-        onChange={setValue("gpa")}
+        onChange={(text) => {
+          if (isGpaInput(text)) setValue("gpa")(text);
+        }}
         error={errors.gpa}
         inputMode="decimal"
       />
       <TextField
         label="GPA (Weighted)"
         value={values.weightedGpa}
-        onChange={setValue("weightedGpa")}
+        onChange={(text) => {
+          if (isGpaInput(text)) setValue("weightedGpa")(text);
+        }}
         error={errors.weightedGpa}
         inputMode="decimal"
       />
