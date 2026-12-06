@@ -1,6 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { fetchCounselors, getFetchCounselorsQueryKey } from "../../api/endpoints";
+import {
+  fetchCounselors,
+  getFetchCounselorsQueryKey,
+} from "../../api/endpoints";
 import type { CounselorListItem } from "../../api/models";
 
 // Every counselor: for showing names and picking who to reassign a student to.

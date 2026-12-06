@@ -28,7 +28,7 @@ export default function ReassignCounselorDialog({
 }: ReassignCounselorDialogProps) {
   const queryClient = useQueryClient();
   const assign = useAssignCounselor();
-  
+
   const [selectedId, setSelectedId] = useState(student?.counselor_id ?? "");
 
   const save = () => {

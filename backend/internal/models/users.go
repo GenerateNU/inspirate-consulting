@@ -108,12 +108,12 @@ type SessionUser struct {
 }
 
 type FetchStudentsInput struct {
-	UserID   uuid.UUID `query:"user_id" required:"false" doc:"user id of student"`
-	Name     string    `query:"name" required:"false" doc:"name of student"`
-	Cursor   string    `query:"cursor" required:"false" doc:"next_cursor from the previous page"`
-	Limit    int       `query:"limit" default:"5" minimum:"1" maximum:"10"`
-	OnlyMine bool      `query:"only_mine" required:"false" doc:"Only return the signed-in counselor's own students"`
-	GraduationYear int `query:"graduation_year" required:"false" doc:"Only return students graduating in this year"`
+	UserID         uuid.UUID `query:"user_id" required:"false" doc:"user id of student"`
+	Name           string    `query:"name" required:"false" doc:"name of student"`
+	Cursor         string    `query:"cursor" required:"false" doc:"next_cursor from the previous page"`
+	Limit          int       `query:"limit" default:"5" minimum:"1" maximum:"10"`
+	OnlyMine       bool      `query:"only_mine" required:"false" doc:"Only return the signed-in counselor's own students"`
+	GraduationYear int       `query:"graduation_year" required:"false" doc:"Only return students graduating in this year"`
 }
 
 type FetchStudentsOutput struct {

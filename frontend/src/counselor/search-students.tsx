@@ -19,7 +19,6 @@ export default function SearchStudents() {
   const debouncedSearch = useDebouncedSearch(search);
   const [grade, setGrade] = useState<Grade>("");
 
-
   const [pageCursors, setPageCursors] = useState<(string | undefined)[]>([
     undefined,
   ]);
@@ -40,7 +39,6 @@ export default function SearchStudents() {
   const counselorsQuery = useAllCounselors();
   const [reassigning, setReassigning] = useState<StudentListItem | null>(null);
 
- 
   const backToFirstPage = () => {
     setPageCursors([undefined]);
     setPageIndex(0);
@@ -56,7 +54,10 @@ export default function SearchStudents() {
 
   const goToNextPage = () => {
     if (!nextCursor) return;
-    setPageCursors((cursors) => [...cursors.slice(0, pageIndex + 1), nextCursor]);
+    setPageCursors((cursors) => [
+      ...cursors.slice(0, pageIndex + 1),
+      nextCursor,
+    ]);
     setPageIndex(pageIndex + 1);
   };
 

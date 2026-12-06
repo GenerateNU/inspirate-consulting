@@ -237,7 +237,7 @@ func TestListStudents_CampusSetting(t *testing.T) {
 	})
 	createAssignedTestStudent(t, db, "Ben Cho", counselorID)
 
-	rows, err := repo.ListStudents(ctx, nil, nil, 5, nameSearchThreshold, &counselorID)
+	rows, err := repo.ListStudents(ctx, nil, nil, 5, nameSearchThreshold, &counselorID, nil)
 	if err != nil {
 		t.Fatalf("ListStudents failed: %v", err)
 	}
