@@ -56,7 +56,7 @@ function CompletedToggle({
   const Chevron = shown ? ChevronUp : ChevronDown;
   return (
     <div className="flex items-center gap-3 px-2">
-      <div className="h-px flex-1 bg-cream" />
+      <div className="h-px flex-1" />
       <button
         type="button"
         data-slot="icon-button"
@@ -72,7 +72,7 @@ function CompletedToggle({
       >
         <Chevron className="size-4" />
       </button>
-      <div className="h-px flex-1 bg-cream" />
+      <div className="h-px flex-1" />
     </div>
   );
 }
@@ -196,8 +196,8 @@ export default function StudentTaskList() {
           {tasksQuery.isLoading &&
             Array.from({ length: 3 }, (_, i) => (
               <div key={i} className="flex flex-col gap-3">
-                <Skeleton className="h-5 w-40 bg-cream/60" />
-                <Skeleton className="h-20 w-full rounded-md bg-cream/60" />
+                <Skeleton className="h-5 w-40" />
+                <Skeleton className="h-20 w-full rounded-md" />
               </div>
             ))}
 

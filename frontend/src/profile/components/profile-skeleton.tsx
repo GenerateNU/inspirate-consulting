@@ -39,7 +39,7 @@ export function ProfileSkeleton({
 }: ProfileSkeletonProps) {
   return (
     <PageShell>
-      <PageHeader title={<Skeleton className="h-9 w-56 bg-cream" />}>
+      <PageHeader title={<Skeleton className="h-9 w-56" />}>
         {own && <ActionSkeletons />}
       </PageHeader>
       <div
@@ -58,15 +58,15 @@ export function ProfileSkeleton({
 function ActionSkeletons() {
   return (
     <>
-      <Skeleton className="h-8 w-[92px] rounded-lg bg-cream" />
-      <Skeleton className="h-8 w-[98px] rounded-lg bg-cream" />
+      <Skeleton className="h-8 w-[92px] rounded-lg" />
+      <Skeleton className="h-8 w-[98px] rounded-lg" />
     </>
   );
 }
 
 function PanelSkeleton({ title, fields, avatar }: SkeletonPanel) {
   const aside = avatar && (
-    <Skeleton className="size-24 shrink-0 rounded-full bg-cream" />
+    <Skeleton className="size-24 shrink-0 rounded-full" />
   );
   return (
     <Panel title={title} aside={aside} readOnly>

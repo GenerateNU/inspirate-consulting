@@ -146,8 +146,8 @@ export default function NewChatSearch({
           <ul aria-label="Loading people" className="flex flex-col pt-2">
             {Array.from({ length: 5 }, (_, i) => (
               <li key={i} className="flex items-center gap-3 px-5 py-2.5">
-                <Skeleton className="size-9 rounded-full bg-neutral-200" />
-                <Skeleton className="h-4 w-1/2 bg-neutral-200" />
+                <Skeleton className="size-9 rounded-full" />
+                <Skeleton className="h-4 w-1/2" />
               </li>
             ))}
           </ul>

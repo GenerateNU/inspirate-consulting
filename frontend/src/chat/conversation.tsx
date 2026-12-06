@@ -241,7 +241,7 @@ export function ConversationSkeleton() {
         <MessagesSkeleton rows={5} />
       </div>
       <div className="px-6 pt-2 pb-6 md:px-10">
-        <Skeleton className="h-16 w-full rounded-xl bg-neutral-200" />
+        <Skeleton className="h-16 w-full rounded-xl" />
       </div>
     </div>
   );
@@ -250,8 +250,8 @@ export function ConversationSkeleton() {
 function HeaderSkeleton() {
   return (
     <div aria-label="Loading conversation" className="flex items-center gap-4">
-      <Skeleton className="size-12 rounded-full bg-neutral-200" />
-      <Skeleton className="h-7 w-48 bg-neutral-200" />
+      <Skeleton className="size-12 rounded-full" />
+      <Skeleton className="h-7 w-48" />
     </div>
   );
 }
@@ -285,18 +285,13 @@ function MessagesSkeleton({ rows }: { rows: number }) {
       {Array.from({ length: rows }, (_, i) =>
         i % 2 === 0 ? (
           <div key={i} className="flex items-end gap-3">
-            <Skeleton className="size-10 rounded-full bg-neutral-200" />
-            <Skeleton
-              className={cn("h-12 rounded-lg bg-neutral-200", widths[i % 5])}
-            />
+            <Skeleton className="size-10 rounded-full" />
+            <Skeleton className={cn("h-12 rounded-lg", widths[i % 5])} />
           </div>
         ) : (
           <Skeleton
             key={i}
-            className={cn(
-              "h-12 self-end rounded-lg bg-neutral-200",
-              widths[i % 5],
-            )}
+            className={cn("h-12 self-end rounded-lg", widths[i % 5])}
           />
         ),
       )}
