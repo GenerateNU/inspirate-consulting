@@ -1,80 +1,92 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { useCreateUser } from "../api/endpoints";
+import { useNavigate } from "react-router-dom";
+import {
+  useAssignCounselor,
+  useCreateUser,
+  useFetchCounselors,
+} from "../api/endpoints";
 import { CreateUserInputBodyRole } from "../api/models";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
-import { graduationYearOptions } from "@/lib/graduation-year";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { cn } from "@/lib/utils";
+import { SelectField } from "@/profile/components/select-field";
+import { TextField } from "@/profile/components/text-field";
 
-export default function CreateUser() {
+const tabs = [
+  { role: CreateUserInputBodyRole.student, label: "Student" },
+  { role: CreateUserInputBodyRole.counselor, label: "Counselor" },
+];
+
+interface InviteUserFormProps {
+  // called by Cancel; without it Cancel goes back a page
+  onClose?: () => void;
+}
+
+// the invite card on its own, so it can sit on a page or in a popup
+export function InviteUserForm({ onClose }: InviteUserFormProps) {
+  const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<CreateUserInputBodyRole>(
     CreateUserInputBodyRole.student,
   );
-  const [graduationYear, setGraduationYear] = useState(
-    graduationYearOptions()[3].value,
-  );
-  const [gpa, setGpa] = useState("");
+  const [counselorId, setCounselorId] = useState("");
   const [status, setStatus] = useState("");
   // set when the account was created but the sign-in email couldn't be sent
   const [tempPassword, setTempPassword] = useState<string | null>(null);
 
   const { mutate, error, isPending, reset } = useCreateUser();
+  const assign = useAssignCounselor();
+  const { data: counselorList } = useFetchCounselors({ limit: 50 });
+  const counselorOptions = (counselorList?.counselors ?? []).map((c) => ({
+    value: c.id,
+    label: c.name,
+  }));
+
+  const isStudent = role === CreateUserInputBodyRole.student;
 
   // drop the last result's message and error
   // the temp password stays until the next submit, since it's the only copy
   const clearMessages = () => {
     if (!tempPassword) setStatus("");
     reset();
+    assign.reset();
   };
 
-  // empty form for the next invite. Role and graduation year are kept,
+  // empty form for the next invite. Role and counselor are kept,
   // since counselors often invite several students in a row
   const startAnother = () => {
     setName("");
     setEmail("");
-    setGpa("");
     setStatus("");
     setTempPassword(null);
     reset();
+    assign.reset();
   };
 
-  const isStudent = role === CreateUserInputBodyRole.student;
+  const switchTab = (next: CreateUserInputBodyRole) => {
+    setRole(next);
+    clearMessages();
+  };
+
+  const handleCancel = () => (onClose ? onClose() : navigate(-1));
 
   const handleSubmit = (event: React.SubmitEvent<HTMLElement>) => {
     event.preventDefault();
     setStatus("");
     setTempPassword(null);
+    assign.reset();
     mutate(
-      {
-        data: {
-          name,
-          email,
-          role,
-          ...(isStudent
-            ? {
-                graduation_year: graduationYear,
-                gpa: Number(gpa),
-              }
-            : {}),
-        },
-      },
+      { data: { name, email, role } },
       {
         onSuccess: (data) => {
+          // the designated counselor is set with its own call once the
+          // student exists
+          if (isStudent && counselorId && data.user) {
+            assign.mutate({
+              data: { counselor_id: counselorId, user_id: data.user.id },
+            });
+          }
           if (data.email_sent) {
             setStatus(
               `Created user ${name}. An email with sign-in instructions has been sent to ${email}.`,
@@ -91,122 +103,157 @@ export default function CreateUser() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-6">
-      <Card className="gap-4">
-        <CardHeader>
-          <CardTitle className="text-2xl">Invite a New User</CardTitle>
-        </CardHeader>
-        {/* change events bubble, so this runs when any field is edited */}
-        <form onSubmit={handleSubmit} onChange={clearMessages}>
-          <CardContent className="flex flex-col gap-3">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="name">Name</Label>
-              <Input
-                id="name"
-                type="text"
+    <div className="flex w-full max-w-[1030px] flex-col gap-3 rounded-lg border border-cream bg-white p-6 shadow-card">
+      <h1 className="font-jakarta text-2xl font-bold text-charcoal">
+        Send Account Invitation
+      </h1>
+      <p className="font-host text-sm leading-5 text-charcoal">
+        Dispatch a temporary log in link allowing invitee to register and link
+        directly to the Inspirate Consulting Hub.
+      </p>
+
+      <div
+        role="tablist"
+        aria-label="Invite type"
+        className="flex gap-6 border-b border-cream"
+      >
+        {tabs.map((tab) => {
+          const active = tab.role === role;
+          return (
+            <button
+              key={tab.role}
+              type="button"
+              role="tab"
+              // data-slot opts out of the global plain-button border and rounding
+              data-slot="tab"
+              aria-selected={active}
+              onClick={() => switchTab(tab.role)}
+              className={cn(
+                "-mb-px border-b-2 px-1 py-3 font-host text-base leading-5 outline-none focus-visible:ring-2 focus-visible:ring-dark-green/30",
+                active
+                  ? "border-mint text-dark-green"
+                  : "border-transparent text-dark-greyish-brown hover:text-charcoal",
+              )}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* change events bubble, so this runs when any field is edited */}
+      <form
+        onSubmit={handleSubmit}
+        onChange={clearMessages}
+        className="flex flex-col gap-3"
+      >
+        <div className="flex flex-col rounded-md border border-cream bg-white p-6 shadow-card">
+          <section className="flex flex-col gap-4 p-6">
+            <h2 className="pb-1 font-jakarta text-xl font-medium text-charcoal">
+              Invitee Identity
+            </h2>
+            <div className="grid grid-cols-1 gap-x-16 gap-y-4 md:grid-cols-2">
+              <TextField
+                label="Full name"
+                placeholder={isStudent ? "e.g. Risha Jones" : "e.g. Jordan Lee"}
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={setName}
                 required
               />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
+              <TextField
+                label="Email address"
                 type="email"
+                placeholder={
+                  isStudent ? "student@email.com" : "counselor@inspirate.com"
+                }
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={setEmail}
                 required
               />
             </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="role">Role</Label>
-              <NativeSelect
-                id="role"
-                className="w-full"
-                value={role}
-                onChange={(e) =>
-                  setRole(e.target.value as CreateUserInputBodyRole)
-                }
-              >
-                <NativeSelectOption value={CreateUserInputBodyRole.student}>
-                  Student
-                </NativeSelectOption>
-                <NativeSelectOption value={CreateUserInputBodyRole.counselor}>
-                  Counselor
-                </NativeSelectOption>
-              </NativeSelect>
-            </div>
-            {isStudent && (
+          </section>
+          {isStudent && (
+            <section className="flex flex-col gap-4 p-6">
+              <h2 className="pb-1 font-jakarta text-xl font-medium text-charcoal">
+                Advising Details
+              </h2>
+              <div className="grid grid-cols-1 gap-x-16 md:grid-cols-2">
+                <SelectField
+                  label="Designated counselor"
+                  placeholder="Select a counselor"
+                  value={counselorId}
+                  onChange={setCounselorId}
+                  options={counselorOptions}
+                />
+              </div>
+            </section>
+          )}
+        </div>
+
+        {status && !tempPassword && (
+          <p className="font-host text-sm text-dark-greyish-brown">{status}</p>
+        )}
+        {tempPassword && (
+          <ErrorMessage
+            variant="banner"
+            title="Email not sent"
+            message={
               <>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="graduation-year">Graduation Year</Label>
-                  <NativeSelect
-                    id="graduation-year"
-                    className="w-full"
-                    value={graduationYear}
-                    onChange={(e) => setGraduationYear(Number(e.target.value))}
-                  >
-                    {graduationYearOptions().map(({ value, label }) => (
-                      <NativeSelectOption key={value} value={value}>
-                        {label}
-                      </NativeSelectOption>
-                    ))}
-                  </NativeSelect>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="gpa">GPA</Label>
-                  <Input
-                    id="gpa"
-                    type="number"
-                    min={0}
-                    max={5}
-                    step="0.01"
-                    value={gpa}
-                    onChange={(e) => setGpa(e.target.value)}
-                    required
-                  />
-                </div>
+                {status}{" "}
+                <code className="rounded bg-white px-1 font-mono select-all">
+                  {tempPassword}
+                </code>
               </>
-            )}
-          </CardContent>
-          <CardFooter className="mt-4 flex flex-col items-stretch gap-2">
-            <Button type="submit" loading={isPending}>
-              Create User
+            }
+          />
+        )}
+        <ErrorMessage
+          variant="banner"
+          title="Couldn't create the user"
+          error={error}
+        />
+        <ErrorMessage
+          variant="banner"
+          title="The user was created, but the counselor couldn't be assigned"
+          error={assign.error}
+        />
+
+        <div className="flex flex-wrap justify-end gap-4 md:px-12">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleCancel}
+            className="h-auto rounded-lg border-greyish-brown bg-off-white px-6 py-2 font-host text-sm leading-5 font-normal text-dark-greyish-brown hover:bg-off-white/80"
+          >
+            Cancel
+          </Button>
+          {status ? (
+            <Button
+              type="button"
+              onClick={startAnother}
+              className="h-auto rounded-lg bg-dark-green px-6 py-2 font-host text-sm leading-5 font-normal text-off-white hover:bg-dark-green/90"
+            >
+              Invite Another User
             </Button>
-            {status && !tempPassword && (
-              <p className="text-sm text-muted-foreground">{status}</p>
-            )}
-            {tempPassword && (
-              <ErrorMessage
-                variant="banner"
-                title="Email not sent"
-                message={
-                  <>
-                    {status}{" "}
-                    <code className="rounded bg-white px-1 font-mono select-all">
-                      {tempPassword}
-                    </code>
-                  </>
-                }
-              />
-            )}
-            <ErrorMessage
-              variant="banner"
-              title="Couldn't create the user"
-              error={error}
-            />
-            {status && (
-              <Button type="button" variant="outline" onClick={startAnother}>
-                Invite Another User
-              </Button>
-            )}
-            <Button asChild variant="ghost">
-              <Link to="/profile">Back to Profile</Link>
+          ) : (
+            <Button
+              type="submit"
+              loading={isPending || assign.isPending}
+              className="h-auto rounded-lg bg-dark-green px-6 py-2 font-host text-sm leading-5 font-normal text-off-white hover:bg-dark-green/90"
+            >
+              Send Invitation
             </Button>
-          </CardFooter>
-        </form>
-      </Card>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export default function CreateUser() {
+  return (
+    <div className="flex min-h-full flex-1 justify-center bg-off-white px-4 py-10 md:items-center">
+      <InviteUserForm />
     </div>
   );
 }
