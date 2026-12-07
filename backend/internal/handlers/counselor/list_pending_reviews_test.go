@@ -32,7 +32,7 @@ func TestHandler_ListPendingReviews(t *testing.T) {
 		mockRepo := mocks.NewCounselorRepository(t)
 		mockRepo.On("ListPendingReviews", ctx, counselorID).Return(expectedReviews, nil)
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		res, err := handler.ListPendingReviews(ctx)
 
 		assert.NoError(t, err)
@@ -45,7 +45,7 @@ func TestHandler_ListPendingReviews(t *testing.T) {
 		mockRepo := mocks.NewCounselorRepository(t)
 		mockRepo.On("ListPendingReviews", ctx, counselorID).Return([]models.PendingReview{}, nil)
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		res, err := handler.ListPendingReviews(ctx)
 
 		assert.NoError(t, err)
@@ -58,7 +58,7 @@ func TestHandler_ListPendingReviews(t *testing.T) {
 		mockRepo := mocks.NewCounselorRepository(t)
 		mockRepo.On("ListPendingReviews", ctx, counselorID).Return(nil, errors.New("database error"))
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		res, err := handler.ListPendingReviews(ctx)
 
 		assert.Error(t, err)
@@ -72,7 +72,7 @@ func TestHandler_ListPendingReviews(t *testing.T) {
 		mockRepo := mocks.NewCounselorRepository(t)
 		// ListPendingReviews is not called without a counselor id
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		res, err := handler.ListPendingReviews(context.Background())
 
 		assert.ErrorIs(t, err, auth.ErrNoCounselorID)

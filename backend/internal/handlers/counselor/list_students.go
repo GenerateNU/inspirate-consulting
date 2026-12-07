@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 
 	"inspirate-consulting/internal/auth"
+	storage "inspirate-consulting/internal/data"
 	"inspirate-consulting/internal/models"
 )
 
@@ -58,6 +59,7 @@ func (h *Handler) ListStudents(ctx context.Context, input models.ListCounselorSt
 			CounselorStudentRow: student,
 			IsFallingBehind:     slices.Contains(fallingBehindIDs, student.StudentID),
 			HasPendingReview:    hasPendingReview[student.StudentID],
+			PfpURL:              storage.PfpURL(ctx, h.PfpRepository, student.PfpKey),
 		})
 	}
 

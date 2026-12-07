@@ -172,6 +172,9 @@ function ChatListItem({
     >
       <UserAvatar
         name={chat.other_user_name}
+        userId={chat.other_user_id}
+        pfpKey={chat.other_user_pfp_key}
+        src={chat.other_user_pfp_url}
         className="size-10"
         fallbackClassName="bg-mist text-xs text-neutral-600"
       />

@@ -1,4 +1,4 @@
-SELECT student.id, users.name, student.graduation_year,
+SELECT student.id, student.user_id, users.name, users.pfp_key, student.graduation_year,
 
         (SELECT count(*)::int
         FROM public.essay_review_transaction AS review

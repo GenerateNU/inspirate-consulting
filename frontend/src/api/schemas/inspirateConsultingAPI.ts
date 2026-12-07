@@ -171,6 +171,7 @@ export const ListChatsResponseItem = /*#__PURE__*/ zod.object({
   "other_user_id": /*#__PURE__*/ zod.string(),
   "other_user_name": /*#__PURE__*/ zod.string(),
   "other_user_pfp_key": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "other_user_pfp_url": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Presigned, time-limited URL for the other user\'s profile picture, null when they have none')),
   "unread_count": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('Messages from the other user the current user has not read'))
 })
 export const ListChatsResponse = /*#__PURE__*/ zod.array(ListChatsResponseItem)
@@ -194,6 +195,7 @@ export const ListChatContactsQueryParams = /*#__PURE__*/ zod.object({
 export const ListChatContactsResponseItem = /*#__PURE__*/ zod.object({
   "name": /*#__PURE__*/ zod.string(),
   "pfp_key": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "pfp_url": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Presigned, time-limited URL for the contact\'s profile picture, null when they have none')),
   "role": /*#__PURE__*/ zod.enum(['student', 'counselor']),
   "user_id": /*#__PURE__*/ zod.string()
 })
@@ -524,6 +526,7 @@ export const FetchCounselorsResponse = /*#__PURE__*/ zod.object({
   "id": /*#__PURE__*/ zod.string(),
   "name": /*#__PURE__*/ zod.string(),
   "pfp_key": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "pfp_url": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Presigned, time-limited URL for the counselor\'s profile picture, null when they have none')),
   "user_id": /*#__PURE__*/ zod.string()
 }))),
   "next_cursor": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Pass as cursor to get the next page; null when there are none'))
@@ -567,8 +570,11 @@ export const ListCounselorStudentsResponseItem = /*#__PURE__*/ zod.object({
   "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('Name of the student')),
   "open_task_count": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('Number of the student\'s incomplete to-do items')),
   "pending_review_count": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('Number of the student\'s essay reviews that are still open')),
+  "pfp_key": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('The student\'s profile picture S3 key, null when they have none')),
+  "pfp_url": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Presigned, time-limited URL for the student\'s profile picture, null when they have none')),
   "student_id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The student\'s unique ID')),
-  "unread_message_count": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('Number of messages from the student that the counselor hasn\'t read'))
+  "unread_message_count": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('Number of messages from the student that the counselor hasn\'t read')),
+  "user_id": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.describe('The student\'s user ID'))
 })
 export const ListCounselorStudentsResponse = /*#__PURE__*/ zod.array(ListCounselorStudentsResponseItem)
 
@@ -1686,6 +1692,7 @@ export const FetchStudentsResponse = /*#__PURE__*/ zod.object({
   "name": /*#__PURE__*/ zod.string(),
   "organization": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "pfp_key": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
+  "pfp_url": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Presigned, time-limited URL for the student\'s profile picture, null when they have none')),
   "review_balance": /*#__PURE__*/ zod.int(),
   "user_id": /*#__PURE__*/ zod.string(),
   "weighted_gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number())

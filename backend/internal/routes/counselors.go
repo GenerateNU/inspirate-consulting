@@ -15,7 +15,7 @@ import (
 // SetUpCounselorRoutes registers the counselor endpoints:
 // list pending reviews, list students, update counselor, fetch all counselors, and get a counselor
 func SetUpCounselorRoutes(api huma.API, repository *data.Repository, verifyRole auth.RoleVerifier) {
-	counselorHandler := counselor.NewHandler(repository.Counselor)
+	counselorHandler := counselor.NewHandler(repository.Counselor, repository.Pfp)
 
 	// Register GET /counselors/reviews handler.
 	huma.Register(api, huma.Operation{

@@ -35,7 +35,7 @@ func TestHandler_UpdateStudent(t *testing.T) {
 		mockStudentRepo.On("UpdateStudent", ctx, studentID, input).
 			Return(&models.Student{ID: studentID, GPA: &gpa}, nil)
 
-		handler := NewHandler(mocks.NewEssayReviewRepository(t), mockStudentRepo, nil)
+		handler := NewHandler(mocks.NewEssayReviewRepository(t), mockStudentRepo, nil, nil)
 		res, err := handler.UpdateStudent(ctx, studentID, input)
 
 		require.NoError(t, err)
@@ -53,7 +53,7 @@ func TestHandler_UpdateStudent(t *testing.T) {
 		mockStudentRepo.On("UpdateStudent", ctx, studentID, input).
 			Return(nil, errs.NotFound("student", "id", studentID.String()))
 
-		handler := NewHandler(mocks.NewEssayReviewRepository(t), mockStudentRepo, nil)
+		handler := NewHandler(mocks.NewEssayReviewRepository(t), mockStudentRepo, nil, nil)
 		res, err := handler.UpdateStudent(ctx, studentID, input)
 
 		assert.Nil(t, res)
@@ -73,7 +73,7 @@ func TestHandler_UpdateStudent(t *testing.T) {
 		mockStudentRepo.On("UpdateStudent", studentCtx, studentID, input).
 			Return(&models.Student{ID: studentID, GPA: &gpa}, nil)
 
-		handler := NewHandler(mocks.NewEssayReviewRepository(t), mockStudentRepo, auth.NewAuthorizer(nil))
+		handler := NewHandler(mocks.NewEssayReviewRepository(t), mockStudentRepo, auth.NewAuthorizer(nil), nil)
 		res, err := handler.UpdateStudent(studentCtx, studentID, input)
 
 		require.NoError(t, err)
@@ -87,7 +87,7 @@ func TestHandler_UpdateStudent(t *testing.T) {
 
 		mockStudentRepo := mocks.NewStudentRepository(t) // UpdateStudent should not be called
 
-		handler := NewHandler(mocks.NewEssayReviewRepository(t), mockStudentRepo, auth.NewAuthorizer(nil))
+		handler := NewHandler(mocks.NewEssayReviewRepository(t), mockStudentRepo, auth.NewAuthorizer(nil), nil)
 		res, err := handler.UpdateStudent(studentCtx, uuid.New(), models.UpdateStudentBody{})
 
 		assert.Nil(t, res)
@@ -101,7 +101,7 @@ func TestHandler_UpdateStudent(t *testing.T) {
 
 		mockStudentRepo := mocks.NewStudentRepository(t) // UpdateStudent should not be called
 
-		handler := NewHandler(mocks.NewEssayReviewRepository(t), mockStudentRepo, auth.NewAuthorizer(nil))
+		handler := NewHandler(mocks.NewEssayReviewRepository(t), mockStudentRepo, auth.NewAuthorizer(nil), nil)
 		res, err := handler.UpdateStudent(adminCtx, uuid.New(), models.UpdateStudentBody{})
 
 		assert.Nil(t, res)

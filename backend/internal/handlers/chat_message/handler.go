@@ -14,12 +14,14 @@ import (
 
 type Handler struct {
 	ChatMessageRepository storage.ChatMessageRepository
+	PfpRepository         storage.PfpRepository
 	Events                *realtime.Hub
 }
 
-func NewHandler(chatMessageRepository storage.ChatMessageRepository, events *realtime.Hub) *Handler {
+func NewHandler(chatMessageRepository storage.ChatMessageRepository, pfpRepository storage.PfpRepository, events *realtime.Hub) *Handler {
 	return &Handler{
 		ChatMessageRepository: chatMessageRepository,
+		PfpRepository:         pfpRepository,
 		Events:                events,
 	}
 }

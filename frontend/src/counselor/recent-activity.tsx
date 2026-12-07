@@ -75,11 +75,8 @@ export default function RecentActivity() {
   // so skip fetching and rendering entirely otherwise.
   if (!isCounselor) return null;
 
-  const nameByStudentId = new Map<string, string>(
-    (studentsData ?? []).map((student: CounselorStudent) => [
-      student.student_id,
-      student.name,
-    ]),
+  const studentsById = new Map<string, CounselorStudent>(
+    (studentsData ?? []).map((student) => [student.student_id, student]),
   );
 
   const error = activitiesError ?? studentsError;
@@ -117,8 +114,8 @@ export default function RecentActivity() {
           </p>
         )}
         {items.map((activity) => {
-          const name =
-            nameByStudentId.get(activity.student_id) ?? "Unknown student";
+          const student = studentsById.get(activity.student_id);
+          const name = student?.name ?? "Unknown student";
           return (
             <div
               key={activity.id}
@@ -126,6 +123,9 @@ export default function RecentActivity() {
             >
               <UserAvatar
                 name={name}
+                userId={student?.user_id}
+                pfpKey={student?.pfp_key}
+                src={student?.pfp_url}
                 className="size-9"
                 fallbackClassName="bg-blue font-host text-white"
               />

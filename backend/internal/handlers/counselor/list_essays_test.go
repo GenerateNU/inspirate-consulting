@@ -55,7 +55,7 @@ func TestHandler_ListEssaysForCounselor(t *testing.T) {
 		mockRepo := mocks.NewCounselorRepository(t)
 		mockRepo.On("ListEssaysForCounselor", ctx, counselorID, queryIs(""), noEssayCursor(), 6, nameSearchThreshold).Return(rows, nil)
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		page, err := handler.ListEssaysForCounselor(ctx, &models.ListCounselorEssaysInput{Limit: 5})
 
 		require.NoError(t, err)
@@ -75,7 +75,7 @@ func TestHandler_ListEssaysForCounselor(t *testing.T) {
 		mockRepo := mocks.NewCounselorRepository(t)
 		mockRepo.On("ListEssaysForCounselor", ctx, counselorID, queryIs("pat"), noEssayCursor(), 6, nameSearchThreshold).Return(rows, nil)
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		page, err := handler.ListEssaysForCounselor(ctx, &models.ListCounselorEssaysInput{Query: "pat", Limit: 5})
 
 		require.NoError(t, err)
@@ -91,7 +91,7 @@ func TestHandler_ListEssaysForCounselor(t *testing.T) {
 		mockRepo := mocks.NewCounselorRepository(t)
 		mockRepo.On("ListEssaysForCounselor", ctx, counselorID, queryIs(""), noEssayCursor(), 6, nameSearchThreshold).Return(rows, nil)
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		page, err := handler.ListEssaysForCounselor(ctx, &models.ListCounselorEssaysInput{Limit: 5})
 
 		require.NoError(t, err)
@@ -106,7 +106,7 @@ func TestHandler_ListEssaysForCounselor(t *testing.T) {
 		mockRepo.On("ListEssaysForCounselor", ctx, counselorID, queryIs(""), noEssayCursor(), 6, nameSearchThreshold).
 			Return(nil, errors.New("database error"))
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		res, err := handler.ListEssaysForCounselor(ctx, &models.ListCounselorEssaysInput{Limit: 5})
 
 		assert.Error(t, err)
@@ -119,7 +119,7 @@ func TestHandler_ListEssaysForCounselor(t *testing.T) {
 		mockRepo := mocks.NewCounselorRepository(t)
 		// ListEssaysForCounselor is not called without a counselor id
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		res, err := handler.ListEssaysForCounselor(context.Background(), &models.ListCounselorEssaysInput{Limit: 5})
 
 		assert.ErrorIs(t, err, auth.ErrNoCounselorID)

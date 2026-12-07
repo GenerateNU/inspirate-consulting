@@ -28,6 +28,7 @@ type ChatSummary struct {
 	LastMessageAt     time.Time  `json:"last_message_at"`
 	LastMessageReadAt *time.Time `json:"last_message_read_at"`
 	UnreadCount       int        `json:"unread_count" doc:"Messages from the other user the current user has not read"`
+	OtherUserPfpURL   *string    `json:"other_user_pfp_url" db:"-" doc:"Presigned, time-limited URL for the other user's profile picture, null when they have none"`
 }
 
 type CreateChatMessageRequestBody struct {
@@ -101,6 +102,7 @@ type ChatContact struct {
 	Name   string    `json:"name"`
 	PfpKey *string   `json:"pfp_key"`
 	Role   Role      `json:"role" enum:"student,counselor"`
+	PfpURL *string   `json:"pfp_url" db:"-" doc:"Presigned, time-limited URL for the contact's profile picture, null when they have none"`
 }
 
 type ListChatContactsParams struct {

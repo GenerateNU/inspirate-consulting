@@ -180,6 +180,7 @@ function CounselorStudentTasksContent({ studentId }: { studentId: string }) {
               name={name}
               userId={user?.id}
               pfpKey={user?.pfp_key}
+              src={user?.pfp_url}
               className="size-20 ring-4 ring-cream"
               fallbackClassName="bg-warm-grey-dark font-host text-2xl font-normal text-white"
             />

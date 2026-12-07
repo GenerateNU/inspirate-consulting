@@ -137,7 +137,7 @@ func TestHandler_StreamChatEvents(t *testing.T) {
 
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("CreateChatMessage", ctx, senderID, body).Return(created, nil)
-		h := NewHandler(mockRepo, realtime.NewHub())
+		h := NewHandler(mockRepo, nil, realtime.NewHub())
 		recipientCursor := cursorFor(t, h.Events, recipientID)
 		senderCursor := cursorFor(t, h.Events, senderID)
 
@@ -158,7 +158,7 @@ func TestHandler_StreamChatEvents(t *testing.T) {
 
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("MarkChatRead", readerCtx, recipientID, senderID).Return(nil)
-		h := NewHandler(mockRepo, realtime.NewHub())
+		h := NewHandler(mockRepo, nil, realtime.NewHub())
 		cursor := cursorFor(t, h.Events, senderID)
 
 		require.NoError(t, h.MarkChatRead(readerCtx, senderID))
@@ -174,7 +174,7 @@ func TestHandler_StreamChatEvents(t *testing.T) {
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("CreateChatMessage", ctx, senderID, body).Return(created, nil)
 		mockRepo.On("MarkChatRead", readerCtx, recipientID, senderID).Return(nil)
-		h := NewHandler(mockRepo, realtime.NewHub())
+		h := NewHandler(mockRepo, nil, realtime.NewHub())
 		s := startStream(t, h, senderID, 0, nil)
 		s.opened()
 
@@ -192,7 +192,7 @@ func TestHandler_StreamChatEvents(t *testing.T) {
 	t.Run("a stale cursor gets a resync", func(t *testing.T) {
 		t.Parallel()
 
-		h := NewHandler(mocks.NewChatMessageRepository(t), realtime.NewHub())
+		h := NewHandler(mocks.NewChatMessageRepository(t), nil, realtime.NewHub())
 		s := startStream(t, h, recipientID, 1, nil)
 
 		e := s.next()
@@ -203,7 +203,7 @@ func TestHandler_StreamChatEvents(t *testing.T) {
 	t.Run("typing reaches a connected recipient with the current cursor", func(t *testing.T) {
 		t.Parallel()
 
-		h := NewHandler(mocks.NewChatMessageRepository(t), realtime.NewHub())
+		h := NewHandler(mocks.NewChatMessageRepository(t), nil, realtime.NewHub())
 		cursor := cursorFor(t, h.Events, recipientID)
 		s := startStream(t, h, recipientID, cursor, nil)
 		s.opened() // subscribed by now, so typing will reach it
@@ -217,7 +217,7 @@ func TestHandler_StreamChatEvents(t *testing.T) {
 	t.Run("canceling ends the stream with a final write", func(t *testing.T) {
 		t.Parallel()
 
-		h := NewHandler(mocks.NewChatMessageRepository(t), realtime.NewHub())
+		h := NewHandler(mocks.NewChatMessageRepository(t), nil, realtime.NewHub())
 		s := startStream(t, h, recipientID, 0, nil)
 		s.opened()
 
@@ -230,7 +230,7 @@ func TestHandler_StreamChatEvents(t *testing.T) {
 
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("MarkChatRead", readerCtx, recipientID, senderID).Return(nil)
-		h := NewHandler(mockRepo, realtime.NewHub())
+		h := NewHandler(mockRepo, nil, realtime.NewHub())
 		s := startStream(t, h, senderID, 0, func(e sentEvent) bool { return e.data != nil })
 		s.opened()
 
@@ -250,7 +250,7 @@ func TestHandler_StreamChatEvents_Timing(t *testing.T) {
 
 	t.Run("a quiet stream sends heartbeats", func(t *testing.T) {
 		setTimings(t, 10*time.Millisecond, time.Minute)
-		s := startStream(t, NewHandler(mocks.NewChatMessageRepository(t), realtime.NewHub()), userID, 0, nil)
+		s := startStream(t, NewHandler(mocks.NewChatMessageRepository(t), nil, realtime.NewHub()), userID, 0, nil)
 		cursor := s.opened()
 
 		for range 2 {
@@ -262,7 +262,7 @@ func TestHandler_StreamChatEvents_Timing(t *testing.T) {
 
 	t.Run("a failed heartbeat ends the stream", func(t *testing.T) {
 		setTimings(t, 10*time.Millisecond, time.Minute)
-		s := startStream(t, NewHandler(mocks.NewChatMessageRepository(t), realtime.NewHub()), userID, 0,
+		s := startStream(t, NewHandler(mocks.NewChatMessageRepository(t), nil, realtime.NewHub()), userID, 0,
 			func(e sentEvent) bool { return e.data != nil })
 		s.opened()
 		s.waitEnded()
@@ -270,7 +270,7 @@ func TestHandler_StreamChatEvents_Timing(t *testing.T) {
 
 	t.Run("a stream ends at its max age with a final write", func(t *testing.T) {
 		setTimings(t, time.Minute, 20*time.Millisecond)
-		s := startStream(t, NewHandler(mocks.NewChatMessageRepository(t), realtime.NewHub()), userID, 0, nil)
+		s := startStream(t, NewHandler(mocks.NewChatMessageRepository(t), nil, realtime.NewHub()), userID, 0, nil)
 		s.opened()
 
 		s.waitEnded()
@@ -288,7 +288,7 @@ func TestHandler_SendTyping(t *testing.T) {
 	t.Run("typing to yourself is rejected", func(t *testing.T) {
 		t.Parallel()
 
-		h := NewHandler(mocks.NewChatMessageRepository(t), realtime.NewHub())
+		h := NewHandler(mocks.NewChatMessageRepository(t), nil, realtime.NewHub())
 		assertHTTPStatus(t, h.SendTyping(studentCtx, senderID), http.StatusBadRequest)
 	})
 
@@ -297,7 +297,7 @@ func TestHandler_SendTyping(t *testing.T) {
 
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("GetUserRole", studentCtx, recipientID).Return(models.StudentRole, nil)
-		h := NewHandler(mockRepo, realtime.NewHub())
+		h := NewHandler(mockRepo, nil, realtime.NewHub())
 
 		assertHTTPStatus(t, h.SendTyping(studentCtx, recipientID), http.StatusForbidden)
 	})
@@ -307,7 +307,7 @@ func TestHandler_SendTyping(t *testing.T) {
 
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("GetUserRole", studentCtx, recipientID).Return(models.CounselorRole, nil)
-		h := NewHandler(mockRepo, realtime.NewHub())
+		h := NewHandler(mockRepo, nil, realtime.NewHub())
 
 		assert.NoError(t, h.SendTyping(studentCtx, recipientID))
 	})
@@ -315,7 +315,7 @@ func TestHandler_SendTyping(t *testing.T) {
 	t.Run("requires a user", func(t *testing.T) {
 		t.Parallel()
 
-		h := NewHandler(mocks.NewChatMessageRepository(t), realtime.NewHub())
+		h := NewHandler(mocks.NewChatMessageRepository(t), nil, realtime.NewHub())
 		assertHTTPStatus(t, h.SendTyping(context.Background(), recipientID), http.StatusUnauthorized)
 	})
 }

@@ -20,6 +20,11 @@ export interface StudentListItem {
   organization: string | null;
   /** @nullable */
   pfp_key: string | null;
+  /**
+     * Presigned, time-limited URL for the student's profile picture, null when they have none
+     * @nullable
+     */
+  pfp_url: string | null;
   review_balance: number;
   user_id: string;
   /** @nullable */

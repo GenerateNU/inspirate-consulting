@@ -3,6 +3,7 @@ package counselor
 import (
 	"context"
 
+	storage "inspirate-consulting/internal/data"
 	"inspirate-consulting/internal/models"
 	"inspirate-consulting/internal/pagination"
 )
@@ -30,6 +31,10 @@ func (h *Handler) ListCounselors(ctx context.Context, input *models.FetchCounsel
 	})
 	if err != nil {
 		return nil, err
+	}
+
+	for i := range counselors {
+		counselors[i].PfpURL = storage.PfpURL(ctx, h.PfpRepository, counselors[i].PfpKey)
 	}
 
 	return &models.FetchCounselorsBody{Counselors: counselors,

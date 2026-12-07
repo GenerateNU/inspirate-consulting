@@ -80,17 +80,41 @@ func TestHandler_ListStudents(t *testing.T) {
 		mockRepo := mocks.NewCounselorRepository(t)
 		// no repository methods are called without a counselor id
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		res, err := handler.ListStudents(context.Background(), models.ListCounselorStudentsInput{SortBy: "name", SortOrder: "asc"})
 
 		assert.ErrorIs(t, err, auth.ErrNoCounselorID)
 		assert.Nil(t, res)
 	})
 
+	t.Run("adds a picture URL for students with a picture", func(t *testing.T) {
+		t.Parallel()
+
+		key := "pfps/alice/a.jpg"
+		mockRepo := mocks.NewCounselorRepository(t)
+		mockRepo.On("ListStudents", ctx, counselorID).Return([]models.CounselorStudentRow{
+			{StudentID: aliceID, Name: "Alice", PfpKey: &key},
+			{StudentID: bobID, Name: "Bob"},
+		}, nil)
+		mockRepo.On("ListPendingReviews", ctx, counselorID).Return([]models.PendingReview{}, nil)
+		mockRepo.On("ListFallingBehindStudentIDs", ctx, counselorID).Return([]uuid.UUID{}, nil)
+		pfpRepo := mocks.NewPfpRepository(t)
+		pfpRepo.On("GetDownloadURL", ctx, key).Return("https://bucket/a.jpg", nil)
+
+		res, err := NewHandler(mockRepo, pfpRepo).ListStudents(ctx, models.ListCounselorStudentsInput{SortBy: "name", SortOrder: "asc"})
+
+		assert.NoError(t, err)
+		assert.Equal(t, []string{"Alice", "Bob"}, names(res))
+		if assert.NotNil(t, res[0].PfpURL) {
+			assert.Equal(t, "https://bucket/a.jpg", *res[0].PfpURL)
+		}
+		assert.Nil(t, res[1].PfpURL)
+	})
+
 	t.Run("success sets flags", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewHandler(newTestRepo(t, ctx))
+		handler := NewHandler(newTestRepo(t, ctx), nil)
 		res, err := handler.ListStudents(ctx, models.ListCounselorStudentsInput{SortBy: "name", SortOrder: "asc"})
 
 		assert.NoError(t, err)
@@ -105,7 +129,7 @@ func TestHandler_ListStudents(t *testing.T) {
 	t.Run("filters by graduation year", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewHandler(newTestRepo(t, ctx))
+		handler := NewHandler(newTestRepo(t, ctx), nil)
 		res, err := handler.ListStudents(ctx, models.ListCounselorStudentsInput{GraduationYear: 2028, SortBy: "name", SortOrder: "asc"})
 
 		assert.NoError(t, err)
@@ -115,7 +139,7 @@ func TestHandler_ListStudents(t *testing.T) {
 	t.Run("filters by pending review", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewHandler(newTestRepo(t, ctx))
+		handler := NewHandler(newTestRepo(t, ctx), nil)
 		res, err := handler.ListStudents(ctx, models.ListCounselorStudentsInput{HasPendingReview: true, SortBy: "name", SortOrder: "asc"})
 
 		assert.NoError(t, err)
@@ -125,7 +149,7 @@ func TestHandler_ListStudents(t *testing.T) {
 	t.Run("combines filters", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewHandler(newTestRepo(t, ctx))
+		handler := NewHandler(newTestRepo(t, ctx), nil)
 		res, err := handler.ListStudents(ctx, models.ListCounselorStudentsInput{GraduationYear: 2029, HasPendingReview: true, SortBy: "name", SortOrder: "asc"})
 
 		assert.NoError(t, err)
@@ -135,7 +159,7 @@ func TestHandler_ListStudents(t *testing.T) {
 	t.Run("filters with no matches return an empty list", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewHandler(newTestRepo(t, ctx))
+		handler := NewHandler(newTestRepo(t, ctx), nil)
 		res, err := handler.ListStudents(ctx, models.ListCounselorStudentsInput{GraduationYear: 2027, HasPendingReview: true, SortBy: "name", SortOrder: "asc"})
 
 		assert.NoError(t, err)
@@ -146,7 +170,7 @@ func TestHandler_ListStudents(t *testing.T) {
 	t.Run("sorts by name desc", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewHandler(newTestRepo(t, ctx))
+		handler := NewHandler(newTestRepo(t, ctx), nil)
 		res, err := handler.ListStudents(ctx, models.ListCounselorStudentsInput{SortBy: "name", SortOrder: "desc"})
 
 		assert.NoError(t, err)
@@ -156,7 +180,7 @@ func TestHandler_ListStudents(t *testing.T) {
 	t.Run("sorts by graduation year, earliest first", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewHandler(newTestRepo(t, ctx))
+		handler := NewHandler(newTestRepo(t, ctx), nil)
 		res, err := handler.ListStudents(ctx, models.ListCounselorStudentsInput{SortBy: "graduation_year", SortOrder: "asc"})
 
 		assert.NoError(t, err)
@@ -166,7 +190,7 @@ func TestHandler_ListStudents(t *testing.T) {
 	t.Run("sorts by graduation year desc", func(t *testing.T) {
 		t.Parallel()
 
-		handler := NewHandler(newTestRepo(t, ctx))
+		handler := NewHandler(newTestRepo(t, ctx), nil)
 		res, err := handler.ListStudents(ctx, models.ListCounselorStudentsInput{SortBy: "graduation_year", SortOrder: "desc"})
 
 		assert.NoError(t, err)
@@ -188,7 +212,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		mockRepo.On("ListPendingReviews", ctx, counselorID).Return([]models.PendingReview{}, nil)
 		mockRepo.On("ListFallingBehindStudentIDs", ctx, counselorID).Return([]uuid.UUID{}, nil)
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		res, err := handler.ListStudents(ctx, models.ListCounselorStudentsInput{SortBy: "graduation_year", SortOrder: "asc"})
 
 		assert.NoError(t, err)
@@ -203,7 +227,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		mockRepo.On("ListPendingReviews", ctx, counselorID).Return([]models.PendingReview{}, nil)
 		mockRepo.On("ListFallingBehindStudentIDs", ctx, counselorID).Return([]uuid.UUID{}, nil)
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		res, err := handler.ListStudents(ctx, models.ListCounselorStudentsInput{SortBy: "name", SortOrder: "asc"})
 
 		assert.NoError(t, err)
@@ -217,7 +241,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		mockRepo.On("ListStudents", ctx, counselorID).Return(nil, errors.New("database error"))
 		// ListPendingReviews and ListFallingBehindStudentIDs are not called if listing students fails
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		res, err := handler.ListStudents(ctx, models.ListCounselorStudentsInput{SortBy: "name", SortOrder: "asc"})
 
 		assert.Nil(t, res)
@@ -232,7 +256,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		mockRepo.On("ListPendingReviews", ctx, counselorID).Return(nil, errors.New("database error"))
 		// ListFallingBehindStudentIDs is not called if listing pending reviews fails
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		res, err := handler.ListStudents(ctx, models.ListCounselorStudentsInput{SortBy: "name", SortOrder: "asc"})
 
 		assert.Nil(t, res)
@@ -247,7 +271,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		mockRepo.On("ListPendingReviews", ctx, counselorID).Return(testReviews(), nil)
 		mockRepo.On("ListFallingBehindStudentIDs", ctx, counselorID).Return(nil, errors.New("database error"))
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		res, err := handler.ListStudents(ctx, models.ListCounselorStudentsInput{SortBy: "name", SortOrder: "asc"})
 
 		assert.Nil(t, res)

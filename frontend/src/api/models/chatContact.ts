@@ -11,6 +11,11 @@ export interface ChatContact {
   name: string;
   /** @nullable */
   pfp_key: string | null;
+  /**
+     * Presigned, time-limited URL for the contact's profile picture, null when they have none
+     * @nullable
+     */
+  pfp_url: string | null;
   role: ChatContactRole;
   user_id: string;
 }
