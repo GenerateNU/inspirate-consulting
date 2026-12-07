@@ -35,7 +35,7 @@ func TestHandler_SetReviewBalance(t *testing.T) {
 
 		mockEssayRepo := mocks.NewEssayReviewRepository(t)
 		mockStudentRepo := mocks.NewStudentRepository(t)
-		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil)
+		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil, nil)
 
 		res, err := handler.SetReviewBalance(ctx, uuid.New(), models.SetStudentReviewBalanceRequestBody{
 			ReviewBalance: -1,
@@ -60,7 +60,7 @@ func TestHandler_SetReviewBalance(t *testing.T) {
 		mockEssayRepo.On("SetStudentBalance", mock.Anything, mock.Anything, studentID, 7).Return(nil)
 		mockEssayRepo.On("InsertAdjustment", mock.Anything, mock.Anything, studentID, 5).Return(nil)
 
-		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil)
+		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil, nil)
 		res, err := handler.SetReviewBalance(ctx, studentID, models.SetStudentReviewBalanceRequestBody{
 			ReviewBalance: 7,
 		})
@@ -82,7 +82,7 @@ func TestHandler_SetReviewBalance(t *testing.T) {
 		mockEssayRepo.On("SetStudentBalance", mock.Anything, mock.Anything, studentID, 1).Return(nil)
 		mockEssayRepo.On("InsertAdjustment", mock.Anything, mock.Anything, studentID, -4).Return(nil)
 
-		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil)
+		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil, nil)
 		res, err := handler.SetReviewBalance(ctx, studentID, models.SetStudentReviewBalanceRequestBody{
 			ReviewBalance: 1,
 		})
@@ -102,7 +102,7 @@ func TestHandler_SetReviewBalance(t *testing.T) {
 		mockEssayRepo.On("LockStudent", mock.Anything, mock.Anything, studentID).
 			Return(&models.Student{ID: studentID, ReviewBalance: 4}, nil)
 
-		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil)
+		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil, nil)
 		res, err := handler.SetReviewBalance(ctx, studentID, models.SetStudentReviewBalanceRequestBody{
 			ReviewBalance: 4,
 		})
@@ -125,7 +125,7 @@ func TestHandler_SetReviewBalance(t *testing.T) {
 		mockEssayRepo.On("LockStudent", mock.Anything, mock.Anything, studentID).
 			Return(nil, errs.NotFound("student", "id", studentID.String()))
 
-		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil)
+		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil, nil)
 		res, err := handler.SetReviewBalance(ctx, studentID, models.SetStudentReviewBalanceRequestBody{
 			ReviewBalance: 3,
 		})

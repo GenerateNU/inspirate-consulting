@@ -13,7 +13,7 @@ import (
 )
 
 func SetUpStudentRoutes(api huma.API, repository *data.Repository, verifyRole auth.RoleVerifier, authorizer *auth.Authorizer) {
-	studentHandler := student.NewHandler(repository.EssayReview, repository.Student, authorizer)
+	studentHandler := student.NewHandler(repository.EssayReview, repository.Student, authorizer, repository.Pfp)
 
 	huma.Register(api, huma.Operation{
 		OperationID: "set-student-review-balance",

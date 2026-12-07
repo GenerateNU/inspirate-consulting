@@ -33,7 +33,7 @@ func TestHandler_EditChatMessage(t *testing.T) {
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("EditChatMessage", ctx, messageID, userID, "Edited").Return(expected, nil)
 
-		res, err := NewHandler(mockRepo, realtime.NewHub()).EditChatMessage(ctx, messageID, "Edited")
+		res, err := NewHandler(mockRepo, nil, realtime.NewHub()).EditChatMessage(ctx, messageID, "Edited")
 
 		require.NoError(t, err)
 		assert.Equal(t, expected, res)
@@ -43,7 +43,7 @@ func TestHandler_EditChatMessage(t *testing.T) {
 		t.Parallel()
 
 		mockRepo := mocks.NewChatMessageRepository(t)
-		res, err := NewHandler(mockRepo, realtime.NewHub()).EditChatMessage(ctx, messageID, "   ")
+		res, err := NewHandler(mockRepo, nil, realtime.NewHub()).EditChatMessage(ctx, messageID, "   ")
 
 		assert.Nil(t, res)
 		assertHTTPStatus(t, err, http.StatusBadRequest)
@@ -56,7 +56,7 @@ func TestHandler_EditChatMessage(t *testing.T) {
 		mockRepo.On("EditChatMessage", ctx, messageID, userID, "Edited").
 			Return(nil, errs.NotFound("chat message", "id", messageID))
 
-		res, err := NewHandler(mockRepo, realtime.NewHub()).EditChatMessage(ctx, messageID, "Edited")
+		res, err := NewHandler(mockRepo, nil, realtime.NewHub()).EditChatMessage(ctx, messageID, "Edited")
 
 		assert.Nil(t, res)
 		assertHTTPStatus(t, err, http.StatusNotFound)
@@ -66,7 +66,7 @@ func TestHandler_EditChatMessage(t *testing.T) {
 		t.Parallel()
 
 		mockRepo := mocks.NewChatMessageRepository(t)
-		res, err := NewHandler(mockRepo, realtime.NewHub()).EditChatMessage(context.Background(), messageID, "Edited")
+		res, err := NewHandler(mockRepo, nil, realtime.NewHub()).EditChatMessage(context.Background(), messageID, "Edited")
 
 		assert.Nil(t, res)
 		assertHTTPStatus(t, err, http.StatusUnauthorized)
@@ -90,7 +90,7 @@ func TestHandler_UpdateChatMessageReadAt(t *testing.T) {
 			return readAt != nil && !readAt.Before(before) && !readAt.After(time.Now())
 		})).Return(expected, nil)
 
-		res, err := NewHandler(mockRepo, realtime.NewHub()).UpdateChatMessageReadAt(ctx, messageID, true)
+		res, err := NewHandler(mockRepo, nil, realtime.NewHub()).UpdateChatMessageReadAt(ctx, messageID, true)
 
 		require.NoError(t, err)
 		assert.Equal(t, expected, res)
@@ -103,7 +103,7 @@ func TestHandler_UpdateChatMessageReadAt(t *testing.T) {
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("UpdateChatMessageReadAt", ctx, messageID, userID, (*time.Time)(nil)).Return(expected, nil)
 
-		res, err := NewHandler(mockRepo, realtime.NewHub()).UpdateChatMessageReadAt(ctx, messageID, false)
+		res, err := NewHandler(mockRepo, nil, realtime.NewHub()).UpdateChatMessageReadAt(ctx, messageID, false)
 
 		require.NoError(t, err)
 		assert.Equal(t, expected, res)
@@ -123,6 +123,6 @@ func TestHandler_MarkChatRead(t *testing.T) {
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("MarkChatRead", ctx, userID, otherID).Return(nil)
 
-		assert.NoError(t, NewHandler(mockRepo, realtime.NewHub()).MarkChatRead(ctx, otherID))
+		assert.NoError(t, NewHandler(mockRepo, nil, realtime.NewHub()).MarkChatRead(ctx, otherID))
 	})
 }

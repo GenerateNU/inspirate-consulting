@@ -75,7 +75,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		mockRepo := mocks.NewStudentRepository(t)
 		mockRepo.On("ListStudents", ctx, nameIs(""), noCursor(), 6, nameSearchThreshold, noCounselor(), noGraduationYear()).Return(rows, nil)
 
-		handler := NewHandler(nil, mockRepo, nil)
+		handler := NewHandler(nil, mockRepo, nil, nil)
 		page, err := handler.ListStudents(ctx, &models.FetchStudentsInput{Limit: 5})
 
 		require.NoError(t, err)
@@ -95,7 +95,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		mockRepo := mocks.NewStudentRepository(t)
 		mockRepo.On("ListStudents", ctx, nameIs(""), noCursor(), 4, nameSearchThreshold, noCounselor(), noGraduationYear()).Return(rows, nil)
 
-		handler := NewHandler(nil, mockRepo, nil)
+		handler := NewHandler(nil, mockRepo, nil, nil)
 		page, err := handler.ListStudents(ctx, &models.FetchStudentsInput{Limit: 3})
 
 		require.NoError(t, err)
@@ -111,7 +111,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		mockRepo := mocks.NewStudentRepository(t)
 		mockRepo.On("ListStudents", ctx, nameIs("ann"), noCursor(), 6, nameSearchThreshold, noCounselor(), noGraduationYear()).Return(rows, nil)
 
-		handler := NewHandler(nil, mockRepo, nil)
+		handler := NewHandler(nil, mockRepo, nil, nil)
 		page, err := handler.ListStudents(ctx, &models.FetchStudentsInput{Name: "ann", Limit: 5})
 
 		require.NoError(t, err)
@@ -129,7 +129,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		mockRepo.On("ListStudents", ctx, nameIs(""), noCursor(), 3, nameSearchThreshold, noCounselor(), noGraduationYear()).Return(first, nil).Once()
 		mockRepo.On("ListStudents", ctx, nameIs(""), cursorAt("Ben Cho", first[1].ID), 3, nameSearchThreshold, noCounselor(), noGraduationYear()).Return(second, nil).Once()
 
-		handler := NewHandler(nil, mockRepo, nil)
+		handler := NewHandler(nil, mockRepo, nil, nil)
 
 		page1, err := handler.ListStudents(ctx, &models.FetchStudentsInput{Limit: 2})
 		require.NoError(t, err)
@@ -149,7 +149,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		mockRepo := mocks.NewStudentRepository(t)
 		mockRepo.On("ListStudents", ctx, nameIs(""), noCursor(), 6, nameSearchThreshold, noCounselor(), noGraduationYear()).Return(rows, nil)
 
-		handler := NewHandler(nil, mockRepo, nil)
+		handler := NewHandler(nil, mockRepo, nil, nil)
 		page, err := handler.ListStudents(ctx, &models.FetchStudentsInput{Limit: 5})
 
 		require.NoError(t, err)
@@ -167,7 +167,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		mockRepo := mocks.NewStudentRepository(t)
 		mockRepo.On("ListStudents", counselorCtx, nameIs("ann"), noCursor(), 6, nameSearchThreshold, counselorIs(counselorID), noGraduationYear()).Return(rows, nil)
 
-		handler := NewHandler(nil, mockRepo, nil)
+		handler := NewHandler(nil, mockRepo, nil, nil)
 		page, err := handler.ListStudents(counselorCtx, &models.FetchStudentsInput{Name: "ann", Limit: 5, OnlyMine: true})
 
 		require.NoError(t, err)
@@ -179,7 +179,7 @@ func TestHandler_ListStudents(t *testing.T) {
 
 		mockRepo := mocks.NewStudentRepository(t)
 
-		handler := NewHandler(nil, mockRepo, nil)
+		handler := NewHandler(nil, mockRepo, nil, nil)
 		_, err := handler.ListStudents(ctx, &models.FetchStudentsInput{Limit: 5, OnlyMine: true})
 
 		require.ErrorIs(t, err, auth.ErrNoCounselorID)
@@ -194,7 +194,7 @@ func TestHandler_ListStudents(t *testing.T) {
 		mockRepo := mocks.NewStudentRepository(t)
 		mockRepo.On("ListStudents", ctx, nameIs(""), noCursor(), 6, nameSearchThreshold, noCounselor(), graduationYearIs(2028)).Return(rows, nil)
 
-		handler := NewHandler(nil, mockRepo, nil)
+		handler := NewHandler(nil, mockRepo, nil, nil)
 		page, err := handler.ListStudents(ctx, &models.FetchStudentsInput{Limit: 5, GraduationYear: 2028})
 
 		require.NoError(t, err)

@@ -26,7 +26,7 @@ func TestHandler_GrantReviewBalance(t *testing.T) {
 
 		mockEssayRepo := mocks.NewEssayReviewRepository(t)
 		mockStudentRepo := mocks.NewStudentRepository(t)
-		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil)
+		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil, nil)
 
 		res, err := handler.GrantReviewBalance(ctx, uuid.New(), models.GrantStudentReviewBalanceRequestBody{
 			Amount: 0,
@@ -51,7 +51,7 @@ func TestHandler_GrantReviewBalance(t *testing.T) {
 		mockEssayRepo.On("AdjustStudentBalance", mock.Anything, mock.Anything, studentID, 2).Return(nil)
 		mockEssayRepo.On("InsertAdjustment", mock.Anything, mock.Anything, studentID, 2).Return(nil)
 
-		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil)
+		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil, nil)
 		res, err := handler.GrantReviewBalance(ctx, studentID, models.GrantStudentReviewBalanceRequestBody{
 			Amount: 2,
 		})
@@ -72,7 +72,7 @@ func TestHandler_GrantReviewBalance(t *testing.T) {
 		mockEssayRepo.On("LockStudent", mock.Anything, mock.Anything, studentID).
 			Return(nil, errs.NotFound("student", "id", studentID.String()))
 
-		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil)
+		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil, nil)
 		res, err := handler.GrantReviewBalance(ctx, studentID, models.GrantStudentReviewBalanceRequestBody{
 			Amount: 1,
 		})
@@ -96,7 +96,7 @@ func TestHandler_GrantReviewBalance(t *testing.T) {
 		mockEssayRepo.On("AdjustStudentBalance", mock.Anything, mock.Anything, studentID, 4).Return(nil)
 		mockEssayRepo.On("InsertAdjustment", mock.Anything, mock.Anything, studentID, 4).Return(errors.New("insert failed"))
 
-		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil)
+		handler := NewHandler(mockEssayRepo, mockStudentRepo, nil, nil)
 		res, err := handler.GrantReviewBalance(ctx, studentID, models.GrantStudentReviewBalanceRequestBody{
 			Amount: 4,
 		})

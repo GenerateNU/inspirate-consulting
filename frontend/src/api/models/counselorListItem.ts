@@ -11,5 +11,10 @@ export interface CounselorListItem {
   name: string;
   /** @nullable */
   pfp_key: string | null;
+  /**
+     * Presigned, time-limited URL for the counselor's profile picture, null when they have none
+     * @nullable
+     */
+  pfp_url: string | null;
   user_id: string;
 }

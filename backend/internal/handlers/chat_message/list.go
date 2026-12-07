@@ -3,6 +3,7 @@ package chatmessage
 import (
 	"context"
 
+	storage "inspirate-consulting/internal/data"
 	"inspirate-consulting/internal/models"
 )
 
@@ -12,5 +13,12 @@ func (h *Handler) ListChats(ctx context.Context) ([]models.ChatSummary, error) {
 		return nil, err
 	}
 
-	return h.ChatMessageRepository.ListChats(ctx, userID)
+	chats, err := h.ChatMessageRepository.ListChats(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	for i := range chats {
+		chats[i].OtherUserPfpURL = storage.PfpURL(ctx, h.PfpRepository, chats[i].OtherUserPfpKey)
+	}
+	return chats, nil
 }

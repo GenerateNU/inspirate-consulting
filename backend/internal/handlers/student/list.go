@@ -6,6 +6,7 @@ import (
 	"github.com/google/uuid"
 
 	"inspirate-consulting/internal/auth"
+	storage "inspirate-consulting/internal/data"
 	"inspirate-consulting/internal/models"
 	"inspirate-consulting/internal/pagination"
 )
@@ -48,6 +49,10 @@ func (h *Handler) ListStudents(ctx context.Context, input *models.FetchStudentsI
 	})
 	if err != nil {
 		return nil, err
+	}
+
+	for i := range students {
+		students[i].PfpURL = storage.PfpURL(ctx, h.PfpRepository, students[i].PfpKey)
 	}
 
 	return &models.FetchStudentsBody{Students: students,

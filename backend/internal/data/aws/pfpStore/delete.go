@@ -12,5 +12,9 @@ func (r *PfpRepository) DeletePfp(ctx context.Context, userID uuid.UUID, s3Key s
 	if !isUserPfpKey(userID, s3Key) {
 		return errs.Forbidden("you can only delete your own profile picture")
 	}
-	return r.s3.DeleteObject(ctx, s3Key)
+	if err := r.s3.DeleteObject(ctx, s3Key); err != nil {
+		return err
+	}
+	r.urls.forget(s3Key)
+	return nil
 }

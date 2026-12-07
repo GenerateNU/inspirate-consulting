@@ -49,7 +49,9 @@ type ListCounselorEssaysBody struct {
 // To represent one of a counselor's students as stored in the database.
 type CounselorStudentRow struct {
 	StudentID            uuid.UUID  `json:"student_id" doc:"The student's unique ID"`
+	UserID               uuid.UUID  `json:"user_id" doc:"The student's user ID"`
 	Name                 string     `json:"name" example:"Jane Doe" doc:"Name of the student"`
+	PfpKey               *string    `json:"pfp_key" doc:"The student's profile picture S3 key, null when they have none"`
 	GraduationYear       *int       `json:"graduation_year" nullable:"true" example:"2027" doc:"Year the student graduates high school; null if not set yet"`
 	PendingReviewCount   int        `json:"pending_review_count" doc:"Number of the student's essay reviews that are still open"`
 	OpenTaskCount        int        `json:"open_task_count" doc:"Number of the student's incomplete to-do items"`
@@ -62,8 +64,9 @@ type CounselorStudentRow struct {
 // separated from CounselorStudentRow to avoid adding extra fields to the database model that are only used for the list operation
 type CounselorStudent struct {
 	CounselorStudentRow
-	IsFallingBehind  bool `json:"is_falling_behind" doc:"True when the student has an incomplete to-do item past its deadline"`
-	HasPendingReview bool `json:"has_pending_review" doc:"True when the student has an essay review that is still open"`
+	IsFallingBehind  bool    `json:"is_falling_behind" doc:"True when the student has an incomplete to-do item past its deadline"`
+	HasPendingReview bool    `json:"has_pending_review" doc:"True when the student has an essay review that is still open"`
+	PfpURL           *string `json:"pfp_url" doc:"Presigned, time-limited URL for the student's profile picture, null when they have none"`
 }
 
 // Huma readable input and output models for the list operations

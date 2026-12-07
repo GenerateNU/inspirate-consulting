@@ -42,7 +42,7 @@ func (i *chatEventsInput) Resolve(ctx huma.Context) []error {
 }
 
 func SetUpChatMessageRoutes(api huma.API, repository *data.Repository) {
-	chatMessageHandler := chatmessage.NewHandler(repository.ChatMessage, realtime.NewHub())
+	chatMessageHandler := chatmessage.NewHandler(repository.ChatMessage, repository.Pfp, realtime.NewHub())
 
 	sse.Register(api, huma.Operation{
 		OperationID: "stream-chat-events",

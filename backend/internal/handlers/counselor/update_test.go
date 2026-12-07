@@ -30,7 +30,7 @@ func TestHandler_UpdateCounselor(t *testing.T) {
 		repo := mocks.NewCounselorRepository(t)
 		repo.On("UpdateCounselor", ctx, testCounselorID, input).Return(&models.Counselor{ID: testCounselorID}, nil)
 
-		res, err := NewHandler(repo).UpdateCounselor(ctx, input)
+		res, err := NewHandler(repo, nil).UpdateCounselor(ctx, input)
 
 		require.NoError(t, err)
 		assert.Equal(t, testCounselorID, res.ID)
@@ -41,7 +41,7 @@ func TestHandler_UpdateCounselor(t *testing.T) {
 
 		repo := mocks.NewCounselorRepository(t) // UpdateCounselor should not not be called
 
-		res, err := NewHandler(repo).UpdateCounselor(context.Background(), input)
+		res, err := NewHandler(repo, nil).UpdateCounselor(context.Background(), input)
 
 		assert.Nil(t, res)
 		assert.Equal(t, errs.Unauthorized(), err)
@@ -56,7 +56,7 @@ func TestHandler_UpdateCounselor(t *testing.T) {
 		repo := mocks.NewCounselorRepository(t)
 		repo.On("UpdateCounselor", ctx, testCounselorID, input).Return(nil, notFound)
 
-		res, err := NewHandler(repo).UpdateCounselor(ctx, input)
+		res, err := NewHandler(repo, nil).UpdateCounselor(ctx, input)
 
 		assert.Nil(t, res)
 		assert.Equal(t, notFound, err)

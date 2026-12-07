@@ -51,6 +51,9 @@ export default function StudentCard({
         <div className="relative shrink-0">
           <UserAvatar
             name={student.name}
+            userId={student.user_id}
+            pfpKey={student.pfp_key}
+            src={student.pfp_url}
             className="size-12 ring-4 ring-cream"
             fallbackClassName={cn(
               "font-host text-xl font-normal text-white",

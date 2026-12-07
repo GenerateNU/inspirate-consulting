@@ -17,6 +17,11 @@ export interface ChatSummary {
   other_user_name: string;
   /** @nullable */
   other_user_pfp_key: string | null;
+  /**
+     * Presigned, time-limited URL for the other user's profile picture, null when they have none
+     * @nullable
+     */
+  other_user_pfp_url: string | null;
   /** Messages from the other user the current user has not read */
   unread_count: number;
 }

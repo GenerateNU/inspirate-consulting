@@ -244,6 +244,11 @@ components:
           type:
             - string
             - "null"
+        pfp_url:
+          description: Presigned, time-limited URL for the contact's profile picture, null when they have none
+          type:
+            - string
+            - "null"
         role:
           enum:
             - student
@@ -256,6 +261,7 @@ components:
         - name
         - pfp_key
         - role
+        - pfp_url
       type: object
     ChatHeartbeatEvent:
       additionalProperties: false
@@ -369,6 +375,11 @@ components:
           type:
             - string
             - "null"
+        other_user_pfp_url:
+          description: Presigned, time-limited URL for the other user's profile picture, null when they have none
+          type:
+            - string
+            - "null"
         unread_count:
           description: Messages from the other user the current user has not read
           format: int64
@@ -383,6 +394,7 @@ components:
         - last_message_at
         - last_message_read_at
         - unread_count
+        - other_user_pfp_url
       type: object
     ChatTypingEvent:
       additionalProperties: false
@@ -525,6 +537,11 @@ components:
           type:
             - string
             - "null"
+        pfp_url:
+          description: Presigned, time-limited URL for the counselor's profile picture, null when they have none
+          type:
+            - string
+            - "null"
         user_id:
           type: string
       required:
@@ -532,6 +549,7 @@ components:
         - user_id
         - name
         - pfp_key
+        - pfp_url
       type: object
     CounselorStudent:
       additionalProperties: false
@@ -581,6 +599,16 @@ components:
           description: Number of the student's essay reviews that are still open
           format: int64
           type: integer
+        pfp_key:
+          description: The student's profile picture S3 key, null when they have none
+          type:
+            - string
+            - "null"
+        pfp_url:
+          description: Presigned, time-limited URL for the student's profile picture, null when they have none
+          type:
+            - string
+            - "null"
         student_id:
           description: The student's unique ID
           type: string
@@ -588,11 +616,17 @@ components:
           description: Number of messages from the student that the counselor hasn't read
           format: int64
           type: integer
+        user_id:
+          description: The student's user ID
+          type: string
       required:
         - is_falling_behind
         - has_pending_review
+        - pfp_url
         - student_id
+        - user_id
         - name
+        - pfp_key
         - graduation_year
         - pending_review_count
         - open_task_count
@@ -2732,6 +2766,11 @@ components:
           type:
             - string
             - "null"
+        pfp_url:
+          description: Presigned, time-limited URL for the student's profile picture, null when they have none
+          type:
+            - string
+            - "null"
         review_balance:
           format: int64
           type: integer
@@ -2754,6 +2793,7 @@ components:
         - review_balance
         - counselor_id
         - campus_setting
+        - pfp_url
       type: object
     TodoItem:
       additionalProperties: false

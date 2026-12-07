@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"inspirate-consulting/internal/auth"
+	storage "inspirate-consulting/internal/data"
 	"inspirate-consulting/internal/models"
 )
 
@@ -29,5 +30,12 @@ func (h *Handler) ListChatContacts(ctx context.Context, input *models.ListChatCo
 		params.StudentID = &studentID
 	}
 
-	return h.ChatMessageRepository.ListChatContacts(ctx, params)
+	contacts, err := h.ChatMessageRepository.ListChatContacts(ctx, params)
+	if err != nil {
+		return nil, err
+	}
+	for i := range contacts {
+		contacts[i].PfpURL = storage.PfpURL(ctx, h.PfpRepository, contacts[i].PfpKey)
+	}
+	return contacts, nil
 }

@@ -59,7 +59,7 @@ func TestHandler_AssignCounselor(t *testing.T) {
 		mockRepo.On("AssignCounselor", ctx, studentUserID, &counselorID).Return(updated, nil)
 
 		// The authorizer would deny, so success proves no access check ran.
-		handler := NewHandler(nil, mockRepo, denyingAuthorizer())
+		handler := NewHandler(nil, mockRepo, denyingAuthorizer(), nil)
 		res, err := handler.AssignCounselor(ctx, assignInput(studentUserID, &counselorID))
 
 		require.NoError(t, err)
@@ -77,7 +77,7 @@ func TestHandler_AssignCounselor(t *testing.T) {
 		mockRepo.On("AssignCounselor", ctx, studentUserID, &newID).Return(updated, nil)
 
 		// The authorizer would deny, so success proves no ownership check ran.
-		handler := NewHandler(nil, mockRepo, denyingAuthorizer())
+		handler := NewHandler(nil, mockRepo, denyingAuthorizer(), nil)
 		res, err := handler.AssignCounselor(ctx, assignInput(studentUserID, &newID))
 
 		require.NoError(t, err)
@@ -95,7 +95,7 @@ func TestHandler_AssignCounselor(t *testing.T) {
 		expectStudentLookup(mockRepo, ctx, studentUserID, studentID)
 		mockRepo.On("AssignCounselor", ctx, studentUserID, (*uuid.UUID)(nil)).Return(updated, nil)
 
-		handler := NewHandler(nil, mockRepo, denyingAuthorizer())
+		handler := NewHandler(nil, mockRepo, denyingAuthorizer(), nil)
 		res, err := handler.AssignCounselor(ctx, assignInput(studentUserID, nil))
 
 		require.NoError(t, err)
@@ -111,7 +111,7 @@ func TestHandler_AssignCounselor(t *testing.T) {
 		mockRepo.On("GetStudentIDByUserID", ctx, studentUserID).
 			Return(uuid.Nil, errs.NotFound("student", "user_id", studentUserID))
 
-		handler := NewHandler(nil, mockRepo, nil)
+		handler := NewHandler(nil, mockRepo, nil, nil)
 		res, err := handler.AssignCounselor(ctx, assignInput(studentUserID, &counselorID))
 
 		assert.Nil(t, res)
@@ -127,7 +127,7 @@ func TestHandler_AssignCounselor(t *testing.T) {
 		mockRepo.On("GetStudentIDByUserID", ctx, studentUserID).
 			Return(uuid.Nil, errs.NotFound("student", "user_id", studentUserID))
 
-		handler := NewHandler(nil, mockRepo, nil)
+		handler := NewHandler(nil, mockRepo, nil, nil)
 		res, err := handler.AssignCounselor(ctx, assignInput(studentUserID, nil))
 
 		assert.Nil(t, res)
@@ -144,7 +144,7 @@ func TestHandler_AssignCounselor(t *testing.T) {
 		mockRepo.On("AssignCounselor", ctx, studentUserID, &counselorID).
 			Return(nil, errs.NotFound("counselor", "id", counselorID))
 
-		handler := NewHandler(nil, mockRepo, nil)
+		handler := NewHandler(nil, mockRepo, nil, nil)
 		res, err := handler.AssignCounselor(ctx, assignInput(studentUserID, &counselorID))
 
 		assert.Nil(t, res)
@@ -161,7 +161,7 @@ func TestHandler_AssignCounselor(t *testing.T) {
 		mockRepo.On("GetStudentIDByUserID", ctx, counselorUserID).
 			Return(uuid.Nil, errs.NotFound("student", "user_id", counselorUserID))
 
-		handler := NewHandler(nil, mockRepo, nil)
+		handler := NewHandler(nil, mockRepo, nil, nil)
 		res, err := handler.AssignCounselor(ctx, assignInput(counselorUserID, &counselorID))
 
 		assert.Nil(t, res)

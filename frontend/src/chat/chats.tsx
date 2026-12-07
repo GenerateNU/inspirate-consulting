@@ -48,9 +48,14 @@ export default function Chats() {
     void navigate(`/chats/${mostRecentId}`, { replace: true });
   }, [userId, mostRecentId, navigate]);
 
-  // A brand-new conversation isn't in the chat list yet: use the name passed
+  // A brand-new conversation isn't in the chat list yet: use the contact passed
   // by the new-chat search, or look it up when the URL was opened directly.
-  const pickedName = (useLocation().state as { name?: string } | null)?.name;
+  const picked = useLocation().state as {
+    name?: string;
+    pfpKey?: string | null;
+    pfpUrl?: string | null;
+  } | null;
+  const pickedName = picked?.name;
   const userQuery = useFetchUser(userId ?? "", {
     query: {
       enabled:
@@ -65,6 +70,11 @@ export default function Chats() {
     selected?.other_user_name ?? pickedName ?? userQuery.data?.name ?? "";
   const nameLoading =
     !otherUserName && (chatsQuery.isLoading || userQuery.isLoading);
+  const otherUserPfp = selected
+    ? { key: selected.other_user_pfp_key, url: selected.other_user_pfp_url }
+    : pickedName
+      ? { key: picked?.pfpKey, url: picked?.pfpUrl }
+      : { key: userQuery.data?.pfp_key, url: userQuery.data?.pfp_url };
 
   if (isAssistant && !showAssistant) return <Navigate to="/chats" replace />;
 
@@ -104,6 +114,8 @@ export default function Chats() {
             currentUserId={currentUserId}
             otherUserId={userId}
             otherUserName={otherUserName}
+            otherUserPfpKey={otherUserPfp.key}
+            otherUserPfpUrl={otherUserPfp.url}
             nameLoading={nameLoading}
             live={live}
             otherUserTyping={typingUserIds.has(userId)}

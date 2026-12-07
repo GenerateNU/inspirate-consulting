@@ -33,8 +33,20 @@ export interface CounselorStudent {
   open_task_count: number;
   /** Number of the student's essay reviews that are still open */
   pending_review_count: number;
+  /**
+     * The student's profile picture S3 key, null when they have none
+     * @nullable
+     */
+  pfp_key: string | null;
+  /**
+     * Presigned, time-limited URL for the student's profile picture, null when they have none
+     * @nullable
+     */
+  pfp_url: string | null;
   /** The student's unique ID */
   student_id: string;
   /** Number of messages from the student that the counselor hasn't read */
   unread_message_count: number;
+  /** The student's user ID */
+  user_id: string;
 }

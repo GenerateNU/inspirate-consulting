@@ -51,7 +51,11 @@ export default function NewChatSearch({
   const pick = (contact: ChatContact) => {
     onClose();
     void navigate(`/chats/${contact.user_id}`, {
-      state: { name: contact.name },
+      state: {
+        name: contact.name,
+        pfpKey: contact.pfp_key,
+        pfpUrl: contact.pfp_url,
+      },
     });
   };
 
@@ -179,6 +183,7 @@ export default function NewChatSearch({
                   name={contact.name}
                   userId={contact.user_id}
                   pfpKey={contact.pfp_key}
+                  src={contact.pfp_url}
                   className="size-9"
                   fallbackClassName="bg-mist text-xs text-neutral-600"
                 />

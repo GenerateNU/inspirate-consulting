@@ -58,7 +58,7 @@ func TestHandler_ListCounselors(t *testing.T) {
 		mockRepo := mocks.NewCounselorRepository(t)
 		mockRepo.On("ListCounselors", ctx, nameIs(""), noCursor(), 6, nameSearchThreshold).Return(rows, nil)
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		page, err := handler.ListCounselors(ctx, &models.FetchCounselorsInput{Limit: 5})
 
 		require.NoError(t, err)
@@ -78,7 +78,7 @@ func TestHandler_ListCounselors(t *testing.T) {
 		mockRepo := mocks.NewCounselorRepository(t)
 		mockRepo.On("ListCounselors", ctx, nameIs(""), noCursor(), 3, nameSearchThreshold).Return(rows, nil)
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		page, err := handler.ListCounselors(ctx, &models.FetchCounselorsInput{Limit: 2})
 
 		require.NoError(t, err)
@@ -94,7 +94,7 @@ func TestHandler_ListCounselors(t *testing.T) {
 		mockRepo := mocks.NewCounselorRepository(t)
 		mockRepo.On("ListCounselors", ctx, nameIs("pat"), noCursor(), 6, nameSearchThreshold).Return(rows, nil)
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		page, err := handler.ListCounselors(ctx, &models.FetchCounselorsInput{Name: "pat", Limit: 5})
 
 		require.NoError(t, err)
@@ -112,7 +112,7 @@ func TestHandler_ListCounselors(t *testing.T) {
 		mockRepo.On("ListCounselors", ctx, nameIs(""), noCursor(), 3, nameSearchThreshold).Return(first, nil).Once()
 		mockRepo.On("ListCounselors", ctx, nameIs(""), cursorAt("James Okafor", first[1].ID), 3, nameSearchThreshold).Return(second, nil).Once()
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 
 		page1, err := handler.ListCounselors(ctx, &models.FetchCounselorsInput{Limit: 2})
 		require.NoError(t, err)
@@ -132,7 +132,7 @@ func TestHandler_ListCounselors(t *testing.T) {
 		mockRepo := mocks.NewCounselorRepository(t)
 		mockRepo.On("ListCounselors", ctx, nameIs(""), noCursor(), 6, nameSearchThreshold).Return(rows, nil)
 
-		handler := NewHandler(mockRepo)
+		handler := NewHandler(mockRepo, nil)
 		page, err := handler.ListCounselors(ctx, &models.FetchCounselorsInput{Limit: 5})
 
 		require.NoError(t, err)

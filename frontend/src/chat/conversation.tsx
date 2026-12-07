@@ -35,6 +35,8 @@ interface ConversationProps {
   currentUserId: string | null;
   otherUserId: string;
   otherUserName: string;
+  otherUserPfpKey?: string | null;
+  otherUserPfpUrl?: string | null;
   nameLoading: boolean;
   live: boolean;
   otherUserTyping: boolean;
@@ -44,6 +46,8 @@ export default function Conversation({
   currentUserId,
   otherUserId,
   otherUserName,
+  otherUserPfpKey,
+  otherUserPfpUrl,
   nameLoading,
   live,
   otherUserTyping,
@@ -157,6 +161,9 @@ export default function Conversation({
           <>
             <UserAvatar
               name={otherUserName}
+              userId={otherUserId}
+              pfpKey={otherUserPfpKey}
+              src={otherUserPfpUrl}
               className="size-12"
               fallbackClassName="bg-mist text-sm text-neutral-600"
             />
@@ -205,7 +212,10 @@ export default function Conversation({
                 <ReceivedGroup
                   key={item.key}
                   group={item.group}
+                  senderId={otherUserId}
                   senderName={otherUserName}
+                  senderPfpKey={otherUserPfpKey}
+                  senderPfpUrl={otherUserPfpUrl}
                   isFresh={isFresh}
                 />
               ),
@@ -351,11 +361,17 @@ function Bubble({
 
 function ReceivedGroup({
   group,
+  senderId,
   senderName,
+  senderPfpKey,
+  senderPfpUrl,
   isFresh,
 }: {
   group: MessageGroup;
+  senderId: string;
   senderName: string;
+  senderPfpKey?: string | null;
+  senderPfpUrl?: string | null;
   isFresh: (message: ChatMessage) => boolean;
 }) {
   const last = group.messages[group.messages.length - 1];
@@ -365,6 +381,9 @@ function ReceivedGroup({
       <div className="flex items-end gap-3">
         <UserAvatar
           name={senderName}
+          userId={senderId}
+          pfpKey={senderPfpKey}
+          src={senderPfpUrl}
           className="size-10"
           fallbackClassName="bg-mist text-xs text-neutral-600"
         />

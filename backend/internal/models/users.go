@@ -134,6 +134,7 @@ type StudentListItem struct {
 	ReviewBalance  int        `json:"review_balance"`
 	CounselorID    *uuid.UUID `json:"counselor_id"`
 	CampusSetting  *string    `json:"campus_setting"`
+	PfpURL         *string    `json:"pfp_url" db:"-" doc:"Presigned, time-limited URL for the student's profile picture, null when they have none"`
 }
 
 type FetchStudentsBody struct {
@@ -157,6 +158,7 @@ type CounselorListItem struct {
 	UserID uuid.UUID `json:"user_id"`
 	Name   string    `json:"name"`
 	PfpKey *string   `json:"pfp_key"`
+	PfpURL *string   `json:"pfp_url" db:"-" doc:"Presigned, time-limited URL for the counselor's profile picture, null when they have none"`
 }
 
 type FetchCounselorsBody struct {

@@ -30,9 +30,30 @@ func TestHandler_ListChats(t *testing.T) {
 		mockRepo := mocks.NewChatMessageRepository(t)
 		mockRepo.On("ListChats", ctx, userID).Return(expected, nil)
 
-		res, err := NewHandler(mockRepo, realtime.NewHub()).ListChats(ctx)
+		res, err := NewHandler(mockRepo, nil, realtime.NewHub()).ListChats(ctx)
 
 		require.NoError(t, err)
 		assert.Equal(t, expected, res)
+	})
+
+	t.Run("adds a picture URL for users with a picture", func(t *testing.T) {
+		t.Parallel()
+
+		key := "pfps/alice/a.jpg"
+		mockRepo := mocks.NewChatMessageRepository(t)
+		mockRepo.On("ListChats", ctx, userID).Return([]models.ChatSummary{
+			{OtherUserID: uuid.New(), OtherUserName: "Alice", OtherUserPfpKey: &key},
+			{OtherUserID: uuid.New(), OtherUserName: "Bob"},
+		}, nil)
+		pfpRepo := mocks.NewPfpRepository(t)
+		pfpRepo.On("GetDownloadURL", ctx, key).Return("https://bucket/a.jpg", nil)
+
+		res, err := NewHandler(mockRepo, pfpRepo, realtime.NewHub()).ListChats(ctx)
+
+		require.NoError(t, err)
+		require.Len(t, res, 2)
+		require.NotNil(t, res[0].OtherUserPfpURL)
+		assert.Equal(t, "https://bucket/a.jpg", *res[0].OtherUserPfpURL)
+		assert.Nil(t, res[1].OtherUserPfpURL)
 	})
 }
