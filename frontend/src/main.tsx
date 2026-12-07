@@ -25,7 +25,6 @@ import CounselorMediaList from "./media/counselor/media-list";
 import CounselorMediaDetails from "./media/counselor/media-details";
 import CounselorAddMedia from "./media/counselor/add-media";
 import UpdateNotificationPreferences from "./notifications/update-notification-preferences";
-import CreateUser from "./user/create-user";
 import LogOut from "./logout/logout";
 import LogIn from "./login/login";
 import ForgotPassword from "./login/forgot-password";
@@ -153,7 +152,6 @@ createRoot(document.getElementById("root")!).render(
                   path="/update-notification-preferences"
                   element={<UpdateNotificationPreferences />}
                 />
-                <Route path="/create-account" element={<CreateUser />} />
                 <Route path="/logout" element={<LogOut />} />
                 <Route path="/student-tasks" element={<StudentTaskList />} />
                 <Route path="/students/:id" element={<StudentProfile />} />
