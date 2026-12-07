@@ -77,13 +77,7 @@ const counselorLinks: NavItemConfig[] = [
   },
   { to: "/counselor-media-list", label: "Modules", icon: SquarePlay },
   { to: "/chats", label: "Messages", icon: MessageCircle },
-  {
-    to: "/search",
-    label: "Manage Students",
-    icon: UserCog,
-    // Send Invite on this page opens the create-account form
-    alsoActiveOn: ["/create-account"],
-  },
+  { to: "/search", label: "Manage Students", icon: UserCog },
 ];
 
 function ProfileIcon({
