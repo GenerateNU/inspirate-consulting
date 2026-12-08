@@ -143,7 +143,7 @@ export function useMyCollegeList() {
     setSortKey,
 
     // add school modal
-  addSchool,
+    addSchool,
 
     // remove confirmation
     pendingRemoval,

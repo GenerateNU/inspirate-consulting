@@ -86,8 +86,7 @@ export default function AddSchoolModal({
 
   const selectionFor = (id: number) => selections[id] ?? emptySelection;
   const select = (id: number, change: Partial<Selection>) => {
-
-      setShakingId(null);
+    setShakingId(null);
     setSelections((prev) => {
       const next = { ...(prev[id] ?? emptySelection), ...change };
       if (next.cycle == null) next.category = null;
