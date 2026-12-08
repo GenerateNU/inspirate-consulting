@@ -43,10 +43,4 @@ export interface CreateUserInputBody {
   role: CreateUserInputBodyRole;
   /** interest of the student */
   student_interest?: string;
-  /**
-     * weighted gpa of the student (0 to 5); optional, the student can add it later
-     * @minimum 0
-     * @maximum 5
-     */
-  weighted_gpa?: number;
 }

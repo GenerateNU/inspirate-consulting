@@ -27,6 +27,4 @@ export interface StudentListItem {
   pfp_url: string | null;
   review_balance: number;
   user_id: string;
-  /** @nullable */
-  weighted_gpa: number | null;
 }
