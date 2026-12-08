@@ -160,6 +160,13 @@ jobs:
         working-directory: frontend
         env:
           API_PROXY_TARGET: ${{ vars.API_PROXY_TARGET }}
+          # Vite inlines VITE_* at build time, and production is built HERE,
+          # not by Netlify (the deploy below uses --no-build). Netlify's own
+          # environment variables therefore reach deploy previews only, so
+          # every VITE_* the app reads has to be passed here as well.
+          VITE_SUPPORT_EMAIL: ${{ vars.VITE_SUPPORT_EMAIL }}
+          VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
+          VITE_AGENT_ENABLED: ${{ vars.VITE_AGENT_ENABLED }}
         run: |
           set -euo pipefail
           bun install --frozen-lockfile
