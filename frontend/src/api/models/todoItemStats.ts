@@ -11,12 +11,16 @@ export interface TodoItemStats {
   readonly $schema?: string;
   /** To-do items already completed */
   completed_count: number;
+  /** To-do items with a deadline in the current Monday-to-Sunday week (UTC) that are already completed */
+  completed_this_week_count: number;
   /** To-do items, completed or not, with a deadline in the current Monday-to-Sunday week (UTC) */
   due_this_week_count: number;
   /** To-do items not yet completed */
   incomplete_count: number;
   /** Share of to-do items completed, from 0 to 100; 0 when the student has none */
   percent_completed: number;
+  /** Share of the to-do items due this week that are completed, from 0 to 100; 0 when none are due this week */
+  percent_completed_this_week: number;
   /** Every to-do item the student has */
   total_count: number;
 }

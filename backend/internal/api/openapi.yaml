@@ -2918,6 +2918,12 @@ components:
             - 6
           format: int64
           type: integer
+        completed_this_week_count:
+          description: To-do items with a deadline in the current Monday-to-Sunday week (UTC) that are already completed
+          examples:
+            - 2
+          format: int64
+          type: integer
         due_this_week_count:
           description: To-do items, completed or not, with a deadline in the current Monday-to-Sunday week (UTC)
           examples:
@@ -2936,6 +2942,12 @@ components:
             - 60
           format: double
           type: number
+        percent_completed_this_week:
+          description: Share of the to-do items due this week that are completed, from 0 to 100; 0 when none are due this week
+          examples:
+            - 66.7
+          format: double
+          type: number
         total_count:
           description: Every to-do item the student has
           examples:
@@ -2948,6 +2960,8 @@ components:
         - completed_count
         - due_this_week_count
         - percent_completed
+        - completed_this_week_count
+        - percent_completed_this_week
       type: object
     UpdateChatMessageReadInputBody:
       additionalProperties: false

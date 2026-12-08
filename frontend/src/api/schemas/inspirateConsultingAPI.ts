@@ -2156,9 +2156,11 @@ export const GetTodoItemStatsQueryParams = /*#__PURE__*/ zod.object({
 export const GetTodoItemStatsResponse = /*#__PURE__*/ zod.object({
   "$schema": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.url()).check(/*#__PURE__*/ zod.describe('A URL to the JSON Schema for this object.')),
   "completed_count": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('To-do items already completed')),
+  "completed_this_week_count": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('To-do items with a deadline in the current Monday-to-Sunday week (UTC) that are already completed')),
   "due_this_week_count": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('To-do items, completed or not, with a deadline in the current Monday-to-Sunday week (UTC)')),
   "incomplete_count": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('To-do items not yet completed')),
   "percent_completed": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Share of to-do items completed, from 0 to 100; 0 when the student has none')),
+  "percent_completed_this_week": /*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.describe('Share of the to-do items due this week that are completed, from 0 to 100; 0 when none are due this week')),
   "total_count": /*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.describe('Every to-do item the student has'))
 })
 
