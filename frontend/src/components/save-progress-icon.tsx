@@ -11,8 +11,7 @@ const SPIN_DEG_PER_MS = 0.42;
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// A ring that spins while saving, closes on success and draws a check inside,
-// then calls onSavedShown once the check has finished. Strokes use currentColor.
+// A ring that spins while saving, closes on success and draws a check inside
 export function SaveProgressIcon({
   state,
   onSavedShown,

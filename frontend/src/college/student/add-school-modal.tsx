@@ -41,7 +41,6 @@ import {
 } from "@/components/save-progress-icon";
 import { useMyCounselorChat } from "../../chat/use-my-counselor-chat";
 
-// what the student has picked on one search result
 interface Selection {
   cycle: ApplicationType | null;
   category: Category | null;
@@ -54,7 +53,6 @@ const emptySelection: Selection = {
   interest: null,
 };
 
-// a school can be added once it has a cycle and a classification; interest is optional
 const isComplete = (selection: Selection) =>
   selection.cycle != null && selection.category != null;
 
@@ -62,14 +60,10 @@ interface AddSchoolModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   addedCollegeIds: Set<number>;
-  // adds one school to the list; rejects if it fails
   onAdd: (school: NewSchool) => Promise<void>;
-  // asks to remove a school that's already on the list (the page confirms first)
   onRemove: (collegeId: number) => void;
 }
 
-// search for schools, pick the cycle -> classification -> interest for each,
-// then + adds that school to My List right away
 export default function AddSchoolModal({
   open,
   onOpenChange,
@@ -81,9 +75,7 @@ export default function AddSchoolModal({
   const navigate = useNavigate();
   const counselorChat = useMyCounselorChat({ enabled: open });
   const [selections, setSelections] = useState<Record<number, Selection>>({});
-  // the school whose unpicked required choices are shaking after + was clicked too early
   const [shakingId, setShakingId] = useState<number | null>(null);
-  // each school being added runs the + button's spinner -> check animation
   const [saveStates, setSaveStates] = useState<Record<number, SaveState>>({});
   const [addError, setAddError] = useState<{
     collegeId: number;
@@ -94,11 +86,10 @@ export default function AddSchoolModal({
 
   const selectionFor = (id: number) => selections[id] ?? emptySelection;
   const select = (id: number, change: Partial<Selection>) => {
-    // picking a choice mid-shake cuts the animation short before it can clear itself
-    setShakingId(null);
+
+      setShakingId(null);
     setSelections((prev) => {
       const next = { ...(prev[id] ?? emptySelection), ...change };
-      // un-picking an earlier step clears the steps after it, which also unmarks the school
       if (next.cycle == null) next.category = null;
       if (next.category == null) next.interest = null;
       return { ...prev, [id]: next };
@@ -133,7 +124,6 @@ export default function AddSchoolModal({
         category: selection.category!,
         interest: selection.interest,
       });
-      // the check finishes drawing before the row switches to its added state
       setSaveState(college.id, "saved");
     } catch (error) {
       setSaveState(college.id, "idle");
@@ -141,7 +131,6 @@ export default function AddSchoolModal({
     }
   };
 
-  // once the check has shown, the row turns into its added state
   const finishAdding = (id: number) => {
     setSaveState(id, "idle");
     setSelections((prev) => {
@@ -154,10 +143,11 @@ export default function AddSchoolModal({
   const renderResult = (college: GlobalCollege) => {
     const selection = selectionFor(college.id);
     const { cycle, category, interest } = selection;
+
     const offered = college.cycles ?? [];
     const saveState = saveStates[college.id] ?? "idle";
     const busy = saveState !== "idle";
-    // stays on the + button until its check animation is done
+
     const added = addedCollegeIds.has(college.id) && !busy;
     const complete = isComplete(selection);
     const shaking = shakingId === college.id;
@@ -253,14 +243,10 @@ export default function AddSchoolModal({
           ) : (
             <Tooltip>
               <TooltipTrigger asChild>
-                {/* disabled buttons don't fire hover events in most browsers,
-                  so the span (not the button) is the actual tooltip trigger;
-                  pointer-events-none while adding lets hover pass through to it */}
                 <span className="inline-flex shrink-0">
                   <button
                     type="button"
                     data-slot="icon-button"
-                    // still clickable while incomplete, so a click can point at what's missing
                     aria-disabled={!complete}
                     aria-label={
                       busy
@@ -349,7 +335,6 @@ export default function AddSchoolModal({
     <Dialog open={open} onOpenChange={close}>
       <DialogContent
         showCloseButton={false}
-        // start in the search box instead of on the close button
         onOpenAutoFocus={(e) => {
           e.preventDefault();
           searchRef.current?.focus();
@@ -419,7 +404,6 @@ export default function AddSchoolModal({
             <ErrorMessage
               error={addError.error}
               prefix={
-                // the school was created but setting its interest failed
                 addedCollegeIds.has(addError.collegeId)
                   ? `Added ${addError.name}, but couldn't save its interest`
                   : `Couldn't add ${addError.name}`

@@ -33,17 +33,13 @@ export interface NewSchool {
 // the page only renders what this returns
 export function useMyCollegeList() {
   const [sortKey, setSortKey] = useState<SortKey>("deadline");
-  // the application waiting on the remove confirmation
   const [pendingRemoval, setPendingRemoval] =
     useState<PersonalCollegeApplication | null>(null);
 
-  // only students have a list; a counselor calling this without student_id gets a 400
   const { role, studentID } = useAuthContext();
   const isStudent = role === "student";
   const queryClient = useQueryClient();
 
-  // the essays that go with the school waiting on the remove confirmation,
-  // so the confirmation can say they'll be removed too
   const pendingRemovalEssays = useGetEssaysFromStudent(
     studentID ?? "",
     { college_id: pendingRemoval?.global_college_id },
@@ -83,10 +79,6 @@ export function useMyCollegeList() {
 
   const sorted = sortApplications(applications, sortKey, collegeById);
 
-  // adds one school picked in the Add School modal. Create doesn't take
-  // interest, so a picked interest is set with a follow-up update.
-  // Throws if anything fails; the list is refetched either way, so a school
-  // whose create worked but interest didn't still shows as added.
   const addSchool = async (school: NewSchool) => {
     try {
       const created = await createApplication.mutateAsync({
@@ -121,7 +113,6 @@ export function useMyCollegeList() {
         onSuccess: async () => {
           await refetch();
           setPendingRemoval(null);
-          // the school's essays were removed with it
           if (studentID) {
             void queryClient.invalidateQueries({
               queryKey: getGetEssaysFromStudentQueryKey(studentID),
@@ -152,7 +143,7 @@ export function useMyCollegeList() {
     setSortKey,
 
     // add school modal
-    addSchool,
+  addSchool,
 
     // remove confirmation
     pendingRemoval,

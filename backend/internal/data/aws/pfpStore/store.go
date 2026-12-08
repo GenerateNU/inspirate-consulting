@@ -16,8 +16,6 @@ import (
 
 // every profile picture lives under pfps/{userID}/
 const pfpPrefix = "pfps/"
-
-// 5 MiB, kept in sync with the maximum on PresignPfpUploadRequestBody
 const maxPfpBytes = 5 << 20
 
 // allowed image types and the file extension each one is stored with
@@ -37,11 +35,7 @@ func NewPfpRepository(s3 *s3client.Client) *PfpRepository {
 	return &PfpRepository{s3: s3, now: time.Now, urls: downloadURLCache{urls: map[string]cachedURL{}}}
 }
 
-// A presigned download URL is reused until it has only this long left, so
-// every URL handed out stays valid for at least this long.
 const downloadURLMinRemaining = 15 * time.Minute
-
-// how long one presigned download URL is handed out for
 const downloadURLReuse = s3client.DownloadURLExpiry - downloadURLMinRemaining
 
 type cachedURL struct {
@@ -95,7 +89,6 @@ func userPrefix(userID uuid.UUID) string {
 	return fmt.Sprintf("%s%s/", pfpPrefix, userID)
 }
 
-// only keys this store generates match, so no "..", extra "/", or other user's segment gets through
 func isUserPfpKey(userID uuid.UUID, key string) bool {
 	name, ok := strings.CutPrefix(key, userPrefix(userID))
 	if !ok {

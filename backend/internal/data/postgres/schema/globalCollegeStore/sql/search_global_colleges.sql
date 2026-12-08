@@ -1,6 +1,3 @@
--- $1 query, $2 word similarity threshold, $3 limit
--- A name or location matches when it contains the query (so "Har" finds Harvard)
--- or when part of it is close to the query (so typos like "Harvrd" still match).
 SELECT id, created_at, updated_at, school_name, school_location
 FROM public.global_colleges
 WHERE strpos(lower(school_name), lower($1)) > 0
