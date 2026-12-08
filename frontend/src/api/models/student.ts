@@ -37,4 +37,6 @@ export interface Student {
   /** @nullable */
   student_interest: string | null;
   user_id: string;
+  /** @nullable */
+  weighted_gpa: number | null;
 }

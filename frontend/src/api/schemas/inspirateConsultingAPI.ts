@@ -1658,7 +1658,8 @@ export const AssignCounselorResponse = /*#__PURE__*/ zod.object({
   "review_balance": /*#__PURE__*/ zod.int(),
   "standardized_test_score": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "student_interest": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "user_id": /*#__PURE__*/ zod.string()
+  "user_id": /*#__PURE__*/ zod.string(),
+  "weighted_gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number())
 })
 
 
@@ -1693,7 +1694,8 @@ export const FetchStudentsResponse = /*#__PURE__*/ zod.object({
   "pfp_key": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "pfp_url": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Presigned, time-limited URL for the student\'s profile picture, null when they have none')),
   "review_balance": /*#__PURE__*/ zod.int(),
-  "user_id": /*#__PURE__*/ zod.string()
+  "user_id": /*#__PURE__*/ zod.string(),
+  "weighted_gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number())
 })))
 })
 
@@ -1721,7 +1723,8 @@ export const GetStudentResponse = /*#__PURE__*/ zod.object({
   "review_balance": /*#__PURE__*/ zod.int(),
   "standardized_test_score": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "student_interest": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "user_id": /*#__PURE__*/ zod.string()
+  "user_id": /*#__PURE__*/ zod.string(),
+  "weighted_gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number())
 })
 
 
@@ -1740,6 +1743,9 @@ export const updateStudentBodyGpaMax = 4;
 export const updateStudentBodyGraduationYearMin = 2000;
 export const updateStudentBodyGraduationYearMax = 2100;
 
+export const updateStudentBodyWeightedGpaMin = 0;
+export const updateStudentBodyWeightedGpaMax = 5;
+
 
 
 export const UpdateStudentBody = /*#__PURE__*/ zod.object({
@@ -1752,7 +1758,8 @@ export const UpdateStudentBody = /*#__PURE__*/ zod.object({
   "intended_minor": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Intended minor of the student')),
   "organization": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Organization of the student')),
   "standardized_test_score": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('SAT or ACT score of the student')),
-  "student_interest": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Interest of the student'))
+  "student_interest": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Interest of the student')),
+  "weighted_gpa": /*#__PURE__*/ zod.nullish(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(updateStudentBodyWeightedGpaMin)).check(/*#__PURE__*/ zod.lte(updateStudentBodyWeightedGpaMax))).check(/*#__PURE__*/ zod.describe('Weighted GPA of the student (0 to 5); send null to clear'))
 })
 
 export const UpdateStudentResponse = /*#__PURE__*/ zod.object({
@@ -1771,7 +1778,8 @@ export const UpdateStudentResponse = /*#__PURE__*/ zod.object({
   "review_balance": /*#__PURE__*/ zod.int(),
   "standardized_test_score": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "student_interest": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "user_id": /*#__PURE__*/ zod.string()
+  "user_id": /*#__PURE__*/ zod.string(),
+  "weighted_gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number())
 })
 
 
@@ -1806,7 +1814,8 @@ export const SetStudentReviewBalanceResponse = /*#__PURE__*/ zod.object({
   "review_balance": /*#__PURE__*/ zod.int(),
   "standardized_test_score": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "student_interest": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "user_id": /*#__PURE__*/ zod.string()
+  "user_id": /*#__PURE__*/ zod.string(),
+  "weighted_gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number())
 })
 
 
@@ -1840,7 +1849,8 @@ export const GrantStudentReviewBalanceResponse = /*#__PURE__*/ zod.object({
   "review_balance": /*#__PURE__*/ zod.int(),
   "standardized_test_score": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
   "student_interest": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.string()),
-  "user_id": /*#__PURE__*/ zod.string()
+  "user_id": /*#__PURE__*/ zod.string(),
+  "weighted_gpa": /*#__PURE__*/ zod.nullable(/*#__PURE__*/ zod.number())
 })
 
 
@@ -2365,6 +2375,9 @@ export const createUserBodyGraduationYearMax = 2100;
 
 export const createUserBodyNameMax = 200;
 
+export const createUserBodyWeightedGpaMin = 0;
+export const createUserBodyWeightedGpaMax = 5;
+
 
 
 export const CreateUserBody = /*#__PURE__*/ zod.object({
@@ -2376,7 +2389,8 @@ export const CreateUserBody = /*#__PURE__*/ zod.object({
   "name": /*#__PURE__*/ zod.string().check(/*#__PURE__*/ zod.minLength(1)).check(/*#__PURE__*/ zod.maxLength(createUserBodyNameMax)).check(/*#__PURE__*/ zod.describe('Name of the user')),
   "organization": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('organization of the student')),
   "role": /*#__PURE__*/ zod.enum(['student', 'counselor']).check(/*#__PURE__*/ zod.describe('the type of user the counselor would like to create')),
-  "student_interest": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('interest of the student'))
+  "student_interest": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('interest of the student')),
+  "weighted_gpa": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.number().check(/*#__PURE__*/ zod.gte(createUserBodyWeightedGpaMin)).check(/*#__PURE__*/ zod.lte(createUserBodyWeightedGpaMax))).check(/*#__PURE__*/ zod.describe('weighted gpa of the student (0 to 5); optional, the student can add it later'))
 })
 
 export const CreateUserResponse = /*#__PURE__*/ zod.object({

@@ -1097,6 +1097,12 @@ components:
         student_interest:
           description: interest of the student
           type: string
+        weighted_gpa:
+          description: weighted gpa of the student (0 to 5); optional, the student can add it later
+          format: double
+          maximum: 5
+          minimum: 0
+          type: number
       required:
         - name
         - email
@@ -2707,6 +2713,11 @@ components:
             - "null"
         user_id:
           type: string
+        weighted_gpa:
+          format: double
+          type:
+            - number
+            - "null"
       required:
         - id
         - user_id
@@ -2714,6 +2725,7 @@ components:
         - student_interest
         - organization
         - gpa
+        - weighted_gpa
         - review_balance
         - counselor_id
         - high_school
@@ -2764,6 +2776,11 @@ components:
           type: integer
         user_id:
           type: string
+        weighted_gpa:
+          format: double
+          type:
+            - number
+            - "null"
       required:
         - id
         - user_id
@@ -2772,6 +2789,7 @@ components:
         - graduation_year
         - organization
         - gpa
+        - weighted_gpa
         - review_balance
         - counselor_id
         - campus_setting
@@ -3389,6 +3407,14 @@ components:
         student_interest:
           description: Interest of the student
           type: string
+        weighted_gpa:
+          description: Weighted GPA of the student (0 to 5); send null to clear
+          format: double
+          maximum: 5
+          minimum: 0
+          type:
+            - number
+            - "null"
       type: object
     UpdateTodoAssignmentBody:
       additionalProperties: false
