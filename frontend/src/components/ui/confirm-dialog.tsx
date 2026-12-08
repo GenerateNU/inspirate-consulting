@@ -3,7 +3,6 @@ import { AlertDialog } from "radix-ui";
 import { XIcon } from "lucide-react";
 import { cn } from "cn";
 import { ErrorMessage } from "@/components/ui/error-message";
-import { Spinner } from "@/components/ui/spinner";
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -126,7 +125,6 @@ function ConfirmDialog({
                   : "bg-[#19664c] hover:bg-[#19664c]/90",
               )}
             >
-              {pending && <Spinner />}
               {confirmLabel}
             </button>
           </div>

@@ -20,6 +20,22 @@
   --font-host-grotesk: "Host Grotesk", sans-serif;
 
   --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
+  /* a quick left-right shake, for pointing at a choice that still needs picking */
+  --animate-shake: shake 0.4s ease-in-out;
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20%,
+    60% {
+      transform: translateX(-6px);
+    }
+    40%,
+    80% {
+      transform: translateX(6px);
+    }
+  }
   @keyframes typing-dot {
     0%,
     60%,

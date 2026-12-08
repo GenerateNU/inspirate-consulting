@@ -72,8 +72,6 @@ export function useMyCollegeList() {
   const createApplication = useCreatePersonalCollegeApplication();
   const updateApplication = useUpdatePersonalCollegeApplication();
   const deleteApplication = useDeletePersonalCollegeApplication();
-  const [adding, setAdding] = useState(false);
-  const [addError, setAddError] = useState<unknown>(null);
 
   const applications: PersonalCollegeApplication[] = applicationsData ?? [];
   const colleges: GlobalCollege[] = collegesData ?? [];
@@ -85,44 +83,34 @@ export function useMyCollegeList() {
 
   const sorted = sortApplications(applications, sortKey, collegeById);
 
-  // saves every school picked in the Add School modal. Create doesn't take
+  // adds one school picked in the Add School modal. Create doesn't take
   // interest, so a picked interest is set with a follow-up update.
-  // returns the schools that failed so the modal can keep them selected
-  const addSchools = async (schools: NewSchool[]): Promise<NewSchool[]> => {
-    setAdding(true);
-    setAddError(null);
-    const failed: NewSchool[] = [];
-
-    for (const school of schools) {
-      try {
-        const created = await createApplication.mutateAsync({
+  // Throws if anything fails; the list is refetched either way, so a school
+  // whose create worked but interest didn't still shows as added.
+  const addSchool = async (school: NewSchool) => {
+    try {
+      const created = await createApplication.mutateAsync({
+        data: {
+          global_college_id: school.globalCollegeId,
+          application_type: school.applicationType,
+          category: school.category,
+        },
+      });
+      if (school.interest) {
+        await updateApplication.mutateAsync({
+          id: created.id,
           data: {
             global_college_id: school.globalCollegeId,
             application_type: school.applicationType,
             category: school.category,
+            interest: school.interest,
+            application_status: ApplicationStatus.not_started,
           },
         });
-        if (school.interest) {
-          await updateApplication.mutateAsync({
-            id: created.id,
-            data: {
-              global_college_id: school.globalCollegeId,
-              application_type: school.applicationType,
-              category: school.category,
-              interest: school.interest,
-              application_status: ApplicationStatus.not_started,
-            },
-          });
-        }
-      } catch (err) {
-        failed.push(school);
-        setAddError(err);
       }
+    } finally {
+      await refetch();
     }
-
-    await refetch();
-    setAdding(false);
-    return failed;
   };
 
   const confirmRemoval = () => {
@@ -164,9 +152,7 @@ export function useMyCollegeList() {
     setSortKey,
 
     // add school modal
-    addSchools,
-    adding,
-    addError,
+    addSchool,
 
     // remove confirmation
     pendingRemoval,
