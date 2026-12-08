@@ -111,6 +111,16 @@ variables**:
 | --- | --- |
 | `API_PROXY_TARGET` | `https://api.<your-domain>`, no trailing slash |
 | `VITE_SUPPORT_EMAIL` | Support address shown to users whose account has expired |
+| `VITE_CONTACT_EMAIL` | Contact address shown on the login card |
+| `VITE_AGENT_ENABLED` | `true` to enable the chat agent |
+
+> **Every `VITE_*` variable must be set in two places.** Vite inlines them at
+> build time, and the two environments build in different places: Netlify
+> builds deploy previews itself, but **production is built by GitHub Actions**
+> and deployed with `--no-build`. A value set only in Netlify therefore reaches
+> previews and is silently empty in production. Add each one to the Netlify
+> settings above *and* as a repository variable, which the release workflow
+> passes to the build.
 
 Then note the **Site ID** and create a personal access token under **User
 settings → Applications**.
@@ -136,6 +146,9 @@ These are not sensitive, and the workflows read them from `vars`.
 | `NETLIFY_SITE_ID` | From Netlify → Site configuration → General |
 | `API_PROXY_TARGET` | `https://api.inspirate.org` |
 | `PUBLIC_FRONTEND_URL` | `https://inspirate.org` |
+| `VITE_SUPPORT_EMAIL` | Mirrors the Netlify value; see the note above |
+| `VITE_CONTACT_EMAIL` | Mirrors the Netlify value; see the note above |
+| `VITE_AGENT_ENABLED` | Mirrors the Netlify value; see the note above |
 
 ### Protect production
 
