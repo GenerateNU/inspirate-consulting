@@ -53,7 +53,7 @@ import {
 import { Progress } from "@/components/ui/progress";
 import Tag, { type TagTone } from "../college/utils/components/tag";
 import { cycleDateLabel, cycleLabel, findCycle } from "../college/utils/shared";
-import { celebrateCompletion } from "./celebrate";
+import { celebrateCompletion } from "@/lib/celebrate";
 import { invalidateTaskQueries } from "@/task/invalidate-task-queries";
 import { essayDeadlineLabel } from "./essay-deadline";
 import type { PromptMap } from "./use-essay-prompts";

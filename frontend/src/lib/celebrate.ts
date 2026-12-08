@@ -22,3 +22,22 @@ export function celebrateCompletion() {
     });
   });
 }
+
+// a small burst out of the given element, for checking a task off
+export function celebrateFrom(element: Element) {
+  const rect = element.getBoundingClientRect();
+  void confetti({
+    particleCount: 40,
+    spread: 70,
+    startVelocity: 25,
+    gravity: 0.9,
+    ticks: 120,
+    scalar: 0.8,
+    origin: {
+      x: (rect.left + rect.width / 2) / window.innerWidth,
+      y: (rect.top + rect.height / 2) / window.innerHeight,
+    },
+    colors: [themeGreen()],
+    disableForReducedMotion: true,
+  });
+}
