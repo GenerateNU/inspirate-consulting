@@ -4454,6 +4454,13 @@ paths:
           schema:
             description: Search across student name, essay name, and prompt name
             type: string
+        - description: "Only essays that need review: status in_review, or a review request still open"
+          explode: false
+          in: query
+          name: needs_review
+          schema:
+            description: "Only essays that need review: status in_review, or a review request still open"
+            type: boolean
         - description: next_cursor from the previous page
           explode: false
           in: query

@@ -53,7 +53,7 @@ func TestHandler_ListEssaysForCounselor(t *testing.T) {
 		rows := essayRows("David Chen", "James Okafor", "Maria Lopez", "Priya Patel", "Sam Rivera", "Tara Singh")
 
 		mockRepo := mocks.NewCounselorRepository(t)
-		mockRepo.On("ListEssaysForCounselor", ctx, counselorID, queryIs(""), noEssayCursor(), 6, nameSearchThreshold).Return(rows, nil)
+		mockRepo.On("ListEssaysForCounselor", ctx, counselorID, queryIs(""), false, noEssayCursor(), 6, nameSearchThreshold).Return(rows, nil)
 
 		handler := NewHandler(mockRepo, nil)
 		page, err := handler.ListEssaysForCounselor(ctx, &models.ListCounselorEssaysInput{Limit: 5})
@@ -73,7 +73,7 @@ func TestHandler_ListEssaysForCounselor(t *testing.T) {
 		rows := essayRows("Priya Patel")
 
 		mockRepo := mocks.NewCounselorRepository(t)
-		mockRepo.On("ListEssaysForCounselor", ctx, counselorID, queryIs("pat"), noEssayCursor(), 6, nameSearchThreshold).Return(rows, nil)
+		mockRepo.On("ListEssaysForCounselor", ctx, counselorID, queryIs("pat"), false, noEssayCursor(), 6, nameSearchThreshold).Return(rows, nil)
 
 		handler := NewHandler(mockRepo, nil)
 		page, err := handler.ListEssaysForCounselor(ctx, &models.ListCounselorEssaysInput{Query: "pat", Limit: 5})
@@ -89,7 +89,7 @@ func TestHandler_ListEssaysForCounselor(t *testing.T) {
 		rows := essayRows("Priya Patel", "Sam Rivera")
 
 		mockRepo := mocks.NewCounselorRepository(t)
-		mockRepo.On("ListEssaysForCounselor", ctx, counselorID, queryIs(""), noEssayCursor(), 6, nameSearchThreshold).Return(rows, nil)
+		mockRepo.On("ListEssaysForCounselor", ctx, counselorID, queryIs(""), false, noEssayCursor(), 6, nameSearchThreshold).Return(rows, nil)
 
 		handler := NewHandler(mockRepo, nil)
 		page, err := handler.ListEssaysForCounselor(ctx, &models.ListCounselorEssaysInput{Limit: 5})
@@ -103,7 +103,7 @@ func TestHandler_ListEssaysForCounselor(t *testing.T) {
 		t.Parallel()
 
 		mockRepo := mocks.NewCounselorRepository(t)
-		mockRepo.On("ListEssaysForCounselor", ctx, counselorID, queryIs(""), noEssayCursor(), 6, nameSearchThreshold).
+		mockRepo.On("ListEssaysForCounselor", ctx, counselorID, queryIs(""), false, noEssayCursor(), 6, nameSearchThreshold).
 			Return(nil, errors.New("database error"))
 
 		handler := NewHandler(mockRepo, nil)

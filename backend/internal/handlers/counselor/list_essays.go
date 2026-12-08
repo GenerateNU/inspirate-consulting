@@ -26,7 +26,7 @@ func (h *Handler) ListEssaysForCounselor(ctx context.Context, input *models.List
 		after = &key
 	}
 
-	rows, err := h.CounselorRepository.ListEssaysForCounselor(ctx, counselorID, &input.Query, after, input.Limit+1, nameSearchThreshold)
+	rows, err := h.CounselorRepository.ListEssaysForCounselor(ctx, counselorID, &input.Query, input.NeedsReview, after, input.Limit+1, nameSearchThreshold)
 	if err != nil {
 		return nil, err
 	}

@@ -31,7 +31,7 @@ func (c *CounselorRepository) ListCounselors(ctx context.Context, name *string, 
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.CounselorListItem])
 }
 
-func (c *CounselorRepository) ListEssaysForCounselor(ctx context.Context, counselorID uuid.UUID, query *string, after *pagination.NameIDKey, limit int, threshold float64) ([]models.CounselorEssayListItem, error) {
+func (c *CounselorRepository) ListEssaysForCounselor(ctx context.Context, counselorID uuid.UUID, query *string, needsReview bool, after *pagination.NameIDKey, limit int, threshold float64) ([]models.CounselorEssayListItem, error) {
 	selectQuery, err := schema.ReadSQLBaseScript("list_essays_by_counselor.sql", SqlCounselorFiles)
 	if err != nil {
 		return nil, err
@@ -43,7 +43,7 @@ func (c *CounselorRepository) ListEssaysForCounselor(ctx context.Context, counse
 		cursorName, cursorID = &after.Name, &after.ID
 	}
 
-	rows, err := c.db.Query(ctx, selectQuery, counselorID, query, cursorName, cursorID, limit, threshold)
+	rows, err := c.db.Query(ctx, selectQuery, counselorID, query, cursorName, cursorID, limit, threshold, needsReview)
 	if err != nil {
 		return nil, err
 	}

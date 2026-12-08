@@ -15,6 +15,11 @@ AND ($2::text IS NULL OR $2 = ''
      OR similarity(e.name, $2) > $6
      OR similarity(e.type, $2) > $6
      OR similarity(ep.name, $2) > $6)
+-- needs review: flagged by hand, or a requested review not yet completed
+AND (NOT $7::boolean
+     OR e.status = 'in_review'
+     OR EXISTS (SELECT 1 FROM public.essay_review_transaction AS r
+                WHERE r.essay_id = e.id AND r.status = 'open'))
 AND ($3::text IS NULL OR (u.name, e.id) > ($3, $4))
 ORDER BY u.name, e.id
 LIMIT $5

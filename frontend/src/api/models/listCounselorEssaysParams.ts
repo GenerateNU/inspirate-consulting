@@ -12,6 +12,10 @@ export type ListCounselorEssaysParams = {
  */
 q?: string;
 /**
+ * Only essays that need review: status in_review, or a review request still open
+ */
+needs_review?: boolean;
+/**
  * next_cursor from the previous page
  */
 cursor?: string;

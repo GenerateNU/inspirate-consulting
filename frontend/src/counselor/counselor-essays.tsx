@@ -151,6 +151,8 @@ export default function CounselorEssays() {
   const essaysQuery = useListCounselorEssays(
     {
       q: query || undefined,
+      // filtered on the server, so essays past the first page are found too
+      needs_review: needsReviewOnly || undefined,
       cursor,
       limit: 50,
     },
@@ -158,11 +160,11 @@ export default function CounselorEssays() {
     { query: { placeholderData: cursor ? keepPreviousData : undefined } },
   );
 
-  // reset pagination whenever the search term changes
+  // reset pagination whenever the search term or filter changes
   useEffect(() => {
     setCursor(undefined);
     setRows([]);
-  }, [query]);
+  }, [query, needsReviewOnly]);
 
   useEffect(() => {
     if (!essaysQuery.data) return;
@@ -178,16 +180,12 @@ export default function CounselorEssays() {
     // run once per page actually loaded
   }, [essaysQuery.data]);
 
-  const visibleRows = needsReviewOnly
-    ? rows.filter((r) => r.status === "in_review")
-    : rows;
-
   const sections: {
     studentId: string;
     studentName: string;
     rows: CounselorEssayListItem[];
   }[] = [];
-  for (const row of visibleRows) {
+  for (const row of rows) {
     const existing = sections.find((s) => s.studentId === row.student_id);
     if (existing) {
       existing.rows.push(row);
@@ -243,7 +241,9 @@ export default function CounselorEssays() {
           <StudentSectionsSkeleton />
         ) : sections.length === 0 ? (
           <Card className="p-8 text-center text-muted-foreground">
-            No essays match this search.
+            {needsReviewOnly && !query
+              ? "No essays need review."
+              : "No essays match this search."}
           </Card>
         ) : (
           <div className="flex flex-col gap-4">

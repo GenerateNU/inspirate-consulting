@@ -139,7 +139,7 @@ type CounselorRepository interface {
 	GetCounselor(ctx context.Context, id uuid.UUID) (*models.Counselor, error)
 	UpdateCounselor(ctx context.Context, id uuid.UUID, input models.UpdateCounselorBody) (*models.Counselor, error)
 	ListCounselors(ctx context.Context, name *string, after *pagination.NameIDKey, limit int, threshold float64) ([]models.CounselorListItem, error)
-	ListEssaysForCounselor(ctx context.Context, counselorID uuid.UUID, query *string, after *pagination.NameIDKey, limit int, threshold float64) ([]models.CounselorEssayListItem, error)
+	ListEssaysForCounselor(ctx context.Context, counselorID uuid.UUID, query *string, needsReview bool, after *pagination.NameIDKey, limit int, threshold float64) ([]models.CounselorEssayListItem, error)
 }
 
 type UserRepository interface {

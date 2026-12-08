@@ -19,9 +19,10 @@ type PendingReview struct {
 
 // To represent a search+pagination request for a counselor's own students' essays.
 type ListCounselorEssaysInput struct {
-	Query  string `query:"q" required:"false" doc:"Search across student name, essay name, and prompt name"`
-	Cursor string `query:"cursor" required:"false" doc:"next_cursor from the previous page"`
-	Limit  int    `query:"limit" default:"20" minimum:"1" maximum:"50"`
+	Query       string `query:"q" required:"false" doc:"Search across student name, essay name, and prompt name"`
+	NeedsReview bool   `query:"needs_review" required:"false" doc:"Only essays that need review: status in_review, or a review request still open"`
+	Cursor      string `query:"cursor" required:"false" doc:"next_cursor from the previous page"`
+	Limit       int    `query:"limit" default:"20" minimum:"1" maximum:"50"`
 }
 
 type ListCounselorEssaysOutput struct {

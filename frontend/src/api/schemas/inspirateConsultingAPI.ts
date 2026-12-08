@@ -485,6 +485,7 @@ export const listCounselorEssaysQueryLimitMax = 50;
 
 export const ListCounselorEssaysQueryParams = /*#__PURE__*/ zod.object({
   "q": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('Search across student name, essay name, and prompt name')),
+  "needs_review": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.boolean()).check(/*#__PURE__*/ zod.describe('Only essays that need review: status in_review, or a review request still open')),
   "cursor": /*#__PURE__*/ zod.optional(/*#__PURE__*/ zod.string()).check(/*#__PURE__*/ zod.describe('next_cursor from the previous page')),
   "limit": /*#__PURE__*/ zod._default(/*#__PURE__*/ zod.int().check(/*#__PURE__*/ zod.gte(1)).check(/*#__PURE__*/ zod.lte(listCounselorEssaysQueryLimitMax)), listCounselorEssaysQueryLimitDefault)
 })

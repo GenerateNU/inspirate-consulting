@@ -127,7 +127,7 @@ func TestListEssaysForCounselor_ScopedToCounselor(t *testing.T) {
 	createTestEssayWithDetails(t, db, studentID, "My Essay", nil, models.Drafting)
 	createTestEssayWithDetails(t, db, otherStudentID, "Not Mine", nil, models.Drafting)
 
-	rows, err := repo.ListEssaysForCounselor(ctx, counselorID, nil, nil, 10, nameSearchThreshold)
+	rows, err := repo.ListEssaysForCounselor(ctx, counselorID, nil, false, nil, 10, nameSearchThreshold)
 	if err != nil {
 		t.Fatalf("ListEssaysForCounselor failed: %v", err)
 	}
@@ -155,7 +155,7 @@ func TestListEssaysForCounselor_ExcludesArchived(t *testing.T) {
 	createTestEssayWithDetails(t, db, studentID, "Active Essay", nil, models.Drafting)
 	createTestEssayWithDetails(t, db, studentID, "Archived Essay", nil, models.Archived)
 
-	rows, err := repo.ListEssaysForCounselor(ctx, counselorID, nil, nil, 10, nameSearchThreshold)
+	rows, err := repo.ListEssaysForCounselor(ctx, counselorID, nil, false, nil, 10, nameSearchThreshold)
 	if err != nil {
 		t.Fatalf("ListEssaysForCounselor failed: %v", err)
 	}
@@ -166,6 +166,62 @@ func TestListEssaysForCounselor_ExcludesArchived(t *testing.T) {
 	if rows[0].EssayName == nil || *rows[0].EssayName != "Active Essay" {
 		t.Errorf("expected Active Essay, got %v", rows[0].EssayName)
 	}
+}
+
+// Needs review means flagged in_review or a review request still open,
+// filtered in SQL so it holds across pages.
+func TestListEssaysForCounselor_NeedsReview(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	repo, db := setupTestRepo(t)
+	ctx := context.Background()
+
+	counselorID := createTestCounselor(t, db)
+	studentID := createTestStudent(t, db, counselorID, "Alice Adams", 2027)
+
+	addReview := func(essayID uuid.UUID, completed bool) {
+		t.Helper()
+		if _, err := db.Exec(ctx,
+			`INSERT INTO public.essay_review_transaction (subtotal, student_id, entry_type, essay_id, completed_at)
+			 VALUES (-1, $1, 'spend', $2, CASE WHEN $3 THEN NOW() END)`,
+			studentID, essayID, completed); err != nil {
+			t.Fatalf("failed to create review: %v", err)
+		}
+	}
+
+	createTestEssayWithDetails(t, db, studentID, "Flagged", nil, models.InReview)
+	addReview(createTestEssayWithDetails(t, db, studentID, "Requested", nil, models.Drafting), false)
+	addReview(createTestEssayWithDetails(t, db, studentID, "Reviewed", nil, models.Drafting), true)
+	createTestEssayWithDetails(t, db, studentID, "Untouched", nil, models.Drafting)
+
+	rows, err := repo.ListEssaysForCounselor(ctx, counselorID, nil, true, nil, 10, nameSearchThreshold)
+	if err != nil {
+		t.Fatalf("ListEssaysForCounselor failed: %v", err)
+	}
+	names := listedEssayNames(rows)
+	if len(names) != 2 || !containsName(names, "Flagged") || !containsName(names, "Requested") {
+		t.Errorf("expected Flagged and Requested, got %v", names)
+	}
+
+	all, err := repo.ListEssaysForCounselor(ctx, counselorID, nil, false, nil, 10, nameSearchThreshold)
+	if err != nil {
+		t.Fatalf("ListEssaysForCounselor failed: %v", err)
+	}
+	if len(all) != 4 {
+		t.Errorf("expected all 4 essays without the filter, got %d", len(all))
+	}
+}
+
+func containsName(names []string, want string) bool {
+	for _, n := range names {
+		if n == want {
+			return true
+		}
+	}
+	return false
 }
 
 func TestListEssaysForCounselor_SearchAcrossStudentEssayPromptName(t *testing.T) {
@@ -191,7 +247,7 @@ func TestListEssaysForCounselor_SearchAcrossStudentEssayPromptName(t *testing.T)
 
 	// matches by student name
 	byStudent := "Priya Pat"
-	rows, err := repo.ListEssaysForCounselor(ctx, counselorID, &byStudent, nil, 10, nameSearchThreshold)
+	rows, err := repo.ListEssaysForCounselor(ctx, counselorID, &byStudent, false, nil, 10, nameSearchThreshold)
 	if err != nil {
 		t.Fatalf("ListEssaysForCounselor (student name) failed: %v", err)
 	}
@@ -201,7 +257,7 @@ func TestListEssaysForCounselor_SearchAcrossStudentEssayPromptName(t *testing.T)
 
 	// matches by essay name
 	byEssay := "Common App"
-	rows, err = repo.ListEssaysForCounselor(ctx, counselorID, &byEssay, nil, 10, nameSearchThreshold)
+	rows, err = repo.ListEssaysForCounselor(ctx, counselorID, &byEssay, false, nil, 10, nameSearchThreshold)
 	if err != nil {
 		t.Fatalf("ListEssaysForCounselor (essay name) failed: %v", err)
 	}
@@ -211,7 +267,7 @@ func TestListEssaysForCounselor_SearchAcrossStudentEssayPromptName(t *testing.T)
 
 	// matches by prompt name
 	byPrompt := "Why Us"
-	rows, err = repo.ListEssaysForCounselor(ctx, counselorID, &byPrompt, nil, 10, nameSearchThreshold)
+	rows, err = repo.ListEssaysForCounselor(ctx, counselorID, &byPrompt, false, nil, 10, nameSearchThreshold)
 	if err != nil {
 		t.Fatalf("ListEssaysForCounselor (prompt name) failed: %v", err)
 	}
@@ -236,7 +292,7 @@ func TestListEssaysForCounselor_FallsBackToTypeWhenNameAndPromptAreNil(t *testin
 
 	createTestEssayTypeOnly(t, db, studentID, "hello", models.Completed)
 
-	rows, err := repo.ListEssaysForCounselor(ctx, counselorID, nil, nil, 10, nameSearchThreshold)
+	rows, err := repo.ListEssaysForCounselor(ctx, counselorID, nil, false, nil, 10, nameSearchThreshold)
 	if err != nil {
 		t.Fatalf("ListEssaysForCounselor failed: %v", err)
 	}
@@ -247,7 +303,7 @@ func TestListEssaysForCounselor_FallsBackToTypeWhenNameAndPromptAreNil(t *testin
 
 	// also searchable by type when there's no name or prompt to match against
 	byType := "hell"
-	rows, err = repo.ListEssaysForCounselor(ctx, counselorID, &byType, nil, 10, nameSearchThreshold)
+	rows, err = repo.ListEssaysForCounselor(ctx, counselorID, &byType, false, nil, 10, nameSearchThreshold)
 	if err != nil {
 		t.Fatalf("ListEssaysForCounselor (type search) failed: %v", err)
 	}
@@ -272,7 +328,7 @@ func TestListEssaysForCounselor_Pagination(t *testing.T) {
 		createTestEssayWithDetails(t, db, studentID, name+"'s Essay", nil, models.Drafting)
 	}
 
-	page1, err := repo.ListEssaysForCounselor(ctx, counselorID, nil, nil, 2, nameSearchThreshold)
+	page1, err := repo.ListEssaysForCounselor(ctx, counselorID, nil, false, nil, 2, nameSearchThreshold)
 	if err != nil {
 		t.Fatalf("ListEssaysForCounselor page 1 failed: %v", err)
 	}
@@ -286,7 +342,7 @@ func TestListEssaysForCounselor_Pagination(t *testing.T) {
 	last := page1[len(page1)-1]
 	cursor := &pagination.NameIDKey{Name: last.StudentName, ID: last.EssayID}
 
-	page2, err := repo.ListEssaysForCounselor(ctx, counselorID, nil, cursor, 2, nameSearchThreshold)
+	page2, err := repo.ListEssaysForCounselor(ctx, counselorID, nil, false, cursor, 2, nameSearchThreshold)
 	if err != nil {
 		t.Fatalf("ListEssaysForCounselor page 2 failed: %v", err)
 	}
@@ -331,7 +387,7 @@ func TestListEssaysForCounselor_DueDateResolution(t *testing.T) {
 	createTestEssayWithDetails(t, db, studentC, "General Essay", &generalPrompt, models.Drafting)
 	createTestEssayWithDetails(t, db, studentD, "No Prompt Essay", nil, models.Drafting)
 
-	rows, err := repo.ListEssaysForCounselor(ctx, counselorID, nil, nil, 10, nameSearchThreshold)
+	rows, err := repo.ListEssaysForCounselor(ctx, counselorID, nil, false, nil, 10, nameSearchThreshold)
 	if err != nil {
 		t.Fatalf("ListEssaysForCounselor failed: %v", err)
 	}

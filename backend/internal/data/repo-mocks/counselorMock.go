@@ -79,9 +79,9 @@ func (_m *CounselorRepository) ListCounselors(ctx context.Context, name *string,
 	return r0, r1
 }
 
-// ListEssaysForCounselor provides a mock function with given fields: ctx, counselorID, query, after, limit, threshold
-func (_m *CounselorRepository) ListEssaysForCounselor(ctx context.Context, counselorID uuid.UUID, query *string, after *pagination.NameIDKey, limit int, threshold float64) ([]models.CounselorEssayListItem, error) {
-	ret := _m.Called(ctx, counselorID, query, after, limit, threshold)
+// ListEssaysForCounselor provides a mock function with given fields: ctx, counselorID, query, needsReview, after, limit, threshold
+func (_m *CounselorRepository) ListEssaysForCounselor(ctx context.Context, counselorID uuid.UUID, query *string, needsReview bool, after *pagination.NameIDKey, limit int, threshold float64) ([]models.CounselorEssayListItem, error) {
+	ret := _m.Called(ctx, counselorID, query, needsReview, after, limit, threshold)
 
 	if len(ret) == 0 {
 		panic("no return value specified for ListEssaysForCounselor")
@@ -89,19 +89,19 @@ func (_m *CounselorRepository) ListEssaysForCounselor(ctx context.Context, couns
 
 	var r0 []models.CounselorEssayListItem
 	var r1 error
-	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID, *string, *pagination.NameIDKey, int, float64) ([]models.CounselorEssayListItem, error)); ok {
-		return rf(ctx, counselorID, query, after, limit, threshold)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID, *string, bool, *pagination.NameIDKey, int, float64) ([]models.CounselorEssayListItem, error)); ok {
+		return rf(ctx, counselorID, query, needsReview, after, limit, threshold)
 	}
-	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID, *string, *pagination.NameIDKey, int, float64) []models.CounselorEssayListItem); ok {
-		r0 = rf(ctx, counselorID, query, after, limit, threshold)
+	if rf, ok := ret.Get(0).(func(context.Context, uuid.UUID, *string, bool, *pagination.NameIDKey, int, float64) []models.CounselorEssayListItem); ok {
+		r0 = rf(ctx, counselorID, query, needsReview, after, limit, threshold)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]models.CounselorEssayListItem)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(context.Context, uuid.UUID, *string, *pagination.NameIDKey, int, float64) error); ok {
-		r1 = rf(ctx, counselorID, query, after, limit, threshold)
+	if rf, ok := ret.Get(1).(func(context.Context, uuid.UUID, *string, bool, *pagination.NameIDKey, int, float64) error); ok {
+		r1 = rf(ctx, counselorID, query, needsReview, after, limit, threshold)
 	} else {
 		r1 = ret.Error(1)
 	}
