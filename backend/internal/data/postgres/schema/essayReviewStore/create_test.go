@@ -52,6 +52,49 @@ func TestInsertSpend(t *testing.T) {
 	}
 }
 
+// Requesting a review puts the essay in Needs Review, except an archived one.
+func TestInsertSpendFlagsEssayInReview(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	t.Parallel()
+
+	repo, db := setupTestRepo(t)
+	ctx := context.Background()
+	studentID := createTestStudent(t, db, 10)
+
+	for _, tc := range []struct {
+		before string
+		after  string
+	}{
+		{before: "not_started", after: "in_review"},
+		{before: "drafting", after: "in_review"},
+		{before: "completed", after: "in_review"},
+		{before: "in_review", after: "in_review"},
+		{before: "archived", after: "archived"},
+	} {
+		essayID := createTestEssay(t, db, studentID)
+		if _, err := db.Exec(ctx,
+			`UPDATE public.essays SET status = $2::public.status WHERE id = $1`,
+			essayID, tc.before); err != nil {
+			t.Fatalf("failed to set essay status: %v", err)
+		}
+
+		if _, err := repo.InsertSpend(ctx, db, studentID, essayID, 1); err != nil {
+			t.Fatalf("InsertSpend failed: %v", err)
+		}
+
+		var status string
+		if err := db.QueryRow(ctx,
+			`SELECT status::text FROM public.essays WHERE id = $1`, essayID).Scan(&status); err != nil {
+			t.Fatalf("failed to read essay status: %v", err)
+		}
+		if status != tc.after {
+			t.Errorf("essay that was %s: expected %s after the request, got %s", tc.before, tc.after, status)
+		}
+	}
+}
+
 // A reversal negates the charge so the pair sums to zero.
 func TestInsertRefund(t *testing.T) {
 	if testing.Short() {
