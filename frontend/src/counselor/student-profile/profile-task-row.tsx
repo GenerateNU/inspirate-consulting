@@ -3,6 +3,7 @@ import { Check, Pencil, Trash2 } from "lucide-react";
 
 import type { TodoItem } from "../../api/models";
 import { Button } from "@/components/ui/button";
+import { celebrateFrom } from "@/lib/celebrate";
 import { cn } from "@/lib/utils";
 import Tag from "../../college/utils/components/tag";
 import {
@@ -68,7 +69,10 @@ export default function ProfileTaskRow({
         data-slot="task-checkbox"
         aria-checked={completed}
         aria-label={`Mark "${task.title}" as ${completed ? "not done" : "done"}`}
-        onClick={() => onToggleComplete(task)}
+        onClick={(event) => {
+          if (!completed) celebrateFrom(event.currentTarget);
+          onToggleComplete(task);
+        }}
         className={cn(
           "flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px]",
           completed

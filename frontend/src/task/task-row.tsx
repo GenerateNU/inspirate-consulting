@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 
 import type { TodoItem } from "../api/models";
+import { celebrateFrom } from "@/lib/celebrate";
 import { cn } from "@/lib/utils";
 import Tag from "../college/utils/components/tag";
 import { UNLINKED_ACCENT_CLASS_NAME, taskTypeStyle } from "./task-type-styles";
@@ -58,7 +59,10 @@ export default function TaskRow({
               data-slot="task-checkbox"
               aria-checked={completed}
               aria-label={`Mark "${task.title}" as ${completed ? "not done" : "done"}`}
-              onClick={() => onToggleComplete(task)}
+              onClick={(event) => {
+                if (!completed) celebrateFrom(event.currentTarget);
+                onToggleComplete(task);
+              }}
               className={cn(
                 "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 motion-reduce:transition-none",
                 completed
