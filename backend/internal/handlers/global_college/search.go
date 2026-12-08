@@ -6,8 +6,8 @@ import (
 	"inspirate-consulting/internal/models"
 )
 
-// range from 0.0 to 1.0, inclusive, where 0.0 is a complete mismatch and 1.0 is a perfect match
-const searchThreshold = 0.2
+// How close part of a name or location must be to the query to count as a typo match
+const searchThreshold = 0.5
 
 // the maximum number of results to return from a search query
 const searchResultLimit = 7

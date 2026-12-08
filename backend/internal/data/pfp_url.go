@@ -6,8 +6,7 @@ import (
 )
 
 // PfpURL presigns a download link for a profile picture, or returns nil when
-// there is no picture. A broken picture link shouldn't block loading whatever
-// it's shown on, so failures are logged and only drop the URL.
+// there is no picture.
 func PfpURL(ctx context.Context, pfps PfpRepository, key *string) *string {
 	if key == nil {
 		return nil

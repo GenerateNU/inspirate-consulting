@@ -21,6 +21,8 @@ import { useCollegeSearch } from "../utils/use-college-search";
 import { editorCycleOrder } from "./cycles-editor";
 import { primaryButtonClassName } from "./college-details";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 
 // prompt counts per college, for the "N Essays" badge on each card
 function usePromptCounts(collegeIds: number[]) {
@@ -91,7 +93,12 @@ export default function CounselorCollegeList() {
     );
   } else {
     body = (
-      <ul className="flex w-full flex-col gap-5">
+      <ul
+        className={cn(
+          "flex w-full flex-col gap-5 transition-opacity",
+          search.pending && "opacity-60",
+        )}
+      >
         {colleges.map((college) => (
           <SchoolCard
             key={college.id}
@@ -150,17 +157,24 @@ export default function CounselorCollegeList() {
         </h1>
         {/* same pill as the Modules page search */}
         <div className="relative w-[264px] max-md:w-full">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-warm-grey"
-            strokeWidth={2}
-          />
+          {search.pending ? (
+            <span className="pointer-events-none absolute top-1/2 left-3 flex -translate-y-1/2">
+              <Spinner label="Searching" className="size-3.5 text-warm-grey" />
+            </span>
+          ) : (
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-warm-grey"
+              strokeWidth={2}
+            />
+          )}
           <Input
             type="search"
             value={search.query}
             onChange={(e) => search.setQuery(e.target.value)}
             placeholder="Search by name or location"
             aria-label="Search colleges"
+            aria-busy={search.pending}
             className="h-8 rounded-full border-cream bg-white pr-3 pl-8 font-host text-xs text-charcoal shadow-none placeholder:text-warm-grey md:text-xs"
           />
         </div>

@@ -159,9 +159,13 @@ export default function MyCollegeList() {
         open={addOpen}
         onOpenChange={setAddOpen}
         addedCollegeIds={list.addedCollegeIds}
-        adding={list.adding}
-        error={list.addError}
-        onSave={list.addSchools}
+        onAdd={list.addSchool}
+        onRemove={(collegeId) => {
+          const app = list.applications.find(
+            (a) => a.global_college_id === collegeId,
+          );
+          if (app) list.requestRemoval(app);
+        }}
       />
 
       <ConfirmDialog
