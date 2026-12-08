@@ -309,11 +309,13 @@ type TodoItemLink struct {
 }
 
 type TodoItemStats struct {
-	TotalCount       int     `json:"total_count" example:"10" doc:"Every to-do item the student has"`
-	IncompleteCount  int     `json:"incomplete_count" example:"4" doc:"To-do items not yet completed"`
-	CompletedCount   int     `json:"completed_count" example:"6" doc:"To-do items already completed"`
-	DueThisWeekCount int     `json:"due_this_week_count" example:"3" doc:"To-do items, completed or not, with a deadline in the current Monday-to-Sunday week (UTC)"`
-	PercentCompleted float64 `json:"percent_completed" example:"60" doc:"Share of to-do items completed, from 0 to 100; 0 when the student has none"`
+	TotalCount               int     `json:"total_count" example:"10" doc:"Every to-do item the student has"`
+	IncompleteCount          int     `json:"incomplete_count" example:"4" doc:"To-do items not yet completed"`
+	CompletedCount           int     `json:"completed_count" example:"6" doc:"To-do items already completed"`
+	DueThisWeekCount         int     `json:"due_this_week_count" example:"3" doc:"To-do items, completed or not, with a deadline in the current Monday-to-Sunday week (UTC)"`
+	PercentCompleted         float64 `json:"percent_completed" example:"60" doc:"Share of to-do items completed, from 0 to 100; 0 when the student has none"`
+	CompletedThisWeekCount   int     `json:"completed_this_week_count" example:"2" doc:"To-do items with a deadline in the current Monday-to-Sunday week (UTC) that are already completed"`
+	PercentCompletedThisWeek float64 `json:"percent_completed_this_week" example:"66.7" doc:"Share of the to-do items due this week that are completed, from 0 to 100; 0 when none are due this week"`
 }
 
 type GetTodoItemStatsInput struct {

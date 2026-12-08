@@ -11,6 +11,7 @@ import {
   type GetTodoItemsParams,
   type TodoItem,
 } from "../api/models";
+import { invalidateTaskQueries } from "./invalidate-task-queries";
 
 const PAGE_SIZE = 100;
 
@@ -72,7 +73,7 @@ export function useToggleTaskCompleted() {
       if (context?.previous)
         queryClient.setQueryData(queryKey, context.previous);
     },
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: getGetTodoItemsQueryKey() }),
+    // refreshes the stat cards too, whose key isn't under getGetTodoItemsQueryKey()
+    onSettled: () => invalidateTaskQueries(queryClient),
   });
 }

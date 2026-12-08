@@ -22,12 +22,14 @@ const COMPLETE_LINGER_MS = 900;
 
 function TaskStatCards() {
   const { data: todoStats } = useGetTodoItemStats();
+  // the first card covers only tasks due this week (Monday to Sunday, UTC)
   const TODOSTATS = {
-    incomplete: todoStats?.incomplete_count as number,
-    total: todoStats?.total_count as number,
-    due: todoStats?.due_this_week_count as number,
-    completed: todoStats?.completed_count as number,
-    percentageCompleted: todoStats?.percent_completed ?? 0,
+    due: todoStats?.due_this_week_count ?? 0,
+    total: todoStats?.due_this_week_count ?? 0,
+    completed: todoStats?.completed_this_week_count ?? 0,
+    percentageCompleted: Math.round(
+      todoStats?.percent_completed_this_week ?? 0,
+    ),
   };
 
   return (
@@ -36,7 +38,7 @@ function TaskStatCards() {
         label="This Week's Tasks"
         value={TODOSTATS.completed}
         valueSuffix={`/${TODOSTATS.total} Completed`}
-        progress={0}
+        progress={TODOSTATS.percentageCompleted}
         caption={`${TODOSTATS.percentageCompleted}% finished`}
       />
       <TaskStatCard label="Applications due this week" value={TODOSTATS.due} />

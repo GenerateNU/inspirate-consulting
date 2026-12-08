@@ -62,6 +62,8 @@ func TestGetTodoItemStats(t *testing.T) {
 		assert.Equal(t, 2, stats.CompletedCount)
 		assert.Equal(t, 3, stats.DueThisWeekCount)
 		assert.InDelta(t, 100.0/3, stats.PercentCompleted, 1e-9)
+		assert.Equal(t, 1, stats.CompletedThisWeekCount)
+		assert.InDelta(t, 100.0/3, stats.PercentCompletedThisWeek, 1e-9)
 	})
 
 	t.Run("student with no tasks", func(t *testing.T) {
@@ -77,6 +79,8 @@ func TestGetTodoItemStats(t *testing.T) {
 		assert.Equal(t, 0, stats.CompletedCount)
 		assert.Equal(t, 0, stats.DueThisWeekCount)
 		assert.Equal(t, 0.0, stats.PercentCompleted)
+		assert.Equal(t, 0, stats.CompletedThisWeekCount)
+		assert.Equal(t, 0.0, stats.PercentCompletedThisWeek)
 	})
 
 	t.Run("all tasks completed and due this week", func(t *testing.T) {
@@ -100,5 +104,29 @@ func TestGetTodoItemStats(t *testing.T) {
 		assert.Equal(t, 3, stats.CompletedCount)
 		assert.Equal(t, 3, stats.DueThisWeekCount)
 		assert.Equal(t, 100.0, stats.PercentCompleted)
+		assert.Equal(t, 3, stats.CompletedThisWeekCount)
+		assert.Equal(t, 100.0, stats.PercentCompletedThisWeek)
+	})
+
+	t.Run("completed tasks outside this week don't count toward this week", func(t *testing.T) {
+		t.Parallel()
+		repo, db := setupTestRepo(t)
+		counselorID, counselorUserID := createTestCounselor(t, db)
+		studentID := createTestStudentWithCounselor(t, db, counselorID, 2027)
+
+		weekStart := currentWeekStart(t, db)
+		at := func(d time.Duration) *time.Time { v := weekStart.Add(d); return &v }
+		completed := at(time.Hour)
+
+		insertStatsTodo(t, db, studentID, counselorUserID, at(-day), completed)  // due last week, completed
+		insertStatsTodo(t, db, studentID, counselorUserID, at(8*day), completed) // due next week, completed
+		insertStatsTodo(t, db, studentID, counselorUserID, nil, completed)       // no deadline, completed
+
+		stats, err := repo.GetTodoItemStats(context.Background(), studentID.String())
+		require.NoError(t, err)
+		assert.Equal(t, 3, stats.CompletedCount)
+		assert.Equal(t, 0, stats.DueThisWeekCount)
+		assert.Equal(t, 0, stats.CompletedThisWeekCount)
+		assert.Equal(t, 0.0, stats.PercentCompletedThisWeek)
 	})
 }
