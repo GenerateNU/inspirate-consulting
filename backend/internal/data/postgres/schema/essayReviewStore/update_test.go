@@ -146,12 +146,14 @@ func TestMarkCompletedReopensEssayInReview(t *testing.T) {
 		{before: "completed", after: "completed"},
 	} {
 		essayID := createTestEssay(t, db, studentID)
+		// the request flags the essay in_review; set the status afterwards
+		// to cover a student changing it by hand while the review is open
+		spend := spendFor(t, repo, db, studentID, essayID, 1)
 		if _, err := db.Exec(ctx,
 			`UPDATE public.essays SET status = $2::public.status WHERE id = $1`,
 			essayID, tc.before); err != nil {
 			t.Fatalf("failed to set essay status: %v", err)
 		}
-		spend := spendFor(t, repo, db, studentID, essayID, 1)
 
 		if _, err := repo.MarkCompleted(ctx, db, spend.ID, nil); err != nil {
 			t.Fatalf("MarkCompleted failed: %v", err)

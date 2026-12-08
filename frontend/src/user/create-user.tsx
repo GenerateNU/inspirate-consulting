@@ -1,13 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  useAssignCounselor,
-  useCreateUser,
-  useFetchCounselors,
-} from "../api/endpoints";
+import { useAssignCounselor, useCreateUser } from "../api/endpoints";
 import { CreateUserInputBodyRole } from "../api/models";
 import { Button } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { useAllCounselors } from "@/counselor/hooks/use-all-counselors";
 import { cn } from "@/lib/utils";
 import { SelectField } from "@/profile/components/select-field";
 import { TextField } from "@/profile/components/text-field";
@@ -37,8 +34,9 @@ export function InviteUserForm({ onClose }: InviteUserFormProps) {
 
   const { mutate, error, isPending, reset } = useCreateUser();
   const assign = useAssignCounselor();
-  const { data: counselorList } = useFetchCounselors({ limit: 50 });
-  const counselorOptions = (counselorList?.counselors ?? []).map((c) => ({
+  // the endpoint caps a page at 10, so load every page
+  const { data: counselors } = useAllCounselors();
+  const counselorOptions = (counselors ?? []).map((c) => ({
     value: c.id,
     label: c.name,
   }));
