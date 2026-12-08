@@ -28,15 +28,25 @@ Terraform zips that binary itself (`data.archive_file`), so there's no manual
 ```sh
 cd infra/terraform/account-email
 terraform init
+export TF_VAR_resend_api_key=re_...
 terraform plan \
   -var="sender_email=no-reply@inspirate.org" \
   -var="app_url=https://inspirate.org"
 terraform apply # same -var flags
 ```
 
-`sender_email` must already be a verified SES identity. SES starts in sandbox
-mode, so recipient addresses need to be verified too until production access
-is granted — same constraint the existing lambda's README calls out.
+Emails go out through Resend's API, not SES (see
+`backend/internal/data/resend/emailclient`). Before applying:
+
+- `sender_email`'s domain must be verified in Resend (Domains → Add domain,
+  then add the DNS records it shows). Once it is, any recipient can be
+  emailed; until it is, sends fail with a 403 `validation_error` and the
+  messages retry into the DLQ. `sender_email` can include a display name,
+  e.g. `Inspirate <no-reply@inspirate.org>`.
+- `resend_api_key` only needs **sending access**, ideally restricted to that
+  domain.
+- Each send uses the SQS message ID as Resend's `Idempotency-Key`, so a
+  message SQS delivers twice within 24 hours is only emailed once.
 
 No remote state backend is configured — this applies with local state until
 one is wired up. Treat `terraform.tfstate` as sensitive (it contains the
@@ -55,7 +65,7 @@ enqueueing to it (see PR 3 / PR 4).
 Rebuild the binary (above), then:
 
 ```sh
-terraform apply -var="sender_email=..." -var="app_url=..."
+terraform apply -var="sender_email=..." -var="app_url=..."   # with TF_VAR_resend_api_key set
 ```
 
 `source_code_hash` picks up the change and updates the function in place.

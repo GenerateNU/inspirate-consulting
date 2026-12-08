@@ -16,6 +16,13 @@ variable "app_url" {
   type = string
 }
 
+# a resend api key with "sending access" is enough. pass it with
+# TF_VAR_resend_api_key rather than a tfvars file so it stays out of git.
+variable "resend_api_key" {
+  type      = string
+  sensitive = true
+}
+
 variable "lambda_zip_path" {
   type    = string
   default = "build/bootstrap"
