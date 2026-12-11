@@ -63,14 +63,8 @@ module "account_email" {
 
   inline_policy_name = "${var.name_prefix}-account-email-lambda-policy"
   consume_queue_sid  = "ConsumeAccountEmailQueue"
-  extra_policy_statements = [
-    {
-      Sid      = "SendAccountEmail"
-      Effect   = "Allow"
-      Action   = ["ses:SendEmail", "ses:SendRawEmail"]
-      Resource = "*"
-    },
-  ]
+  # sends through resend now (plain https with an api key), so the role no
+  # longer needs any ses permissions.
 
   # keeps the zip at its original path/filename so moving this into the
   # shared module doesn't force a pointless redeploy of unchanged code.
@@ -79,8 +73,9 @@ module "account_email" {
   architectures          = ["arm64"]
 
   environment_variables = {
-    SENDER_EMAIL = var.sender_email
-    APP_URL      = var.app_url
+    SENDER_EMAIL   = var.sender_email
+    APP_URL        = var.app_url
+    RESEND_API_KEY = var.resend_api_key
   }
 
   lambda_timeout_seconds     = var.lambda_timeout_seconds

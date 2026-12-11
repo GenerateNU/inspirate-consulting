@@ -9,16 +9,13 @@ import (
 
 	"github.com/aws/aws-lambda-go/events"
 	"github.com/aws/aws-lambda-go/lambda"
-	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/config"
-	"github.com/aws/aws-sdk-go-v2/service/sesv2"
-	"github.com/aws/aws-sdk-go-v2/service/sesv2/types"
 
+	"inspirate-consulting/internal/data/resend/emailclient"
 	"inspirate-consulting/internal/models"
 )
 
 var (
-	sesClient   *sesv2.Client
+	emailClient *emailclient.EmailClient
 	senderEmail string
 	appURL      string
 )
@@ -35,12 +32,19 @@ func Handler(ctx context.Context, event events.SQSEvent) error {
 
 		subject, body := formatEmail(notification, loginURL)
 
-		if err := sendEmail(ctx, notification.UserEmail, subject, body); err != nil {
+		result, err := emailClient.Send(ctx, emailclient.Email{
+			From:           senderEmail,
+			To:             []string{notification.UserEmail},
+			Subject:        subject,
+			HTML:           body,
+			IdempotencyKey: record.MessageId,
+		})
+		if err != nil {
 			log.Printf("failed to send message %s: %v", record.MessageId, err)
 			return err
 		}
 
-		log.Printf("sent %s email to %s", notification.EmailType, notification.UserEmail)
+		log.Printf("sent %s email to %s (resend id %s)", notification.EmailType, notification.UserEmail, result.ID)
 	}
 	return nil
 }
@@ -52,32 +56,12 @@ func formatEmail(n models.AccountEmailNotificationRequestBody, loginURL string) 
 	return accountCreatedEmail(n.Name, n.TempPassword, loginURL)
 }
 
-func sendEmail(ctx context.Context, to, subject, htmlBody string) error {
-	_, err := sesClient.SendEmail(ctx, &sesv2.SendEmailInput{
-		FromEmailAddress: aws.String(senderEmail),
-		Destination: &types.Destination{
-			ToAddresses: []string{to},
-		},
-		Content: &types.EmailContent{
-			Simple: &types.Message{
-				Subject: &types.Content{Data: aws.String(subject)},
-				Body: &types.Body{
-					Html: &types.Content{Data: aws.String(htmlBody)},
-				},
-			},
-		},
-	})
-
-	return err
-}
-
 func main() {
-	cfg, err := config.LoadDefaultConfig(context.Background())
+	var err error
+	emailClient, err = emailclient.NewEmailClient(os.Getenv("RESEND_API_KEY"))
 	if err != nil {
-		log.Fatalf("Could not load AWS config: %v", err)
+		log.Fatalf("RESEND_API_KEY env variable must be set: %v", err)
 	}
-
-	sesClient = sesv2.NewFromConfig(cfg)
 
 	senderEmail = os.Getenv("SENDER_EMAIL")
 	if senderEmail == "" {
